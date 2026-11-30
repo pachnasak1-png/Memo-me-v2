@@ -277,7 +277,8 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
     return;
   }
 
-  showNotice('กำลังเข้าสู่ระบบ...');
+  alert('ปุ่มเข้าสู่ระบบทำงานแล้ว');
+showNotice('กำลังเข้าสู่ระบบ');
 
   const { error } = await supabase.auth.signInWithPassword({
     email,
