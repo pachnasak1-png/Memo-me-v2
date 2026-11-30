@@ -208,5 +208,280 @@ hr {
 </section>
 
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const SUPABASE_URL = 'https://frudzntreobmjifircgo.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_04YxsE_7bGKFUY4NzFU1bE1Q_X-JxKAAP';
+const OWNER_UID = 'af0acf79-ea13-4d04-bfd3-32cb33efab4a';
+
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let currentUser = null;
+let currentRoom = null;
+let currentMember = null;
+let isOwner = false;
+let inviteToken = null;
+let roomChannel = null;
+
+function showNotice(message) {
+  const el = document.getElementById('notice');
+  if (el) el.textContent = message;
+}
+
+function showElement(id, visible) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('hidden', !visible);
+}
+
+function getResult(data) {
+  if (Array.isArray(data)) return data[0] || {};
+  return data || {};
+}
+
+async function checkLogin() {
+  const { data, error } = await supabase.auth.getUser();
+
+  if (error) {
+    showNotice(error.message);
+    return;
+  }
+
+  currentUser = data.user || null;
+  isOwner = !!currentUser && currentUser.id === OWNER_UID;
+
+  document.getElementById('authState').textContent =
+    currentUser
+      ? 'เข้าสู่ระบบแล้ว: ' + (currentUser.email || 'สมาชิก')
+      : 'ยังไม่ได้เข้าสู่ระบบ';
+
+  showElement('loginBtn', !currentUser);
+  showElement('logoutBtn', !!currentUser);
+  showElement('ownerCard', isOwner);
+
+  if (isOwner) {
+    showNotice('เข้าสู่ระบบ Owner สำเร็จ');
+  }
+}
+
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  if (!email || !password) {
+    showNotice('กรุณากรอกอีเมลและรหัสผ่าน');
+    return;
+  }
+
+  showNotice('กำลังเข้าสู่ระบบ...');
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    showNotice('เข้าสู่ระบบไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  await checkLogin();
+});
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  if (roomChannel) {
+    await supabase.removeChannel(roomChannel);
+    roomChannel = null;
+  }
+
+  await supabase.auth.signOut();
+
+  currentUser = null;
+  currentRoom = null;
+  currentMember = null;
+  isOwner = false;
+
+  showElement('roomCard', false);
+  showElement('ownerCard', false);
+  showElement('joinCard', true);
+
+  await checkLogin();
+  showNotice('ออกจากระบบแล้ว');
+});
+
+async function createRoom() {
+  if (!isOwner || !currentUser) {
+    showNotice('เฉพาะ Owner เท่านั้นที่สร้างห้องได้');
+    return;
+  }
+
+  const roomName =
+    document.getElementById('roomName').value.trim() || 'memo03';
+
+  showNotice('กำลังสร้างห้อง...');
+
+  const { data, error } = await supabase.rpc('create_memo_room', {
+    p_room_name: roomName
+  });
+
+  if (error) {
+    showNotice('สร้างห้องไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  const result = getResult(data);
+
+  currentRoom = result.room_id || result.id || null;
+  inviteToken =
+    result.invite_token || result.token || result.invite_code || null;
+
+  if (!currentRoom || !inviteToken) {
+    showNotice('สร้างห้องแล้ว แต่ยังอ่านรหัสห้องหรือรหัสเชิญไม่ได้');
+    console.log('create_memo_room result:', data);
+    return;
+  }
+
+  currentMember = null;
+  await enterRoom(currentRoom, true);
+}
+
+document.getElementById('createRoomBtn')
+  .addEventListener('click', createRoom);
+
+async function joinRoom() {
+  const token = document.getElementById('joinToken').value.trim();
+  const displayName =
+    document.getElementById('displayName').value.trim() || 'สมาชิก';
+
+  if (!token) {
+    showNotice('กรุณากรอกรหัสเชิญ');
+    return;
+  }
+
+  showNotice('กำลังเข้าร่วมห้อง...');
+
+  let { data: sessionData } = await supabase.auth.getSession();
+
+  if (!sessionData.session) {
+    const { error: authError } =
+      await supabase.auth.signInAnonymously();
+
+    if (authError) {
+      showNotice('เข้าใช้งานไม่ได้: ' + authError.message);
+      return;
+    }
+  }
+
+  currentUser = (await supabase.auth.getUser()).data.user;
+
+  const { data, error } = await supabase.rpc('join_memo_room', {
+    p_invite_token: token,
+    p_display_name: displayName
+  });
+
+  if (error) {
+    showNotice('เข้าห้องไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  const result = getResult(data);
+
+  currentRoom = result.room_id || null;
+  currentMember = result.member_id || result.id || null;
+  inviteToken = token;
+  isOwner = !!currentUser && currentUser.id === OWNER_UID;
+
+  if (!currentRoom) {
+    showNotice('เข้าห้องแล้ว แต่ไม่พบรหัสห้องในผลลัพธ์');
+    console.log('join_memo_room result:', data);
+    return;
+  }
+
+  await enterRoom(currentRoom, isOwner);
+}
+
+document.getElementById('joinBtn')
+  .addEventListener('click', joinRoom);
+
+async function enterRoom(roomId, ownerMode) {
+  currentRoom = roomId;
+  isOwner = !!ownerMode;
+
+  showElement('roomCard', true);
+  showElement('joinCard', false);
+  showElement('ownerControls', isOwner);
+  showElement('hostTools', isOwner);
+  showElement('memberTools', !isOwner);
+
+  document.getElementById('roomTitle').textContent =
+    'ห้องเพลง ' + (document.getElementById('roomName').value || 'memo03');
+
+  document.getElementById('memberInfo').textContent =
+    isOwner ? 'สถานะ: Owner' : 'สถานะ: สมาชิก';
+
+  if (isOwner && inviteToken) {
+    const inviteURL =
+      location.origin + location.pathname + '?join=' +
+      encodeURIComponent(inviteToken);
+
+    document.getElementById('inviteText').textContent = inviteURL;
+
+    const qr = document.getElementById('qrcode');
+    qr.innerHTML = '';
+
+    if (window.QRCode) {
+      new QRCode(qr, {
+        text: inviteURL,
+        width: 180,
+        height: 180
+      });
+    }
+  }
+
+  showNotice('เข้าห้องเรียบร้อย กำลังโหลดข้อมูล...');
+}
+
+async function copyInvite() {
+  const text = document.getElementById('inviteText').textContent;
+
+  if (!text) {
+    showNotice('ยังไม่มีลิงก์เชิญ');
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(text);
+    showNotice('คัดลอกลิงก์เชิญแล้ว');
+  } catch (error) {
+    showNotice('คัดลอกไม่สำเร็จ กรุณาคัดลอกลิงก์ด้วยตนเอง');
+  }
+}
+
+document.getElementById('copyInviteBtn')
+  .addEventListener('click', copyInvite);
+
+async function checkInitialSession() {
+  await checkLogin();
+
+  const params = new URLSearchParams(location.search);
+  const token = params.get('join');
+
+  if (token) {
+    document.getElementById('joinToken').value = token;
+    showNotice('พบลิงก์เชิญ กรุณากรอกชื่อแล้วกดเข้าร่วมห้อง');
+  }
+}
+
+supabase.auth.onAuthStateChange((event, session) => {
+  currentUser = session?.user || null;
+});
+
+checkInitialSession();
+</script>
+
 </body>
 </html>
