@@ -394,7 +394,7 @@ async function joinRoom() {
   currentMember = result.member_id || result.id || null;
   inviteToken = token;
   isOwner = !!currentUser && currentUser.id === OWNER_UID;
-
+  currentRole = isOwner ? 'owner' : (result.role || 'member');
   if (!currentRoom) {
     showNotice('เข้าห้องแล้ว แต่ไม่พบรหัสห้องในผลลัพธ์');
     console.log('join_memo_room result:', data);
@@ -414,8 +414,8 @@ async function enterRoom(roomId, ownerMode) {
   showElement('roomCard', true);
   showElement('joinCard', false);
   showElement('ownerControls', isOwner);
-  showElement('hostTools', isOwner);
-  showElement('memberTools', !isOwner);
+  showElement('hostTools', isOwner || currentRole === 'host');
+  showElement('memberTools', !isOwner && currentRole !== 'host');
 
   document.getElementById('roomTitle').textContent =
     'ห้องเพลง ' + (document.getElementById('roomName').value || 'memo03');
@@ -443,6 +443,9 @@ async function enterRoom(roomId, ownerMode) {
   }
 
   showNotice('เข้าห้องเรียบร้อย กำลังโหลดข้อมูล...');
+  await refreshAll();
+  await subscribeRoom();
+  showNotice('เข้าห้องเรียบร้อย');
 }
 
 async function copyInvite() {
