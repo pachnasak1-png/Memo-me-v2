@@ -483,5 +483,396 @@ supabase.auth.onAuthStateChange((event, session) => {
 checkInitialSession();
 </script>
 
+<script>
+let currentRole = 'member';
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+function safeURL(value) {
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+async function sendRoomEvent(eventName) {
+  if (!roomChannel) return;
+
+  try {
+    await roomChannel.send({
+      type: 'broadcast',
+      event: eventName,
+      payload: { changed: true }
+    });
+  } catch (error) {
+    console.error('Broadcast error:', error);
+  }
+}
+
+async function loadQueue() {
+  if (!currentRoom) return;
+
+  const queueEl = document.getElementById('queue');
+  const currentEl = document.getElementById('currentSong');
+
+  const { data, error } = await supabase.rpc('get_memo_queue', {
+    p_room_id: currentRoom
+  });
+
+  if (error) {
+    queueEl.textContent = 'โหลดคิวเพลงไม่สำเร็จ: ' + error.message;
+    return;
+  }
+
+  const songs = data || [];
+  const playing = songs.find(song => song.status === 'playing');
+
+  if (playing) {
+    const url = safeURL(playing.chord_url);
+    currentEl.innerHTML =
+      '<div class="song-title">' +
+      escapeHTML(playing.song_title) + '</div>' +
+      '<div class="song-meta">' +
+      escapeHTML(playing.artist || '') + '</div>' +
+      (url
+        ? '<p><a href="' + escapeHTML(url) +
+          '" target="_blank" rel="noopener">เปิดหน้าคอร์ดเพลง</a></p>'
+        : '');
+  } else {
+    currentEl.textContent = 'ยังไม่มีเพลงที่กำลังเล่น';
+  }
+
+  const waiting = songs.filter(song => song.status !== 'playing');
+
+  if (!waiting.length) {
+    queueEl.textContent = 'ยังไม่มีเพลงในคิว';
+    return;
+  }
+
+  queueEl.innerHTML = waiting.map((song, index) => {
+    const url = safeURL(song.chord_url);
+
+    return `
+      <div class="song">
+        <div class="song-title">
+          ${Number(song.queue_order) || index + 1}.
+          ${escapeHTML(song.song_title)}
+        </div>
+        <div class="song-meta">
+          ${escapeHTML(song.artist || '')}
+          · ${escapeHTML(song.source || '')}
+        </div>
+        ${url
+          ? `<p><a href="${escapeHTML(url)}" target="_blank"
+             rel="noopener">เปิดคอร์ดเพลง</a></p>`
+          : ''}
+        ${isOwner || currentRole === 'host'
+          ? `<button onclick="playSong('${escapeHTML(song.song_id)}')">
+             เลือกเพลงนี้</button>`
+          : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+async function playSong(songId) {
+  if (!currentRoom || (!isOwner && currentRole !== 'host')) {
+    showNotice('เฉพาะ Owner หรือ Host ที่ได้รับอนุมัติเท่านั้น');
+    return;
+  }
+
+  const { error } = await supabase.rpc('play_memo_song', {
+    p_room_id: currentRoom,
+    p_song_id: songId
+  });
+
+  if (error) {
+    showNotice('เลือกเพลงไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  showNotice('เปลี่ยนเพลงที่กำลังเล่นแล้ว');
+  await refreshAll();
+  await sendRoomEvent('queue_changed');
+}
+
+async function loadMembers() {
+  if (!currentRoom || !isOwner) return;
+
+  const { data, error } = await supabase.rpc('get_memo_members', {
+    p_room_id: currentRoom
+  });
+
+  const el = document.getElementById('members');
+
+  if (error) {
+    el.textContent = 'โหลดสมาชิกไม่สำเร็จ: ' + error.message;
+    return;
+  }
+
+  const members = data || [];
+
+  if (!members.length) {
+    el.textContent = 'ยังไม่มีสมาชิก';
+    return;
+  }
+
+  el.innerHTML = members.map(member => {
+    const memberId = member.member_id || member.id;
+    const name = member.display_name || member.name || 'สมาชิก';
+    const role = member.role || 'member';
+
+    return `
+      <div class="song">
+        <strong>${escapeHTML(name)}</strong>
+        <div class="song-meta">${escapeHTML(role)}</div>
+        <button class="secondary"
+          onclick="changeHost('${escapeHTML(memberId)}',${role !== 'host'})">
+          ${role === 'host' ? 'ถอดสิทธิ์ Host' : 'อนุมัติเป็น Host'}
+        </button>
+        <button class="danger"
+          onclick="removeMember('${escapeHTML(memberId)}')">
+          ลบสมาชิก
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+async function loadHostRequests() {
+  if (!currentRoom || !isOwner) return;
+
+  const el = document.getElementById('hostRequests');
+
+  const { data, error } = await supabase.rpc(
+    'get_memo_host_requests',
+    { p_room_id: currentRoom }
+  );
+
+  if (error) {
+    el.textContent = 'โหลดคำขอไม่สำเร็จ: ' + error.message;
+    return;
+  }
+
+  const requests = data || [];
+
+  if (!requests.length) {
+    el.textContent = 'ไม่มีคำขอเป็น Host';
+    return;
+  }
+
+  el.innerHTML = requests.map(item => {
+    const id = item.member_id || item.id;
+    const name = item.display_name || item.name || 'สมาชิก';
+
+    return `
+      <div class="song">
+        ${escapeHTML(name)}
+        <button onclick="changeHost('${escapeHTML(id)}',true)">
+          อนุมัติ Host
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+async function changeHost(memberId, makeHost) {
+  if (!isOwner) return;
+
+  const { error } = await supabase.rpc('set_memo_host', {
+    p_room_id: currentRoom,
+    p_member_id: memberId,
+    p_make_host: makeHost
+  });
+
+  if (error) {
+    showNotice('เปลี่ยนสิทธิ์ไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  showNotice(makeHost ? 'อนุมัติ Host แล้ว' : 'ถอดสิทธิ์ Host แล้ว');
+  await loadMembers();
+  await loadHostRequests();
+  await sendRoomEvent('members_changed');
+}
+
+async function removeMember(memberId) {
+  if (!isOwner) return;
+
+  if (!confirm('ยืนยันลบสมาชิกคนนี้ออกจากห้องหรือไม่?')) return;
+
+  const { error } = await supabase.rpc('remove_memo_member', {
+    p_room_id: currentRoom,
+    p_member_id: memberId
+  });
+
+  if (error) {
+    showNotice('ลบสมาชิกไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  showNotice('ลบสมาชิกแล้ว');
+  await loadMembers();
+  await sendRoomEvent('members_changed');
+}
+
+async function refreshAll() {
+  if (!currentRoom) return;
+
+  await loadQueue();
+
+  if (isOwner) {
+    await loadMembers();
+    await loadHostRequests();
+  }
+}
+
+async function subscribeRoom() {
+  if (!currentRoom) return;
+
+  if (roomChannel) {
+    await supabase.removeChannel(roomChannel);
+    roomChannel = null;
+  }
+
+  roomChannel = supabase.channel('room:' + currentRoom, {
+    config: { private: true }
+  });
+
+  roomChannel
+    .on('broadcast', { event: 'queue_changed' }, async () => {
+      await loadQueue();
+    })
+    .on('broadcast', { event: 'members_changed' }, async () => {
+      await refreshAll();
+    })
+    .subscribe(status => {
+      console.log('Room realtime:', status);
+    });
+}
+
+document.getElementById('addSongBtn').addEventListener('click', async () => {
+  if (!currentRoom || (!isOwner && currentRole !== 'host')) {
+    showNotice('เฉพาะ Owner หรือ Host ที่ได้รับอนุมัติเท่านั้น');
+    return;
+  }
+
+  const title = document.getElementById('songTitle').value.trim();
+  const artist = document.getElementById('artist').value.trim();
+  const source = document.getElementById('source').value;
+  const url = document.getElementById('chordUrl').value.trim();
+
+  if (!title || !url) {
+    showNotice('กรุณากรอกชื่อเพลงและลิงก์คอร์ด');
+    return;
+  }
+
+  if (!safeURL(url)) {
+    showNotice('ลิงก์เพลงไม่ถูกต้อง');
+    return;
+  }
+
+  const { error } = await supabase.rpc('add_memo_song', {
+    p_room_id: currentRoom,
+    p_song_title: title,
+    p_artist: artist,
+    p_source: source,
+    p_chord_url: url
+  });
+
+  if (error) {
+    showNotice('เพิ่มเพลงไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  document.getElementById('songTitle').value = '';
+  document.getElementById('artist').value = '';
+  document.getElementById('chordUrl').value = '';
+
+  showNotice('เพิ่มเพลงเข้าคิวแล้ว');
+  await refreshAll();
+  await sendRoomEvent('queue_changed');
+});
+
+document.getElementById('requestHostBtn')
+  .addEventListener('click', async () => {
+    if (!currentRoom) return;
+
+    const { error } = await supabase.rpc('request_memo_host', {
+      p_room_id: currentRoom
+    });
+
+    if (error) {
+      showNotice('ส่งคำขอไม่สำเร็จ: ' + error.message);
+      return;
+    }
+
+    showNotice('ส่งคำขอเป็น Host แล้ว กรุณารอ Owner อนุมัติ');
+    await sendRoomEvent('members_changed');
+  });
+
+document.getElementById('closeRoomBtn')
+  .addEventListener('click', async () => {
+    if (!isOwner || !currentRoom) return;
+
+    if (!confirm('ยืนยันปิดห้องนี้หรือไม่? สมาชิกทุกคนจะถูกตัดสิทธิ์')) {
+      return;
+    }
+
+    const { error } = await supabase.rpc('close_memo_room', {
+      p_room_id: currentRoom
+    });
+
+    if (error) {
+      showNotice('ปิดห้องไม่สำเร็จ: ' + error.message);
+      return;
+    }
+
+    if (roomChannel) {
+      await supabase.removeChannel(roomChannel);
+      roomChannel = null;
+    }
+
+    currentRoom = null;
+    currentMember = null;
+    inviteToken = null;
+
+    showElement('roomCard', false);
+    showElement('joinCard', true);
+    showNotice('ปิดห้องเรียบร้อยแล้ว');
+  });
+
+document.getElementById('refreshBtn')
+  .addEventListener('click', refreshAll);
+
+document.getElementById('leaveBtn')
+  .addEventListener('click', async () => {
+    if (roomChannel) {
+      await supabase.removeChannel(roomChannel);
+      roomChannel = null;
+    }
+
+    currentRoom = null;
+    currentMember = null;
+    currentRole = 'member';
+
+    showElement('roomCard', false);
+    showElement('joinCard', true);
+    showNotice('ออกจากห้องแล้ว');
+  });
+
+console.log('Memo Me Live V3 - Part 3 loaded');
+</script>
+
 </body>
 </html>
