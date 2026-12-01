@@ -217,7 +217,7 @@ const SUPABASE_URL = 'https://frudzntreobmjifircgo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_04YxsE_7bGKFUY4NzSB1eQ_X-JxKAAP';
 const OWNER_UID = 'af0acf79-ea13-4d04-bfd3-32cb33efab4a';
 
-window.supabase = window.supabase.createClient(
+window.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   SUPABASE_URL,
   SUPABASE_KEY
 );
