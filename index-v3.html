@@ -517,7 +517,124 @@ hr {
   background: #111d30;
   border: 1px solid #344967;
 }
+/* ===== MEMO ME LIVE V3 | IPAD GEN 9 DASHBOARD ===== */
 
+@media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
+
+  body {
+    padding: 10px !important;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .container {
+    width: 100%;
+    max-width: none;
+    height: calc(100vh - 20px);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  header {
+    margin: 0;
+    padding: 4px 0;
+  }
+
+  header h1 {
+    font-size: 24px;
+    margin: 0;
+  }
+
+  header p {
+    font-size: 12px;
+    margin: 2px 0;
+  }
+
+  #notice {
+    margin: 0;
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+
+  .card {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px !important;
+    margin: 0;
+  }
+
+  #ownerControls:not(.hidden) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .owner-invite,
+  .owner-requests,
+  .owner-members {
+    min-width: 0;
+    margin: 0;
+    padding: 10px;
+  }
+
+  .owner-invite {
+    grid-row: span 2;
+  }
+
+  #qrcode {
+    transform: scale(.85);
+    transform-origin: top center;
+    margin: 4px auto;
+  }
+
+  #inviteText {
+    font-size: 10px;
+  }
+
+  .host-panel,
+  .member-panel,
+  .playing-panel,
+  .queue-panel {
+    margin: 8px 0;
+    padding: 10px;
+  }
+
+  .playing-panel h2,
+  .queue-panel h2,
+  #ownerControls h2 {
+    font-size: 17px;
+    margin: 4px 0 8px;
+  }
+
+  .song-form {
+    gap: 2px;
+  }
+
+  .song-form input,
+  .song-form select,
+  .song-form button {
+    padding: 8px;
+    margin: 3px 0;
+  }
+
+  #queue {
+    max-height: 130px;
+    overflow-y: auto;
+  }
+
+  #members,
+  #hostRequests {
+    max-height: 110px;
+    overflow-y: auto;
+  }
+
+  .room-actions {
+    margin-top: 8px;
+  }
+}
 </style>
 
 
