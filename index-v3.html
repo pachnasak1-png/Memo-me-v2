@@ -420,6 +420,85 @@ hr {
     max-width: 100%;
   }
 }
+/* ===== MEMO ME LIVE V3 | ROOM LAYOUT ===== */
+
+.owner-panel,
+.host-panel,
+.member-panel,
+.playing-panel,
+.queue-panel {
+  background: rgba(8, 20, 38, 0.55);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  margin: 18px 0;
+}
+
+.owner-invite,
+.owner-requests,
+.owner-members {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 14px 0;
+}
+
+.song-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.song-form label {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.song-form button {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.room-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.room-actions button {
+  flex: 1;
+  min-width: 140px;
+}
+
+#qrcode {
+  margin: 12px auto;
+}
+
+#inviteText {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+@media (min-width: 700px) and (orientation: portrait) {
+  .owner-panel,
+  .host-panel,
+  .member-panel,
+  .playing-panel,
+  .queue-panel {
+    padding: 22px;
+    margin: 22px 0;
+  }
+
+  .owner-invite,
+  .owner-requests,
+  .owner-members {
+    padding: 20px;
+  }
+}
 
 </style>
 
@@ -463,52 +542,84 @@ hr {
   <h2 id="roomTitle">ห้องเพลง</h2>
   <p id="memberInfo" class="small"></p>
 
-  <div id="ownerControls" class="hidden">
-    <hr>
-    <h2>เครื่องมือ Owner</h2>
+<div id="ownerControls" class="hidden owner-panel">
+  <hr>
+  <h2>เครื่องมือ Owner</h2>
+
+  <div class="owner-invite">
+    <h3>QR Code สำหรับเข้าร่วมห้อง</h3>
     <div id="qrcode"></div>
     <p id="inviteText" class="small"></p>
     <button id="copyInviteBtn" class="secondary">คัดลอกลิงก์เชิญ</button>
-    <h3>คำขอเป็น Host</h3>
-    <div id="hostRequests"></div>
-    <h3>สมาชิกในห้อง</h3>
-    <div id="members"></div>
-    <button id="closeRoomBtn" class="danger">ปิดห้อง</button>
   </div>
 
-  <div id="hostTools" class="hidden">
-    <hr>
-    <h2>เพิ่มเพลงเข้าคิว</h2>
+  <div class="owner-requests">
+    <h3>คำขอเป็น Host</h3>
+    <div id="hostRequests"></div>
+  </div>
+
+  <div class="owner-members">
+    <h3>สมาชิกในห้อง</h3>
+    <div id="members"></div>
+  </div>
+
+  <button id="closeRoomBtn" class="danger">ปิดห้อง</button>
+</div>
+
+
+  <div id="hostTools" class="hidden host-panel">
+  <hr>
+  <h2>เพิ่มเพลงเข้าคิว</h2>
+  <p class="small">กรอกข้อมูลเพลงและวางลิงก์คอร์ดที่ต้องการแชร์</p>
+
+  <div class="song-form">
+    <label for="songTitle">ชื่อเพลง</label>
     <input id="songTitle" placeholder="ชื่อเพลง">
-    <input id="artist" placeholder="ศิลปิน">
+
+    <label for="artist">ศิลปิน</label>
+    <input id="artist" placeholder="ชื่อศิลปิน">
+
+    <label for="source">แหล่งคอร์ดเพลง</label>
     <select id="source">
       <option value="Chordtabs">Chordtabs</option>
       <option value="Busk Town">Busk Town</option>
       <option value="Google">Google</option>
       <option value="อื่น ๆ">อื่น ๆ</option>
     </select>
-    <input id="chordUrl" type="url" placeholder="ลิงก์คอร์ดเพลง">
+
+    <label for="chordUrl">ลิงก์คอร์ดเพลง</label>
+    <input id="chordUrl" type="url" placeholder="วางลิงก์คอร์ดเพลงที่นี่">
+
     <button id="addSongBtn">เพิ่มเพลงเข้าคิว</button>
   </div>
+</div>
 
-  <div id="memberTools" class="hidden">
-    <hr>
-    <button id="requestHostBtn" class="secondary">ขอเป็น Host</button>
-  </div>
 
+<div id="memberTools" class="hidden member-panel">
+  <hr>
+  <button id="requestHostBtn" class="secondary">ขอเป็น Host</button>
+</div>
+
+<div class="playing-panel">
   <hr>
   <h2>เพลงที่กำลังเล่น</h2>
   <div id="currentSong">ยังไม่มีเพลงที่กำลังเล่น</div>
+</div>
 
+<div class="queue-panel">
   <hr>
   <h2>คิวเพลง</h2>
   <div id="queue">ยังไม่มีเพลงในคิว</div>
+</div>
 
+<div class="room-actions">
   <button id="refreshBtn" class="secondary">รีเฟรชข้อมูล</button>
   <button id="leaveBtn" class="danger">ออกจากห้อง</button>
+</div>
 </section>
 
 </div>
+
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
