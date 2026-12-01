@@ -438,22 +438,39 @@ async function enterRoom(roomId, ownerMode) {
   document.getElementById('memberInfo').textContent =
     isOwner ? 'สถานะ: Owner' : 'สถานะ: สมาชิก';
 
-  if (isOwner && inviteToken) {
-    const inviteURL =
-      location.origin + location.pathname + '?join=' +
-      encodeURIComponent(inviteToken);
+  if (isOwner) {
+    if (!inviteToken) {
+      const { data, error } = await supabase.rpc(
+        'regenerate_memo_room_invite',
+        { p_room_id: roomId }
+      );
 
-    document.getElementById('inviteText').textContent = inviteURL;
+      if (error) {
+        showNotice('สร้างลิงก์เชิญไม่สำเร็จ: ' + error.message);
+      } else {
+        inviteToken = data;
+      }
+    }
 
     const qr = document.getElementById('qrcode');
     qr.innerHTML = '';
 
-    if (window.QRCode) {
-      new QRCode(qr, {
-        text: inviteURL,
-        width: 180,
-        height: 180
-      });
+    if (inviteToken) {
+      const inviteURL =
+        location.origin + location.pathname + '?join=' +
+        encodeURIComponent(inviteToken);
+
+      document.getElementById('inviteText').textContent = inviteURL;
+
+      if (window.QRCode) {
+        new QRCode(qr, {
+          text: inviteURL,
+          width: 180,
+          height: 180
+        });
+      }
+    } else {
+      document.getElementById('inviteText').textContent = '';
     }
   }
 
@@ -462,6 +479,7 @@ async function enterRoom(roomId, ownerMode) {
   await subscribeRoom();
   showNotice('เข้าห้องเรียบร้อย');
 }
+
 
 async function copyInvite() {
   const text = document.getElementById('inviteText').textContent;
