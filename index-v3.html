@@ -263,9 +263,24 @@ async function checkLogin() {
   showElement('ownerCard', isOwner);
 
   if (isOwner) {
-    showNotice('เข้าสู่ระบบ Owner สำเร็จ');
+    const { data: rooms, error: roomError } =
+      await supabase.rpc('get_memo_owner_open_room');
+
+    if (roomError) {
+      showNotice('ค้นหาห้องไม่สำเร็จ: ' + roomError.message);
+      return;
+    }
+
+    if (rooms && rooms.length > 0) {
+      document.getElementById('roomName').value = rooms[0].room_name;
+      await enterRoom(rooms[0].room_id, true);
+      return;
+    }
+
+    showNotice('เข้าสู่ระบบ Owner สำเร็จ ยังไม่มีห้องที่เปิดอยู่');
   }
 }
+
 
 document.getElementById('loginBtn').addEventListener('click', async () => {
   const email = document.getElementById('email').value.trim();
