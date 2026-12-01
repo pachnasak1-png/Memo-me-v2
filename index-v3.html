@@ -215,6 +215,212 @@ hr {
     padding: 11px 14px;
   }
 }
+/* ===== MEMO ME LIVE V3 | iPAD PORTRAIT DESIGN ===== */
+
+:root {
+  --bg: #080e1b;
+  --panel: #121d30;
+  --panel2: #192840;
+  --line: #293b56;
+  --accent: #38bdf8;
+  --text: #f1f5f9;
+  --muted: #9aabc2;
+}
+
+body {
+  background: radial-gradient(ellipse at top, #1b3150 0%, #080e1b 65%) !important;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  padding: 22px 18px 40px;
+}
+
+.container {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+header {
+  padding: 30px 14px 26px;
+  text-align: center;
+}
+
+header h1 {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: #7dd3fc;
+}
+
+header p {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.card {
+  background: linear-gradient(145deg, #192a43, #111d30) !important;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.2);
+}
+
+h2 {
+  color: #7dd3fc;
+  font-size: 21px;
+  font-weight: 750;
+  margin-top: 0;
+}
+
+h3 {
+  color: #c4d8f2;
+  font-size: 17px;
+}
+
+input, select {
+  width: 100%;
+  min-height: 54px;
+  padding: 14px 16px;
+  margin: 7px 0 12px;
+  border-radius: 12px;
+  border: 1px solid #344967;
+  background: #0b1526;
+  color: white;
+  font-size: 17px;
+}
+
+button {
+  min-height: 50px;
+  padding: 13px 20px;
+  margin: 6px 5px 6px 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  border: 0;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #34445d;
+}
+
+button.danger {
+  background: #be3854;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+#notice {
+  border: 1px solid #28577b;
+  border-radius: 14px;
+  padding: 15px;
+  background: #102b43;
+  color: #c9edff;
+  margin-bottom: 18px;
+}
+
+#currentSong {
+  background: linear-gradient(135deg, #123d48, #164e63) !important;
+  border: 1px solid #238ba5;
+  border-radius: 16px;
+  padding: 22px;
+  min-height: 90px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.song {
+  background: #1b2b43;
+  border: 1px solid #304561;
+  border-radius: 14px;
+  padding: 17px;
+  margin: 12px 0;
+}
+
+.song-title {
+  font-size: 18px;
+}
+
+.song-meta {
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+#qrcode {
+  border-radius: 12px;
+  padding: 12px;
+  background: white;
+  width: fit-content;
+}
+
+a {
+  color: #7dd3fc;
+  overflow-wrap: anywhere;
+}
+
+.small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 22px 0;
+}
+
+/* iPad portrait */
+@media (min-width: 700px) and (orientation: portrait) {
+  body {
+    padding: 28px 30px 50px;
+  }
+
+  .container {
+    max-width: 760px;
+  }
+
+  .card {
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+
+  button {
+    min-height: 56px;
+    font-size: 17px;
+    padding: 15px 22px;
+  }
+
+  input, select {
+    min-height: 58px;
+    font-size: 18px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 699px) {
+  body {
+    padding: 12px;
+  }
+
+  .card {
+    padding: 17px;
+    border-radius: 15px;
+  }
+
+  header h1 {
+    font-size: 26px;
+  }
+
+  button {
+    max-width: 100%;
+  }
+}
+
 </style>
 
 
