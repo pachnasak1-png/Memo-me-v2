@@ -500,6 +500,24 @@ hr {
   }
 }
 
+/* ===== NOW PLAYING HIGHLIGHT ===== */
+
+.playing-panel {
+  background: linear-gradient(145deg, #123d48, #10283b) !important;
+  border: 1px solid #238ba5;
+  box-shadow: 0 8px 24px rgba(0, 160, 200, 0.12);
+}
+
+.playing-panel h2 {
+  color: #7dd3fc;
+  font-size: 23px;
+}
+
+.queue-panel {
+  background: #111d30;
+  border: 1px solid #344967;
+}
+
 </style>
 
 
@@ -542,7 +560,7 @@ hr {
   <h2 id="roomTitle">ห้องเพลง</h2>
   <p id="memberInfo" class="small"></p>
 
-<div id="ownerControls" class="hidden owner-panel">
+<div id="ownerControls" class="hidden">
   <hr>
   <h2>เครื่องมือ Owner</h2>
 
