@@ -598,10 +598,10 @@ header,
 #ownerCard {
   width: 100%;
   min-width: 0;
-  min-height: 280px;
-  height: auto;
+  min-height: 0;
+  height: fit-content;
   box-sizing: border-box;
-  align-self: stretch;
+  align-self: start;
   margin: 0;
 }
 
@@ -961,10 +961,15 @@ item.appendChild(actions);
 </section>
 
 <section class="card hidden" id="ownerCard">
-  <h2>สร้างห้องเพลง (Owner)</h2>
-  <label for="roomName">ชื่อห้อง</label>
-  <input id="roomName" value="memo03">
-  <button id="createRoomBtn">สร้างห้องใหม่</button>
+  <details>
+    <summary>
+      <h2 style="display:inline;">สร้างห้องเพลง (Owner)</h2>
+    </summary>
+
+    <label for="roomName">ชื่อห้อง</label>
+    <input id="roomName" value="memo03">
+    <button id="createRoomBtn">สร้างห้องใหม่</button>
+  </details>
 </section>
 
 <section class="card" id="joinCard">
