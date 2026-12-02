@@ -962,10 +962,8 @@ item.appendChild(actions);
 
 <div class="room-actions">
   <button id="refreshBtn" class="secondary">รีเฟรชข้อมูล</button>
-  <button id="leaveBtn" class="danger">ออกจากห้อง</button>
-</div>
-</section>
-
+  <button id="clearRoundBtn" class="danger">จบรอบและล้างคิว</button>
+  <button id="leaveBtn" class="secondary">ออกจากห้อง</button>
 </div>
 
 
@@ -1189,6 +1187,7 @@ async function enterRoom(roomId, ownerMode) {
   showElement('roomCard', true);
   showElement('joinCard', false);
   showElement('ownerControls', isOwner);
+  showElement('clearRoundBtn', isOwner);
   showElement('hostTools', isOwner || currentRole === 'host');
   showElement('memberTools', !isOwner && currentRole !== 'host');
 
@@ -1697,6 +1696,33 @@ document.getElementById('leaveBtn')
     showElement('roomCard', false);
     showElement('joinCard', true);
     showNotice('ออกจากห้องแล้ว');
+  });
+
+document.getElementById('clearRoundBtn')
+  .addEventListener('click', async () => {
+    if (!isOwner || !currentRoom) {
+      showNotice('เฉพาะ Owner เท่านั้นที่จบรอบได้');
+      return;
+    }
+
+    if (!confirm(
+      'ยืนยันจบรอบ? เพลงที่กำลังเล่นและคิวเพลงทั้งหมดจะถูกลบ'
+    )) {
+      return;
+    }
+
+    const { error } = await supabase.rpc('clear_memo_round', {
+      p_room_id: currentRoom
+    });
+
+    if (error) {
+      showNotice('ล้างคิวไม่สำเร็จ: ' + error.message);
+      return;
+    }
+
+    showNotice('จบรอบแล้ว ล้างเพลงและคิวเรียบร้อย');
+    await refreshAll();
+    await sendRoomEvent('queue_changed');
   });
 
 console.log('Memo Me Live V3 - Part 3 loaded');
