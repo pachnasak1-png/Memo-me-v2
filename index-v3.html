@@ -727,6 +727,9 @@ header,
 </style>
 
 <script>
+ if (location.hash.startsWith('#gsc.')) {
+  history.replaceState(null, document.title, location.pathname + location.search);
+} 
   window.__gcse = window.__gcse || {};
 
   window.__gcse.searchCallbacks = {
