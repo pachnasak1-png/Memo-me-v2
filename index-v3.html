@@ -585,7 +585,16 @@ header,
 #ownerCard {
   grid-column: 2;
 }
-#authCard,
+#authCard {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: fit-content;
+  box-sizing: border-box;
+  align-self: start;
+  margin: 0;
+}
+
 #ownerCard {
   width: 100%;
   min-width: 0;
