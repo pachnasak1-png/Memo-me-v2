@@ -552,6 +552,7 @@ hr {
 }
 /* ===== MEMO ME LIVE V3 | IPAD GEN 9 TWO COLUMN ===== */
 
+
 @media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
 
   body {
@@ -626,8 +627,16 @@ header,
     display: contents;
   }
   .owner-invite {
-    grid-area: invite;
-  }
+  grid-area: invite;
+}
+
+.owner-requests {
+  grid-area: requests;
+}
+
+.owner-members {
+  grid-area: members;
+}
 
   #hostTools:not(.hidden) {
     grid-area: add;
@@ -645,11 +654,7 @@ header,
     grid-area: queue;
   }
 
-  .room-actions {
-    grid-area: actions;
-    margin: 0;
-  }
-
+  
   .owner-invite,
   .owner-requests,
   .owner-members,
@@ -702,9 +707,23 @@ header,
     margin: 4px 0 8px;
   }
 
-  .room-actions button {
-    margin: 0;
-  }
+  .room-actions {
+  grid-area: actions;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  align-items: stretch;
+}
+
+.room-actions button {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 8px 4px;
+  font-size: 12px;
+  white-space: normal;
+}
 }
  
 /* Google Custom Song Results */
@@ -899,7 +918,7 @@ item.appendChild(actions);
     <div id="members"></div>
   </div>
 
-  <button id="closeRoomBtn" class="danger">ปิดห้อง</button>
+  
 </div>
 
 
@@ -941,7 +960,7 @@ item.appendChild(actions);
   </div>
   </details>
 
-
+</div>
 
 <div id="memberTools" class="hidden member-panel">
   <hr>
@@ -963,9 +982,9 @@ item.appendChild(actions);
 <div class="room-actions">
   <button id="refreshBtn" class="secondary">รีเฟรชข้อมูล</button>
   <button id="clearRoundBtn" class="danger">จบรอบและล้างคิว</button>
+  <button id="closeRoomBtn" class="danger">ปิดห้อง</button>
   <button id="leaveBtn" class="secondary">ออกจากห้อง</button>
 </div>
-
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -1188,6 +1207,7 @@ async function enterRoom(roomId, ownerMode) {
   showElement('joinCard', false);
   showElement('ownerControls', isOwner);
   showElement('clearRoundBtn', isOwner);
+  showElement('closeRoomBtn', isOwner);
   showElement('hostTools', isOwner || currentRole === 'host');
   showElement('memberTools', !isOwner && currentRole !== 'host');
 
