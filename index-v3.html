@@ -596,32 +596,34 @@ header,
   margin: 0;
 }
 
-  #roomCard {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows:
-  auto
-  auto
-  minmax(120px, 0.8fr)
-  minmax(220px, 1.5fr)
-  minmax(180px, 1.2fr)
-  minmax(100px, 0.7fr)
-  auto;
+ #roomCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 
-grid-template-areas:
-  "title title"
-  "info info"
-  "invite playing"
-  "add add"
-  "queue queue"
-  "requests members"
-  "actions actions";
-    gap: 8px;
-    height: calc(100dvh - 180px);
-    min-height: 0;
-    overflow: hidden;
-    padding: 10px !important;
-  }
+  grid-template-rows:
+    auto
+    auto
+    320px
+    420px
+    360px
+    160px
+    auto;
+
+  grid-template-areas:
+    "title title"
+    "info info"
+    "invite playing"
+    "add add"
+    "queue queue"
+    "requests members"
+    "actions actions";
+
+  gap: 8px;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  padding: 10px !important;
+}
 
   #roomCard > #roomTitle {
     grid-area: title;
@@ -687,6 +689,10 @@ grid-template-areas:
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
   }
+  .owner-invite,
+.playing-panel {
+  overflow: visible;
+}
 
   #qrcode {
     margin: 6px auto;
@@ -716,6 +722,38 @@ grid-template-areas:
     max-height: none;
     overflow: visible;
   }
+  /* iPad: แสดงคิวเพลง 3 เพลง และเลื่อนภายในกล่อง */
+.queue-panel {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#queue {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 5px;
+  -webkit-overflow-scrolling: touch;
+}
+
+#queue .song {
+  padding: 8px;
+  margin: 5px 0;
+  border-radius: 10px;
+}
+
+#queue .song-meta {
+  margin-top: 3px;
+  font-size: 12px;
+}
+
+#queue .song button {
+  padding: 6px 10px;
+  margin: 4px 3px 0 0;
+  font-size: 12px;
+}
 
   .playing-panel h2,
   .queue-panel h2,
