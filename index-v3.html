@@ -462,6 +462,39 @@ hr {
   margin-top: 12px;
 }
 
+.manual-song-details {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.manual-song-details summary {
+  cursor: pointer;
+  padding: 16px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--panel);
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+}
+
+.manual-song-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.manual-song-details[open] summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.manual-song-details .song-form {
+  padding: 14px;
+}
+
 .room-actions {
   display: flex;
   flex-wrap: wrap;
