@@ -673,6 +673,57 @@ header,
     margin: 0;
   }
 }
+ 
+/* Google Custom Song Results */
+.custom-song-result {
+  background: #172638;
+  border: 1px solid #34485e;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 8px 0;
+  color: #ffffff;
+}
+
+.custom-song-title {
+  display: block;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  margin-bottom: 5px;
+}
+
+.custom-song-url {
+  display: block;
+  color: #91a9c2;
+  font-size: 12px;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+
+.custom-song-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.custom-song-actions a,
+.custom-song-actions button {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid #66839f;
+  border-radius: 7px;
+  background: #263e56;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.custom-song-actions a:hover,
+.custom-song-actions button:hover {
+  background: #345675;
+}
+ 
 </style>
 
 <script>
@@ -692,40 +743,56 @@ header,
           const item = document.createElement('div');
           item.className = 'custom-song-result';
 
-          const title = document.createElement('div');
-          title.textContent = result.titleNoFormatting || result.title;
+          
+const title = document.createElement('a');
+title.className = 'custom-song-title';
+title.href = result.url;
+title.target = '_blank';
+title.rel = 'noopener';
+title.textContent = result.titleNoFormatting || result.title;
 
-          const openLink = document.createElement('a');
-          openLink.href = result.url;
-          openLink.target = '_blank';
-          openLink.rel = 'noopener';
-          openLink.textContent = 'เปิดคอร์ด';
+const urlText = document.createElement('div');
+urlText.className = 'custom-song-url';
+urlText.textContent = result.visibleUrl || result.url;
 
-          const addButton = document.createElement('button');
-          addButton.type = 'button';
-          addButton.textContent = 'ส่งเข้าคิว';
+const actions = document.createElement('div');
+actions.className = 'custom-song-actions';
 
-          addButton.addEventListener('click', function() {
-            document.getElementById('songTitle').value =
-              result.titleNoFormatting || result.title;
+const openLink = document.createElement('a');
+openLink.href = result.url;
+openLink.target = '_blank';
+openLink.rel = 'noopener';
+openLink.textContent = 'เปิดคอร์ด';
 
-            document.getElementById('artist').value = '';
-            document.getElementById('chordUrl').value = result.url;
+const addButton = document.createElement('button');
+addButton.type = 'button';
+addButton.textContent = 'ส่งเข้าคิว';
 
-            if (result.url.includes('busk.town')) {
-              document.getElementById('source').value = 'Busk Town';
-            } else if (result.url.includes('chordtabs.in.th')) {
-              document.getElementById('source').value = 'Chordtabs';
-            } else {
-              document.getElementById('source').value = 'Google';
-            }
+addButton.addEventListener('click', function() {
+  document.getElementById('songTitle').value =
+    result.titleNoFormatting || result.title;
 
-            document.getElementById('addSongBtn').click();
-          });
+  document.getElementById('artist').value = '';
+  document.getElementById('chordUrl').value = result.url;
 
-          item.appendChild(title);
-          item.appendChild(openLink);
-          item.appendChild(addButton);
+  if (result.url.includes('busk.town')) {
+    document.getElementById('source').value = 'Busk Town';
+  } else if (result.url.includes('chordtabs.in.th')) {
+    document.getElementById('source').value = 'Chordtabs';
+  } else {
+    document.getElementById('source').value = 'Google';
+  }
+
+  document.getElementById('addSongBtn').click();
+});
+
+actions.appendChild(openLink);
+actions.appendChild(addButton);
+
+item.appendChild(title);
+item.appendChild(urlText);
+item.appendChild(actions);
+
           resultsDiv.appendChild(item);
         });
 
