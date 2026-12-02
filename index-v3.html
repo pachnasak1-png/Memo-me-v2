@@ -599,14 +599,23 @@ header,
   #roomCard {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto repeat(3, minmax(0, 1fr)) auto;
-    grid-template-areas:
-      "title title"
-      "info info"
-      "invite playing"
-      "requests add"
-      "members queue"
-      "actions actions";
+    grid-template-rows:
+  auto
+  auto
+  minmax(120px, 0.8fr)
+  minmax(220px, 1.5fr)
+  minmax(180px, 1.2fr)
+  minmax(100px, 0.7fr)
+  auto;
+
+grid-template-areas:
+  "title title"
+  "info info"
+  "invite playing"
+  "add add"
+  "queue queue"
+  "requests members"
+  "actions actions";
     gap: 8px;
     height: calc(100dvh - 180px);
     min-height: 0;
@@ -626,9 +635,17 @@ header,
   #ownerControls:not(.hidden) {
     display: contents;
   }
-  .owner-invite {
-  grid-area: invite;
+  
+
+#ownerControls > hr,
+#ownerControls > h2 {
+    display: none;
 }
+
+.owner-invite {
+    grid-area: invite;
+}
+
 
 .owner-requests {
   grid-area: requests;
@@ -642,9 +659,9 @@ header,
     grid-area: add;
   }
 
-  #memberTools:not(.hidden) {
-    grid-area: add;
-  }
+ #memberTools:not(.hidden) {
+  grid-area: requests;
+}
 
   .playing-panel {
     grid-area: playing;
@@ -711,7 +728,7 @@ header,
   grid-area: actions;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   align-items: stretch;
 }
