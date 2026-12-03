@@ -1087,6 +1087,23 @@ item.appendChild(actions);
 
   <script async src="https://cse.google.com/cse.js?cx=c1de1dbd1c9d5422d"></script>
   <div class="gcse-search" data-linkTarget="_blank"></div>
+  <script>
+document.addEventListener('submit', function(event) {
+  const form = event.target;
+
+  if (!form.matches('.gsc-search-box')) return;
+
+  const input = form.querySelector('input.gsc-input');
+  if (!input) return;
+
+  const query = input.value.trim();
+  if (!query) return;
+
+  if (!/^คอร์ด(?:\s|$)/.test(query)) {
+    input.value = 'คอร์ด ' + query;
+  }
+}, true);
+</script>
 </div>
 
 
