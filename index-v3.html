@@ -1756,8 +1756,12 @@ async function subscribeRoom() {
       await refreshAll();
     })
     .subscribe(status => {
-      console.log('Room realtime:', status);
-    });
+  console.log('Room realtime:', status);
+
+  if (status === 'SUBSCRIBED' && !isOwner) {
+    sendRoomEvent('members_changed');
+  }
+});
 }
 
 document.getElementById('addSongBtn').addEventListener('click', async () => {
