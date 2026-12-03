@@ -884,7 +884,26 @@ title.textContent = result.titleNoFormatting || result.title;
 
 const urlText = document.createElement('div');
 urlText.className = 'custom-song-url';
-urlText.textContent = result.visibleUrl || result.url;
+
+let siteName = '';
+
+try {
+  const hostname = new URL(result.url).hostname
+    .replace(/^www\./, '')
+    .toLowerCase();
+
+  if (hostname.includes('chordtabs.in.th')) {
+    siteName = 'Chordtabs';
+  } else if (hostname.includes('busk.town')) {
+    siteName = 'Busk Town';
+  } else {
+    siteName = hostname;
+  }
+} catch (error) {
+  siteName = result.visibleUrl || result.url;
+}
+
+urlText.textContent = siteName;
 
 const actions = document.createElement('div');
 actions.className = 'custom-song-actions';
