@@ -1660,6 +1660,7 @@ async function removeMember(memberId) {
   await loadMembers();
   await sendRoomEvent('members_changed');
 }
+
 async function refreshMyRole() {
   if (!currentRoom || isOwner) return;
 
@@ -1672,7 +1673,26 @@ async function refreshMyRole() {
     return;
   }
 
-  if (!data) return;
+  // ไม่พบสิทธิ์สมาชิก แสดงว่าถูกนำออกจากห้องแล้ว
+  if (!data) {
+    if (roomChannel) {
+      const oldChannel = roomChannel;
+      roomChannel = null;
+      await supabase.removeChannel(oldChannel);
+    }
+
+    currentRoom = null;
+    currentMember = null;
+    currentRole = 'member';
+
+    showElement('roomCard', false);
+    showElement('joinCard', true);
+    showElement('hostTools', false);
+    showElement('memberTools', false);
+
+    showNotice('คุณถูกนำออกจากห้องโดย Owner');
+    return;
+  }
 
   currentRole = data;
 
@@ -1682,6 +1702,7 @@ async function refreshMyRole() {
   document.getElementById('memberInfo').textContent =
     currentRole === 'host' ? 'สถานะ: Host' : 'สถานะ: สมาชิก';
 }
+
 async function refreshAll() {
   if (!currentRoom) return;
 
