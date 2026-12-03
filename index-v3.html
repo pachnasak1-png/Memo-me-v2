@@ -1865,10 +1865,22 @@ document.getElementById('refreshBtn')
 
 document.getElementById('leaveBtn')
   .addEventListener('click', async () => {
-        if (memberCheckInterval) {
+    if (!currentRoom || isOwner) return;
+
+    const { data, error } = await supabase.rpc('leave_memo_room', {
+      p_room_id: currentRoom
+    });
+
+    if (error) {
+      showNotice('ออกจากห้องไม่สำเร็จ: ' + error.message);
+      return;
+    }
+
+    if (memberCheckInterval) {
       clearInterval(memberCheckInterval);
       memberCheckInterval = null;
     }
+
     if (roomChannel) {
       await supabase.removeChannel(roomChannel);
       roomChannel = null;
