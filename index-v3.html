@@ -17,7 +17,7 @@
   --border: #2b3850;
   --primary: #55c7f7;
   --text: #f3f6fc;
-  --muted: #9ba9bd;
+  --muted: #9ba9bd;<div class="gcse-search"
   --success: #21c7a8;
   --danger: #ef5267;
 }
@@ -833,6 +833,15 @@ header,
   gap: 10px;
   flex-wrap: wrap;
 }
+  /* กรอบเลื่อนผลการค้นหา */
+#songSearchResults {
+  max-height: 280px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 4px;
+  border-radius: 10px;
+}
 
 .custom-song-actions a,
 .custom-song-actions button {
@@ -864,6 +873,7 @@ header,
     web: {
       ready: function(gname, query, promos, results, resultsDiv) {
         resultsDiv.innerHTML = '';
+        resultsDiv.id = 'songSearchResults';
 
         if (!results || results.length === 0) {
           resultsDiv.textContent = 'ไม่พบผลการค้นหา';
