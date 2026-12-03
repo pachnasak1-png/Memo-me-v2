@@ -1527,7 +1527,7 @@ async function deleteSong(songId) {
     return;
   }
 
-  if (!confirm('ยืนยันลบเพลงนี้ออกจากคิว?')) return;
+  if (!window.confirm('ยืนยันลบเพลงนี้ออกจากคิว?')) return;
 
   const { error } = await supabase.rpc('delete_memo_song', {
     p_room_id: currentRoom,
