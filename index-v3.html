@@ -1863,9 +1863,16 @@ document.getElementById('closeRoomBtn')
 document.getElementById('refreshBtn')
   .addEventListener('click', refreshAll);
 
+
 document.getElementById('leaveBtn')
   .addEventListener('click', async () => {
     if (!currentRoom || isOwner) return;
+
+    const confirmed = confirm(
+      'ยืนยันออกจากห้อง?\n\nคุณต้องการออกจากห้องนี้ใช่หรือไม่?'
+    );
+
+    if (!confirmed) return;
 
     const { data, error } = await supabase.rpc('leave_memo_room', {
       p_room_id: currentRoom
@@ -1894,6 +1901,7 @@ document.getElementById('leaveBtn')
     showElement('joinCard', true);
     showNotice('ออกจากห้องแล้ว');
   });
+
 
 document.getElementById('clearRoundBtn')
   .addEventListener('click', async () => {
