@@ -1089,6 +1089,7 @@ let currentMember = null;
 let isOwner = false;
 let inviteToken = null;
 let roomChannel = null;
+let memberCheckInterval = null;
 
 function showNotice(message) {
   const el = document.getElementById('notice');
@@ -1344,6 +1345,7 @@ async function enterRoom(roomId, ownerMode) {
   showNotice('เข้าห้องเรียบร้อย กำลังโหลดข้อมูล...');
   await refreshAll();
   await subscribeRoom();
+  startMemberCheck();
   showNotice('เข้าห้องเรียบร้อย');
 }
 
@@ -1702,6 +1704,24 @@ async function refreshMyRole() {
   document.getElementById('memberInfo').textContent =
     currentRole === 'host' ? 'สถานะ: Host' : 'สถานะ: สมาชิก';
 }
+  function startMemberCheck() {
+  if (memberCheckInterval) {
+    clearInterval(memberCheckInterval);
+    memberCheckInterval = null;
+  }
+
+  if (!currentRoom || isOwner) return;
+
+  memberCheckInterval = setInterval(async () => {
+    if (!currentRoom || isOwner) {
+      clearInterval(memberCheckInterval);
+      memberCheckInterval = null;
+      return;
+    }
+
+    await refreshMyRole();
+  }, 5000);
+}
 
 async function refreshAll() {
   if (!currentRoom) return;
@@ -1836,6 +1856,10 @@ document.getElementById('refreshBtn')
 
 document.getElementById('leaveBtn')
   .addEventListener('click', async () => {
+        if (memberCheckInterval) {
+      clearInterval(memberCheckInterval);
+      memberCheckInterval = null;
+    }
     if (roomChannel) {
       await supabase.removeChannel(roomChannel);
       roomChannel = null;
