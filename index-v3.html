@@ -1061,6 +1061,14 @@ item.appendChild(actions);
     <input id="roomName" value="memo03">
     <button id="createRoomBtn">สร้างห้องใหม่</button>
   </details>
+   <details class="owner-qr-details">
+    <summary>QR Code สำหรับเข้าร่วมห้อง</summary>
+    <div class="owner-invite">
+      <div id="qrcode"></div>
+      <p id="inviteText" class="small"></p>
+      <button id="copyInviteBtn" class="secondary">คัดลอกลิงก์เชิญ</button>
+    </div>
+  </details> 
 </section>
 
 <section class="card" id="joinCard">
@@ -1078,14 +1086,9 @@ item.appendChild(actions);
   <hr>
   <h2>เครื่องมือ Owner</h2>
 
-  <div class="owner-invite">
-    <h3>QR Code สำหรับเข้าร่วมห้อง</h3>
-    <div id="qrcode"></div>
-    <p id="inviteText" class="small"></p>
-    <button id="copyInviteBtn" class="secondary">คัดลอกลิงก์เชิญ</button>
-  </div>
+ 
 
-  <div class="owner-requests">
+ <div class="owner-requests">
     <h3>คำขอเป็น Host</h3>
     <div id="hostRequests"></div>
   </div>
@@ -1423,6 +1426,7 @@ async function enterRoom(roomId, ownerMode) {
       );
 
       if (error) {
+      
         showNotice('สร้างลิงก์เชิญไม่สำเร็จ: ' + error.message);
       } else {
         inviteToken = data;
