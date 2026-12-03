@@ -1660,7 +1660,28 @@ async function removeMember(memberId) {
   await loadMembers();
   await sendRoomEvent('members_changed');
 }
+async function refreshMyRole() {
+  if (!currentRoom || isOwner) return;
 
+  const { data, error } = await supabase.rpc('get_memo_my_role', {
+    p_room_id: currentRoom
+  });
+
+  if (error) {
+    console.error('ตรวจสอบสิทธิ์ไม่สำเร็จ:', error);
+    return;
+  }
+
+  if (!data) return;
+
+  currentRole = data;
+
+  showElement('hostTools', currentRole === 'host');
+  showElement('memberTools', currentRole !== 'host');
+
+  document.getElementById('memberInfo').textContent =
+    currentRole === 'host' ? 'สถานะ: Host' : 'สถานะ: สมาชิก';
+}
 async function refreshAll() {
   if (!currentRoom) return;
 
@@ -1669,6 +1690,8 @@ async function refreshAll() {
   if (isOwner) {
     await loadMembers();
     await loadHostRequests();
+  } else {
+    await refreshMyRole();
   }
 }
 
