@@ -1301,7 +1301,9 @@ async function enterRoom(roomId, ownerMode) {
     'ห้องเพลง ' + (document.getElementById('roomName').value || 'memo03');
 
   document.getElementById('memberInfo').textContent =
-    isOwner ? 'สถานะ: Owner' : 'สถานะ: สมาชิก';
+  isOwner ? 'สถานะ: Owner' :
+  currentRole === 'host' ? 'สถานะ: Host' :
+  'สถานะ: สมาชิก';
 
   if (isOwner) {
     if (!inviteToken) {
