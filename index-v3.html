@@ -1076,6 +1076,7 @@ item.appendChild(actions);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
   alert('JavaScript เริ่มทำงาน');
+
 const SUPABASE_URL = 'https://frudzntreobmjifircgo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_04YxsE_7bGKFUY4NzSB1eQ_X-JxKAAP';
 const OWNER_UID = 'af0acf79-ea13-4d04-bfd3-32cb33efab4a';
@@ -1704,22 +1705,26 @@ async function refreshMyRole() {
   document.getElementById('memberInfo').textContent =
     currentRole === 'host' ? 'สถานะ: Host' : 'สถานะ: สมาชิก';
 }
-  function startMemberCheck() {
+function startMemberCheck() {
   if (memberCheckInterval) {
     clearInterval(memberCheckInterval);
     memberCheckInterval = null;
   }
 
-  if (!currentRoom || isOwner) return;
+  if (!currentRoom) return;
 
   memberCheckInterval = setInterval(async () => {
-    if (!currentRoom || isOwner) {
+    if (!currentRoom) {
       clearInterval(memberCheckInterval);
       memberCheckInterval = null;
       return;
     }
 
-    await refreshMyRole();
+    if (isOwner) {
+      await loadMembers();
+    } else {
+      await refreshMyRole();
+    }
   }, 5000);
 }
 
