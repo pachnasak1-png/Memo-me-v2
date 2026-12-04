@@ -882,6 +882,19 @@ header,
 .custom-song-actions button:hover {
   background: #347fca;
 }
+  /* ปรับปุ่มเปิดคอร์ดและส่งเข้าคิวให้ขนาดเท่ากัน */
+.custom-song-actions a,
+.custom-song-actions button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+}
 
   /* ปรับกรอบ Google Search ให้กลืนกับพื้นหลังแอป */
 .gsc-control-cse,
