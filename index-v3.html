@@ -883,17 +883,27 @@ header,
   background: #347fca;
 }
   /* ปรับปุ่มเปิดคอร์ดและส่งเข้าคิวให้ขนาดเท่ากัน */
+
+.custom-song-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
 .custom-song-actions a,
 .custom-song-actions button {
-  flex: 1 1 0;
+  flex: 0 0 110px;
+  width: 110px;
   min-width: 0;
-  height: 44px;
-  padding: 8px 12px;
+  height: 34px;
+  padding: 5px 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
   margin: 0;
+  font-size: 13px;
 }
 
   /* ปรับกรอบ Google Search ให้กลืนกับพื้นหลังแอป */
