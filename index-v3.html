@@ -924,12 +924,19 @@ header,
 .gsc-control-cse .gsc-results-wrapper-visible {
   background: transparent !important;
 }
-  /* ปรับช่องพิมพ์ค้นหา Google */
+ /* ปรับช่องพิมพ์ค้นหา Google */
 .gsc-control-cse .gsc-input-box {
   background: #172638 !important;
-  border: 1px solid #34485e !important;
+  border: 1px solid #38a5c7 !important;
   border-radius: 10px !important;
   overflow: hidden !important;
+  box-shadow: 0 0 10px rgba(56, 165, 199, 0.18) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gsc-control-cse .gsc-input-box:focus-within {
+  border-color: #60c8e8 !important;
+  box-shadow: 0 0 12px rgba(56, 165, 199, 0.3) !important;
 }
 
 .gsc-control-cse input.gsc-input {
