@@ -1125,6 +1125,39 @@ button.danger {
   filter: brightness(1.18);
   transform: translateY(-2px);
 }
+  /* ===== PREMIUM DARK GLASS INPUTS ===== */
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+select,
+textarea {
+  background: rgba(12, 25, 48, 0.72) !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(96, 165, 250, 0.38);
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.20),
+    0 2px 8px rgba(37, 99, 235, 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):focus,
+select:focus,
+textarea:focus {
+  border-color: #818cf8 !important;
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.18),
+    0 0 14px rgba(56, 189, 248, 0.16);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #8fa3bf !important;
+}
+
+select option {
+  background: #111d30;
+  color: #f1f5f9;
+}
  
 </style>
 
