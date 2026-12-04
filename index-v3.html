@@ -805,12 +805,18 @@ header,
 /* Google Custom Song Results */
 .custom-song-result {
   background: linear-gradient(145deg, #1b2b43, #15243a);
-  border: 1px solid #3b5270;
+  border: 1px solid #426482;
   border-radius: 14px;
   padding: 14px;
   margin: 8px 0;
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.22);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.custom-song-result:hover {
+  border-color: #38a5c7;
+  box-shadow: 0 5px 18px rgba(56, 165, 199, 0.16);
 }
 
 .custom-song-title {
