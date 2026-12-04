@@ -1064,6 +1064,39 @@ select,
 textarea {
   font-family: 'IBM Plex Sans Thai', sans-serif !important;
 }
+  /* ===== PREMIUM BLUE PURPLE BUTTONS ===== */
+
+button:not(.secondary):not(.danger) {
+  background: linear-gradient(120deg, #2563eb 0%, #6366f1 55%, #7c3aed 100%) !important;
+  border: 1px solid rgba(167, 139, 250, 0.45);
+  border-radius: 12px;
+  box-shadow:
+    0 5px 16px rgba(37, 99, 235, 0.25),
+    0 0 12px rgba(124, 58, 237, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: all 0.2s ease;
+}
+
+button:not(.secondary):not(.danger):hover {
+  filter: brightness(1.18);
+  transform: translateY(-2px);
+  box-shadow:
+    0 7px 20px rgba(37, 99, 235, 0.35),
+    0 0 18px rgba(124, 58, 237, 0.28);
+}
+
+button:not(.secondary):not(.danger):active {
+  transform: translateY(1px);
+  filter: brightness(0.95);
+}
+
+button.secondary {
+  background: #35435a !important;
+}
+
+button.danger {
+  background: #b83e50 !important;
+}
  
 </style>
 
