@@ -550,6 +550,40 @@ hr {
   background: #111d30;
   border: 1px solid #344967;
 }
+  
+/* ===== MEMO ME LIVE V3 | PC TWO COLUMN LAYOUT ===== */
+
+@media (min-width: 1101px) {
+  .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  .container > header,
+  .container > #notice,
+  .container > #joinCard,
+  .container > #roomCard {
+    grid-column: 1 / -1;
+  }
+
+  #authCard {
+    grid-column: 1;
+    min-width: 0;
+    align-self: start;
+  }
+
+  #ownerCard {
+    grid-column: 2;
+    min-width: 0;
+    align-self: start;
+  }
+}
+
 /* ===== MEMO ME LIVE V3 | IPAD GEN 9 TWO COLUMN ===== */
 
 
