@@ -162,14 +162,13 @@ button:disabled {
 }
 
 #currentSong {
-  padding: 18px;
-  background: linear-gradient(135deg, #123c43, #15515a);
-  border: 1px solid #267d83;
-  border-radius: 12px;
-  min-height: 65px;
+  padding: 4px 8px 8px;
+  background: transparent !important;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
   color: #e4fffb;
 }
-
 #qrcode {
   background: white;
   display: inline-block;
@@ -772,12 +771,16 @@ header,
   font-size: 12px;
 }
 
-  .playing-panel h2,
-  .queue-panel h2,
-  #ownerControls h2 {
-    font-size: 17px;
-    margin: 4px 0 8px;
-  }
+  .playing-panel h2 {
+  font-size: 17px;
+  margin: 0 0 4px;
+}
+
+.queue-panel h2,
+#ownerControls h2 {
+  font-size: 17px;
+  margin: 4px 0 8px;
+}
 
   .room-actions {
   grid-area: actions;
