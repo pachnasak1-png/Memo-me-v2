@@ -1574,24 +1574,30 @@ item.appendChild(actions);
 <div id="notice">ยินดีต้อนรับสู่ Memo Me Live V3</div>
 
 
+
 <section class="card" id="authCard">
-  <details open>
-    <summary>
-      <h2 style="display:inline;">เข้าสู่ระบบ Owner</h2>
-    </summary>
 
-    <div id="roomStatusPanel" class="room-status-panel hidden">
-      <h2 id="roomTitle">ห้องเพลง</h2>
-      <p id="memberInfo" class="small"></p>
-    </div>
+  <div id="ownerLoginPanel">
+    <details open>
+      <summary>
+        <h2 style="display:inline;">เข้าสู่ระบบ Owner</h2>
+      </summary>
 
-    <input id="email" type="email" placeholder="อีเมล">
-    <input id="password" type="password" placeholder="รหัสผ่าน">
-    <button id="loginBtn">เข้าสู่ระบบ</button>
-    <button id="logoutBtn" class="secondary hidden">ออกจากระบบ</button>
-    <p id="authState" class="small">ยังไม่ได้เข้าสู่ระบบ</p>
-  </details>
+      <input id="email" type="email" placeholder="อีเมล">
+      <input id="password" type="password" placeholder="รหัสผ่าน">
+      <button id="loginBtn">เข้าสู่ระบบ</button>
+      <button id="logoutBtn" class="secondary hidden">ออกจากระบบ</button>
+      <p id="authState" class="small">ยังไม่ได้เข้าสู่ระบบ</p>
+    </details>
+  </div>
+
+  <div id="roomStatusPanel" class="room-status-panel hidden">
+    <h2 id="roomTitle">ห้องเพลง</h2>
+    <p id="memberInfo" class="small"></p>
+  </div>
+
 </section>
+
 
 
 <section class="card hidden" id="ownerCard">
@@ -1945,6 +1951,8 @@ document.getElementById('joinBtn')
 async function enterRoom(roomId, ownerMode) {
   currentRoom = roomId;
   isOwner = !!ownerMode;
+  showElement('authCard', true);
+showElement('ownerLoginPanel', isOwner);
 
   showElement('roomCard', true);
   showElement('roomStatusPanel', true);
@@ -2034,6 +2042,8 @@ async function checkInitialSession() {
   const token = params.get('join');
 
   if (token) {
+    showElement('ownerLoginPanel', false);
+    
     document.getElementById('joinToken').value = token;
     showNotice('พบลิงก์เชิญ กรุณากรอกชื่อแล้วกดเข้าร่วมห้อง');
   }
