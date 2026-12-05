@@ -780,18 +780,14 @@ header,
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 
-  grid-template-rows:
-    auto
-    auto
+grid-template-rows:
     140px
     420px
     500px
     160px
     auto;
 
-   grid-template-areas:
-    "title title"
-    "info info"
+grid-template-areas:
     "playing playing"
     "add add"
     "queue queue"
@@ -805,18 +801,7 @@ header,
   padding: 10px !important;
 }
 
-  #roomCard > #roomTitle {
-    grid-area: title;
-    margin: 0;
-  }
-
-  #roomCard > #memberInfo {
-    grid-area: info;
-    margin: 0;
-  }
-  #ownerControls:not(.hidden) {
-    display: contents;
-  }
+  
   
 
 #ownerControls > hr,
@@ -1451,6 +1436,40 @@ header h1 {
       0 0 14px rgba(124, 58, 237, 0.10);
   }
 }
+  
+/* ===== PREMIUM ROOM STATUS INSIDE OWNER CARD ===== */
+
+.room-status-panel {
+  margin: 12px 0 18px;
+  padding: 14px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(56, 189, 248, 0.14), transparent 55%),
+    linear-gradient(120deg, rgba(20, 48, 78, 0.82), rgba(18, 29, 56, 0.92));
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.20);
+}
+
+#roomStatusPanel #roomTitle {
+  color: #7dd3fc !important;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+#roomStatusPanel #memberInfo {
+  display: inline-block;
+  margin: 0;
+  padding: 7px 13px;
+  color: #86efac !important;
+  font-size: 14px;
+  font-weight: 700;
+  background: rgba(22, 101, 52, 0.28);
+  border: 1px solid rgba(74, 222, 128, 0.55);
+  border-radius: 9px;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.10);
+}
+
 
 
 
@@ -1554,11 +1573,17 @@ item.appendChild(actions);
 
 <div id="notice">ยินดีต้อนรับสู่ Memo Me Live V3</div>
 
+
 <section class="card" id="authCard">
-  <details>
+  <details open>
     <summary>
       <h2 style="display:inline;">เข้าสู่ระบบ Owner</h2>
     </summary>
+
+    <div id="roomStatusPanel" class="room-status-panel hidden">
+      <h2 id="roomTitle">ห้องเพลง</h2>
+      <p id="memberInfo" class="small"></p>
+    </div>
 
     <input id="email" type="email" placeholder="อีเมล">
     <input id="password" type="password" placeholder="รหัสผ่าน">
@@ -1567,6 +1592,7 @@ item.appendChild(actions);
     <p id="authState" class="small">ยังไม่ได้เข้าสู่ระบบ</p>
   </details>
 </section>
+
 
 <section class="card hidden" id="ownerCard">
   <details>
@@ -1598,8 +1624,7 @@ item.appendChild(actions);
 </section>
 
 <section class="card hidden" id="roomCard">
-  <h2 id="roomTitle">ห้องเพลง</h2>
-  <p id="memberInfo" class="small"></p>
+  
 
 <div id="ownerControls" class="hidden">
   <hr>
@@ -1815,6 +1840,7 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
   isOwner = false;
 
   showElement('roomCard', false);
+  showElement('roomStatusPanel', false);
   showElement('ownerCard', false);
   showElement('joinCard', true);
 
@@ -1921,6 +1947,7 @@ async function enterRoom(roomId, ownerMode) {
   isOwner = !!ownerMode;
 
   showElement('roomCard', true);
+  showElement('roomStatusPanel', true);
   showElement('joinCard', false);
   showElement('ownerControls', isOwner);
   showElement('clearRoundBtn', isOwner);
@@ -2319,6 +2346,7 @@ async function refreshMyRole() {
     currentRole = 'member';
 
     showElement('roomCard', false);
+    showElement('roomStatusPanel', false);
     showElement('joinCard', true);
     showElement('hostTools', false);
     showElement('memberTools', false);
@@ -2486,6 +2514,7 @@ document.getElementById('closeRoomBtn')
     inviteToken = null;
 
     showElement('roomCard', false);
+    showElement('roomStatusPanel', false);
     showElement('joinCard', true);
     showNotice('ปิดห้องเรียบร้อยแล้ว');
   });
@@ -2528,6 +2557,7 @@ document.getElementById('leaveBtn')
     currentRole = 'member';
 
     showElement('roomCard', false);
+    showElement('roomStatusPanel', false);
     showElement('joinCard', true);
     showNotice('ออกจากห้องแล้ว');
   });
