@@ -212,8 +212,16 @@ a:hover {
 
 hr {
   border: 0;
-  border-top: 1px solid var(--border);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(56, 189, 248, 0.75),
+    rgba(139, 92, 246, 0.75),
+    transparent
+  );
   margin: 20px 0;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.18);
 }
 
 @media (max-width: 600px) {
@@ -417,8 +425,16 @@ a {
 
 hr {
   border: 0;
-  border-top: 1px solid var(--line);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(56, 189, 248, 0.75),
+    rgba(139, 92, 246, 0.75),
+    transparent
+  );
   margin: 22px 0;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.18);
 }
 
 /* iPad portrait */
