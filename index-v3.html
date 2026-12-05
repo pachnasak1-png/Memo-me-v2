@@ -170,13 +170,20 @@ button:disabled {
   min-height: 0;
   color: #e4fffb;
 }
+
 #qrcode {
-  background: white;
+  background: #ffffff;
   display: inline-block;
-  padding: 12px;
-  margin: 12px 0;
-  border-radius: 10px;
+  padding: 14px;
+  margin: 14px 0;
+  border: 2px solid rgba(56, 189, 248, 0.75);
+  border-radius: 16px;
+  box-shadow:
+    0 0 18px rgba(56, 189, 248, 0.22),
+    0 0 24px rgba(124, 58, 237, 0.14),
+    0 8px 24px rgba(0, 0, 0, 0.28);
 }
+
 
 a {
   color: var(--primary);
@@ -1288,7 +1295,9 @@ item.appendChild(actions);
     <button id="createRoomBtn">สร้างห้องใหม่</button>
   </details>
    <details class="owner-qr-details">
-    <summary>QR Code สำหรับเข้าร่วมห้อง</summary>
+    <summary>
+  <h2 style="display:inline;">QR Code สำหรับเข้าร่วมห้อง</h2>
+</summary>
     <div class="owner-invite">
       <div id="qrcode"></div>
       <p id="inviteText" class="small"></p>
