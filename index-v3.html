@@ -520,33 +520,44 @@ hr {
   margin-top: 12px;
 }
 
+/* ===== PREMIUM GLASS MANUAL SONG DETAILS ===== */
+
 .manual-song-details {
-  margin-top: 12px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  margin-top: 14px;
+  border: 1px solid rgba(139, 92, 246, 0.42);
+  border-radius: 16px;
   overflow: hidden;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(124, 58, 237, 0.16), transparent 55%),
+    rgba(12, 25, 48, 0.42);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.20),
+    0 0 16px rgba(124, 58, 237, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-.manual-song-details summary {
-  cursor: pointer;
-  padding: 16px;
-  font-size: 17px;
+.manual-song-details > summary {
+  padding: 15px 18px;
+  color: #c4b5fd;
+  font-size: 16px;
   font-weight: 700;
-  color: var(--text);
-  background: var(--panel);
-  min-height: 54px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  cursor: pointer;
   list-style: none;
+  transition: background 0.2s ease;
 }
 
-.manual-song-details summary::-webkit-details-marker {
+.manual-song-details > summary::-webkit-details-marker {
   display: none;
 }
 
-.manual-song-details[open] summary {
-  border-bottom: 1px solid var(--border);
+.manual-song-details > summary:hover {
+  background: rgba(99, 102, 241, 0.12);
+}
+
+.manual-song-details[open] > summary {
+  border-bottom: 1px solid rgba(139, 92, 246, 0.28);
 }
 
 .manual-song-details .song-form {
