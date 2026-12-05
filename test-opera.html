@@ -1,42 +1,31 @@
 
 
 
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Opera Library Test</title>
+  <title>Opera Google Search Test</title>
 </head>
 <body>
-  <h2>Opera Library Test</h2>
+  <h2>Opera Google Search Test</h2>
+  <p id="status">กำลังโหลด Google Search...</p>
 
-  <p id="supabase">กำลังตรวจสอบ Supabase...</p>
-  <p id="qrcode">กำลังตรวจสอบ QRCode...</p>
-  <div id="qr"></div>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <div class="gcse-search"></div>
 
   <script>
-    document.getElementById('supabase').textContent =
-      window.supabase
-        ? 'Supabase: โหลดสำเร็จ'
-        : 'Supabase: โหลดไม่สำเร็จ';
+    window.__gcse = {
+      callback: function() {
+        document.getElementById('status').textContent =
+          'Google Search โหลดสำเร็จ';
+      }
+    };
+  </script>
 
-    if (window.QRCode) {
-      document.getElementById('qrcode').textContent =
-        'QRCode: โหลดสำเร็จ';
-
-      new QRCode(document.getElementById('qr'), {
-        text: 'Memo Me Live Test',
-        width: 160,
-        height: 160
-      });
-    } else {
-      document.getElementById('qrcode').textContent =
-        'QRCode: โหลดไม่สำเร็จ';
-    }
+  <script async
+    src="https://cse.google.com/cse.js?cx=c1de1dbd1c9d5422d">
   </script>
 </body>
 </html>
