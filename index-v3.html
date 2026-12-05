@@ -372,13 +372,22 @@ button:disabled {
   color: #e4fffb;
 }
 
+
 .song {
-  background: #1b2b43;
-  border: 1px solid #304561;
+  position: relative;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(124, 58, 237, 0.12), transparent 55%),
+    linear-gradient(145deg, rgba(25, 45, 72, 0.82), rgba(12, 25, 48, 0.88));
+  border: 1px solid rgba(96, 165, 250, 0.28);
   border-radius: 14px;
   padding: 17px;
   margin: 12px 0;
+  box-shadow:
+    0 5px 16px rgba(0, 0, 0, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
+
 
 .song-title {
   font-size: 18px;
