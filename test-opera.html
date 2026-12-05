@@ -1,49 +1,44 @@
 
 
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Opera Supabase Test</title>
+  <title>Opera Library Test</title>
 </head>
 <body>
-  <h2>Opera Supabase Test</h2>
-  <p id="library">กำลังตรวจสอบไลบรารี...</p>
-  <p id="connection">กำลังตรวจสอบการเชื่อมต่อ...</p>
+  <h2>Opera Library Test</h2>
+
+  <p id="supabase">กำลังตรวจสอบ Supabase...</p>
+  <p id="qrcode">กำลังตรวจสอบ QRCode...</p>
+  <div id="qr"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
   <script>
-    const library = document.getElementById('library');
-    const connection = document.getElementById('connection');
+    document.getElementById('supabase').textContent =
+      window.supabase
+        ? 'Supabase: โหลดสำเร็จ'
+        : 'Supabase: โหลดไม่สำเร็จ';
 
-    if (!window.supabase) {
-      library.textContent = 'ไม่สามารถโหลด Supabase library';
-      connection.textContent = 'ยังไม่ได้ทดสอบ';
+    if (window.QRCode) {
+      document.getElementById('qrcode').textContent =
+        'QRCode: โหลดสำเร็จ';
+
+      new QRCode(document.getElementById('qr'), {
+        text: 'Memo Me Live Test',
+        width: 160,
+        height: 160
+      });
     } else {
-      library.textContent = 'โหลด Supabase library สำเร็จ';
-
-      const client = window.supabase.createClient(
-        'https://frudzntreobmjifircgo.supabase.co',
-        'sb_publishable_04YxsE_7bGKFUY4NzSB1eQ_X-JxKAAP'
-      );
-
-      client.auth.getSession()
-        .then(({ data, error }) => {
-          if (error) {
-            connection.textContent =
-              'เชื่อมต่อไม่สำเร็จ: ' + error.message;
-          } else {
-            connection.textContent =
-              'ติดต่อ Supabase สำเร็จ';
-          }
-        })
-        .catch(error => {
-          connection.textContent =
-            'เกิดข้อผิดพลาด: ' + error.message;
-        });
+      document.getElementById('qrcode').textContent =
+        'QRCode: โหลดไม่สำเร็จ';
     }
   </script>
 </body>
 </html>
+
 
