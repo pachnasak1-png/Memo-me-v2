@@ -2,32 +2,64 @@
 
 
 
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Opera Google Search Test</title>
+  <title>Memo Opera Syntax Test</title>
 </head>
 <body>
-  <h2>Opera Google Search Test</h2>
-  <p id="status">กำลังโหลด Google Search...</p>
-
-  <div class="gcse-search"></div>
+  <h2>ตรวจสอบ JavaScript ของ Memo Me Live V3</h2>
+  <p id="status">กำลังตรวจสอบ...</p>
+  <pre id="result"></pre>
 
   <script>
-    window.__gcse = {
-      callback: function() {
-        document.getElementById('status').textContent =
-          'Google Search โหลดสำเร็จ';
-      }
-    };
-  </script>
+    async function runTest() {
+      const status = document.getElementById('status');
+      const result = document.getElementById('result');
 
-  <script async
-    src="https://cse.google.com/cse.js?cx=c1de1dbd1c9d5422d">
+      try {
+        const response = await fetch('./index-v3.html');
+        if (!response.ok) {
+          throw new Error('โหลดไฟล์ไม่สำเร็จ: HTTP ' + response.status);
+        }
+
+        const html = await response.text();
+        const scripts = [...html.matchAll(
+          /<script\b[^>]*>([\s\S]*?)<\/script>/gi
+        )];
+
+        const inlineScripts = scripts
+          .map(match => match[1].trim())
+          .filter(script => script.length > 0);
+
+        result.textContent = 'พบ inline scripts: ' + inlineScripts.length + '\n\n';
+
+        inlineScripts.forEach((script, index) => {
+          try {
+            new Function(script);
+            result.textContent +=
+              'Script ' + (index + 1) + ': ผ่าน\n';
+          } catch (error) {
+            result.textContent +=
+              'Script ' + (index + 1) + ': ผิดพลาด\n' +
+              error.name + ': ' + error.message + '\n\n';
+          }
+        });
+
+        status.textContent = 'ตรวจสอบเสร็จแล้ว';
+      } catch (error) {
+        status.textContent = 'ตรวจสอบไม่สำเร็จ';
+        result.textContent = error.message;
+      }
+    }
+
+    runTest();
   </script>
 </body>
 </html>
+
 
 
