@@ -1320,6 +1320,35 @@ select option {
   font-size: 16px;
   margin: 0 0 14px;
 }
+  /* ===== PREMIUM GOOGLE SEARCH SCROLLBAR ===== */
+
+.gsc-results-wrapper-overlay::-webkit-scrollbar,
+.gsc-results-wrapper-visible::-webkit-scrollbar,
+.gsc-results::-webkit-scrollbar {
+  width: 8px;
+}
+
+.gsc-results-wrapper-overlay::-webkit-scrollbar-track,
+.gsc-results-wrapper-visible::-webkit-scrollbar-track,
+.gsc-results::-webkit-scrollbar-track {
+  background: rgba(12, 25, 48, 0.85);
+  border-radius: 10px;
+}
+
+.gsc-results-wrapper-overlay::-webkit-scrollbar-thumb,
+.gsc-results-wrapper-visible::-webkit-scrollbar-thumb,
+.gsc-results::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #38bdf8, #6366f1, #7c3aed);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.gsc-results-wrapper-overlay,
+.gsc-results-wrapper-visible,
+.gsc-results {
+  scrollbar-width: thin;
+  scrollbar-color: #6366f1 rgba(12, 25, 48, 0.85);
+}
 
 
 
