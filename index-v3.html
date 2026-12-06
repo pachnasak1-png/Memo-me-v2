@@ -2230,14 +2230,14 @@ async function loadQueue() {
       escapeHTML(playing.song_title) + '</div>' +
       '<div class="song-meta">' +
       escapeHTML(playing.artist || '') + '</div>' +
-      '<div class="current-song-actions">' +
+      '<div class="current-song-actions" style="display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;width:100%!important;white-space:nowrap!important;">' +
       (url
-        ? '<a href="' + escapeHTML(url) +
+        ? '<a style="display:inline-block!important;flex:0 0 auto!important;white-space:nowrap!important;font-size:12px!important;" href="' + escapeHTML(url) +
           '" target="_blank" rel="noopener">เปิดหน้าคอร์ดเพลง</a>'
         : '') +
       (isOwner || currentRole === 'host'
-        ? '<button onclick="finishSong()">จบเพลง</button>' +
-          '<button class="danger" onclick="cancelSong()">ยกเลิกเพลง</button>'
+        ? '<button style="display:inline-block!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:6px 8px!important;font-size:12px!important;white-space:nowrap!important;" onclick="finishSong()">จบเพลง</button>' +
+          '<button class="danger" style="display:inline-block!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:6px 8px!important;font-size:12px!important;white-space:nowrap!important;" onclick="cancelSong()">ยกเลิกเพลง</button>'
         : '') +
       '</div>';
   } else {
