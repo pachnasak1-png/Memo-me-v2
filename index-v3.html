@@ -1739,6 +1739,7 @@ document.addEventListener('submit', function(event) {
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   // เริ่มระบบหลัง DOM พร้อม และหลังไฟล์ CDN แบบ defer โหลดเสร็จ
+  let currentRole = 'member';
   if (!window.supabase || typeof window.supabase.createClient !== 'function') {
     const notice = document.getElementById('notice');
     if (notice) notice.textContent = 'โหลดระบบเชื่อมต่อไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้าเว็บ';
