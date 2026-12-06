@@ -5,8 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Memo Me Live V3</title>
-<style media="not all">
- /* @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap'); */
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap');
 * {
   box-sizing: border-box;
 }
@@ -1482,6 +1482,85 @@ header h1 {
  
 </style>
 
+<script>
+ if (location.hash.startsWith('#gsc.')) {
+  history.replaceState(null, document.title, location.pathname + location.search);
+} 
+  window.__gcse = window.__gcse || {};
+
+  window.__gcse.searchCallbacks = {
+    web: {
+      ready: function(gname, query, promos, results, resultsDiv) {
+        resultsDiv.innerHTML = '';
+        resultsDiv.id = 'songSearchResults';
+
+        if (!results || results.length === 0) {
+          resultsDiv.textContent = 'ไม่พบผลการค้นหา';
+          return true;
+        }
+
+        results.forEach(function(result) {
+          const item = document.createElement('div');
+          item.className = 'custom-song-result';
+
+          
+const title = document.createElement('a');
+title.className = 'custom-song-title';
+title.href = result.url;
+title.target = '_blank';
+title.rel = 'noopener';
+title.textContent = result.titleNoFormatting || result.title;
+
+const urlText = document.createElement('div');
+urlText.className = 'custom-song-url';
+urlText.textContent = result.visibleUrl || result.url;
+
+const actions = document.createElement('div');
+actions.className = 'custom-song-actions';
+
+const openLink = document.createElement('a');
+openLink.href = result.url;
+openLink.target = '_blank';
+openLink.rel = 'noopener';
+openLink.textContent = 'เปิดคอร์ด';
+
+const addButton = document.createElement('button');
+addButton.type = 'button';
+addButton.textContent = 'ส่งเข้าคิว';
+
+addButton.addEventListener('click', function() {
+  document.getElementById('songTitle').value =
+    result.titleNoFormatting || result.title;
+
+  document.getElementById('artist').value = '';
+  document.getElementById('chordUrl').value = result.url;
+
+  if (result.url.includes('busk.town')) {
+    document.getElementById('source').value = 'Busk Town';
+  } else if (result.url.includes('chordtabs.in.th')) {
+    document.getElementById('source').value = 'Chordtabs';
+  } else {
+    document.getElementById('source').value = 'Google';
+  }
+
+  document.getElementById('addSongBtn').click();
+});
+
+actions.appendChild(openLink);
+actions.appendChild(addButton);
+
+item.appendChild(title);
+item.appendChild(urlText);
+item.appendChild(actions);
+
+          resultsDiv.appendChild(item);
+        });
+
+        return true;
+      }
+    }
+  };
+</script>
 
 
 </head>
@@ -1583,7 +1662,7 @@ header h1 {
 <div class="song-search">
   <h3>ค้นหาเพลงจาก Chordtabs / Busk Town</h3>
 
-  <!-- <script async src="https://cse.google.com/cse.js?cx=c1de1dbd1c9d5422d"></script> -->
+  <script async src="https://cse.google.com/cse.js?cx=c1de1dbd1c9d5422d"></script>
   <div class="gcse-search" data-linkTarget="_blank"></div>
   <script>
 document.addEventListener('submit', function(event) {
@@ -1654,20 +1733,17 @@ document.addEventListener('submit', function(event) {
   <button id="closeRoomBtn" class="danger">ปิดห้อง</button>
   <button id="leaveBtn" class="secondary">ออกจากห้อง</button>
 </div>
-<script>
-  alert('จุดทดสอบ: ก่อนโหลด CDN');
-</script>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script> -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-  alert('จุดที่ 1: เริ่ม JavaScript');
+  alert('JavaScript เริ่มทำงาน');
 
 const SUPABASE_URL = 'https://frudzntreobmjifircgo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_04YxsE_7bGKFUY4NzSB1eQ_X-JxKAAP';
 const OWNER_UID = 'af0acf79-ea13-4d04-bfd3-32cb33efab4a';
 
 window.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  alert('จุดที่ 2: สร้าง Supabase สำเร็จ');
 
 
 let currentUser = null;
@@ -1694,7 +1770,6 @@ function getResult(data) {
 }
 
 async function checkLogin() {
-  alert('จุดที่ 3: เริ่ม checkLogin');
   const { data, error } = await supabase.auth.getUser();
 
   if (error) {
@@ -1963,7 +2038,6 @@ document.getElementById('copyInviteBtn')
   .addEventListener('click', copyInvite);
 
 async function checkInitialSession() {
-  alert('จุดที่ 4: เริ่ม checkInitialSession');
   await checkLogin();
 
   const params = new URLSearchParams(location.search);
