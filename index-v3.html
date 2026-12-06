@@ -784,6 +784,7 @@ grid-template-rows:
     140px
     420px
     500px
+    auto
     160px
     auto;
 
@@ -791,6 +792,7 @@ grid-template-areas:
     "playing playing"
     "add add"
     "queue queue"
+    "history history"
     "requests members"
     "actions actions";
 
@@ -836,7 +838,12 @@ grid-template-areas:
     grid-area: queue;
   }
 
-  
+  .history-panel {
+    grid-area: history;
+    min-width: 0;
+    margin: 0;
+  }
+
   .owner-invite,
   .owner-requests,
   .owner-members,
@@ -960,6 +967,42 @@ grid-template-areas:
 }
 }
  
+.history-panel {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(12, 25, 48, 0.28);
+}
+
+.history-panel summary {
+  color: var(--primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 4px;
+  border-bottom: 1px solid rgba(155, 169, 189, 0.18);
+}
+
+.history-item:last-child {
+  border-bottom: 0;
+}
+
+.history-status {
+  flex: 0 0 auto;
+  min-width: 76px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.history-status.played { color: var(--success); }
+.history-status.skipped { color: var(--danger); }
+
 /* Google Custom Song Results */
 .custom-song-result {
   background: linear-gradient(145deg, #1b2b43, #15243a);
@@ -1727,6 +1770,11 @@ document.addEventListener('submit', function(event) {
   <div id="queue">ยังไม่มีเพลงในคิว</div>
 </div>
 
+<details class="history-panel">
+  <summary>ประวัติเพลงในรอบนี้</summary>
+  <div id="songHistory" class="small">ยังไม่มีประวัติเพลง</div>
+</details>
+
 <div class="room-actions">
   <button id="refreshBtn" class="secondary">รีเฟรชข้อมูล</button>
   <button id="clearRoundBtn" class="danger">จบรอบและล้างคิว</button>
@@ -2161,19 +2209,37 @@ async function loadQueue() {
       (url
         ? '<p><a href="' + escapeHTML(url) +
           '" target="_blank" rel="noopener">เปิดหน้าคอร์ดเพลง</a></p>'
+        : '') +
+      (isOwner || currentRole === 'host'
+        ? '<button onclick="finishSong()">จบเพลง</button>' +
+          '<button class="danger" onclick="cancelSong()">ยกเลิกเพลง</button>'
         : '');
   } else {
     currentEl.textContent = 'ยังไม่มีเพลงที่กำลังเล่น';
   }
+
+  const historyEl = document.getElementById('songHistory');
+  const history = songs
+    .filter(song => song.status === 'played' || song.status === 'skipped')
+    .sort((a, b) => Number(b.queue_order) - Number(a.queue_order));
+
+  historyEl.innerHTML = history.length
+    ? history.map(song => `
+        <div class="history-item">
+          <span class="history-status ${song.status}">
+            ${song.status === 'played' ? 'จบแล้ว' : 'ยกเลิก'}
+          </span>
+          <span>${escapeHTML(song.song_title)}${song.artist ? ' – ' + escapeHTML(song.artist) : ''}</span>
+        </div>
+      `).join('')
+    : 'ยังไม่มีประวัติเพลง';
 
   // แสดงเฉพาะเพลงที่รอเล่น
   const waiting = songs.filter(song => song.status === 'queued');
 
   if (!waiting.length) {
     queueEl.textContent = 'ยังไม่มีเพลงในคิว';
-    return;
-  }
-
+  } else {
   queueEl.innerHTML = waiting.map((song, index) => {
     const url = safeURL(song.chord_url);
 
@@ -2204,6 +2270,7 @@ async function loadQueue() {
       </div>
     `;
   }).join('');
+  }
 }
 
 
@@ -2224,6 +2291,50 @@ async function playSong(songId) {
   }
 
   showNotice('เปลี่ยนเพลงที่กำลังเล่นแล้ว');
+  await refreshAll();
+  await sendRoomEvent('queue_changed');
+}
+
+async function finishSong() {
+  if (!currentRoom || (!isOwner && currentRole !== 'host')) {
+    showNotice('เฉพาะ Owner หรือ Host ที่ได้รับอนุมัติเท่านั้น');
+    return;
+  }
+
+  if (!window.confirm('ยืนยันจบเพลงที่กำลังเล่น?')) return;
+
+  const { error } = await supabase.rpc('finish_memo_song', {
+    p_room_id: currentRoom
+  });
+
+  if (error) {
+    showNotice('จบเพลงไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  showNotice('จบเพลงแล้ว');
+  await refreshAll();
+  await sendRoomEvent('queue_changed');
+}
+
+async function cancelSong() {
+  if (!currentRoom || (!isOwner && currentRole !== 'host')) {
+    showNotice('เฉพาะ Owner หรือ Host ที่ได้รับอนุมัติเท่านั้น');
+    return;
+  }
+
+  if (!window.confirm('ยืนยันยกเลิกเพลงที่กำลังเล่น?')) return;
+
+  const { error } = await supabase.rpc('cancel_memo_song', {
+    p_room_id: currentRoom
+  });
+
+  if (error) {
+    showNotice('ยกเลิกเพลงไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  showNotice('ยกเลิกเพลงแล้ว');
   await refreshAll();
   await sendRoomEvent('queue_changed');
 }
@@ -2641,6 +2752,8 @@ document.getElementById('clearRoundBtn')
   });
 
 window.playSong = playSong;
+window.finishSong = finishSong;
+window.cancelSong = cancelSong;
 window.deleteSong = deleteSong;
 window.changeHost = changeHost;
 window.removeMember = removeMember;
