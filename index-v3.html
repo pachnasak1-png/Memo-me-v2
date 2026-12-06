@@ -1782,11 +1782,11 @@ function getResult(data) {
 }
 
 async function checkLogin() {
-  // อ่าน session ก่อน: ผู้ที่ยังไม่ได้ล็อกอินต้องไม่ถูกแจ้ง Auth session missing
+  // ป้องกันหน้าเริ่มต้นรอ Supabase ไม่สิ้นสุด
   const { data, error } = await Promise.race([
-    supabase.auth.getSession(),
+    supabase.auth.getUser(),
     new Promise(resolve => setTimeout(() => resolve({
-      data: { session: null },
+      data: { user: null },
       error: { message: 'เชื่อมต่อ Supabase ใช้เวลานานเกินไป กรุณาลองใหม่' }
     }), 8000))
   ]);
@@ -1796,7 +1796,7 @@ async function checkLogin() {
     return;
   }
 
-  currentUser = data.session?.user || null;
+  currentUser = data.user || null;
   isOwner = !!currentUser && currentUser.id === OWNER_UID;
 
   document.getElementById('authState').textContent =
@@ -1842,26 +1842,20 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
     return;
   }
 
-  showNotice('กำลังเข้าสู่ระบบ...');
+  alert('ปุ่มเข้าสู่ระบบทำงานแล้ว');
+showNotice('กำลังเข้าสู่ระบบ');
 
-  try {
-    const { error } = await Promise.race([
-      supabase.auth.signInWithPassword({ email, password }),
-      new Promise(resolve => setTimeout(() => resolve({
-        error: { message: 'เชื่อมต่อ Supabase ไม่สำเร็จภายใน 15 วินาที กรุณาลองอีกครั้ง' }
-      }), 15000))
-    ]);
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
 
-    if (error) {
-      showNotice('เข้าสู่ระบบไม่สำเร็จ: ' + error.message);
-      return;
-    }
-
-    showNotice('เข้าสู่ระบบสำเร็จ กำลังโหลดข้อมูล Owner...');
-    await checkLogin();
-  } catch (err) {
-    showNotice('เกิดข้อผิดพลาดระหว่างเข้าสู่ระบบ: ' + (err.message || err));
+  if (error) {
+    showNotice('เข้าสู่ระบบไม่สำเร็จ: ' + error.message);
+    return;
   }
+
+  await checkLogin();
 });
 
 document.getElementById('logoutBtn').addEventListener('click', async () => {
