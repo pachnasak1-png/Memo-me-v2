@@ -1989,8 +1989,25 @@ showElement('ownerLoginPanel', isOwner);
   showElement('hostTools', isOwner || currentRole === 'host');
   showElement('memberTools', !isOwner && currentRole !== 'host');
 
+  let displayRoomName =
+    document.getElementById('roomName').value.trim() || 'memo03';
+
+  if (!isOwner) {
+    const { data: actualRoomName, error: roomNameError } =
+      await supabase.rpc('get_memo_room_name', {
+        p_room_id: roomId
+      });
+
+    if (!roomNameError && actualRoomName) {
+      displayRoomName = actualRoomName;
+      document.getElementById('roomName').value = actualRoomName;
+    } else {
+      console.warn('โหลดชื่อห้องไม่สำเร็จ:', roomNameError);
+    }
+  }
+
   document.getElementById('roomTitle').textContent =
-    'ห้องเพลง ' + (document.getElementById('roomName').value || 'memo03');
+    'ห้องเพลง ' + displayRoomName;
 
   document.getElementById('memberInfo').textContent =
   isOwner ? 'สถานะ: Owner' :
