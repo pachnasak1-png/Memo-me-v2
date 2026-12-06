@@ -194,6 +194,30 @@ button:disabled {
   color: #e4fffb;
 }
 
+.current-song-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 7px;
+  margin-top: 7px;
+}
+
+.current-song-actions a {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.current-song-actions button {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 6px 9px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
 #qrcode {
   background: #ffffff;
   display: inline-block;
@@ -2206,14 +2230,16 @@ async function loadQueue() {
       escapeHTML(playing.song_title) + '</div>' +
       '<div class="song-meta">' +
       escapeHTML(playing.artist || '') + '</div>' +
+      '<div class="current-song-actions">' +
       (url
-        ? '<p><a href="' + escapeHTML(url) +
-          '" target="_blank" rel="noopener">เปิดหน้าคอร์ดเพลง</a></p>'
+        ? '<a href="' + escapeHTML(url) +
+          '" target="_blank" rel="noopener">เปิดหน้าคอร์ดเพลง</a>'
         : '') +
       (isOwner || currentRole === 'host'
         ? '<button onclick="finishSong()">จบเพลง</button>' +
           '<button class="danger" onclick="cancelSong()">ยกเลิกเพลง</button>'
-        : '');
+        : '') +
+      '</div>';
   } else {
     currentEl.textContent = 'ยังไม่มีเพลงที่กำลังเล่น';
   }
