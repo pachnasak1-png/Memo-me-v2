@@ -1782,11 +1782,11 @@ function getResult(data) {
 }
 
 async function checkLogin() {
-  // ป้องกันหน้าเริ่มต้นรอ Supabase ไม่สิ้นสุด
+  // อ่าน session ก่อน: ผู้ที่ยังไม่ได้ล็อกอินต้องไม่ถูกแจ้ง Auth session missing
   const { data, error } = await Promise.race([
-    supabase.auth.getUser(),
+    supabase.auth.getSession(),
     new Promise(resolve => setTimeout(() => resolve({
-      data: { user: null },
+      data: { session: null },
       error: { message: 'เชื่อมต่อ Supabase ใช้เวลานานเกินไป กรุณาลองใหม่' }
     }), 8000))
   ]);
@@ -1796,7 +1796,7 @@ async function checkLogin() {
     return;
   }
 
-  currentUser = data.user || null;
+  currentUser = data.session?.user || null;
   isOwner = !!currentUser && currentUser.id === OWNER_UID;
 
   document.getElementById('authState').textContent =
