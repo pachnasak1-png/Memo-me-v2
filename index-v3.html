@@ -1734,9 +1734,20 @@ document.addEventListener('submit', function(event) {
   <button id="leaveBtn" class="secondary">ออกจากห้อง</button>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+  // เริ่มระบบหลัง DOM พร้อม และหลังไฟล์ CDN แบบ defer โหลดเสร็จ
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+    const notice = document.getElementById('notice');
+    if (notice) notice.textContent = 'โหลดระบบเชื่อมต่อไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้าเว็บ';
+    return;
+  }
+  if (typeof window.QRCode === 'undefined') {
+    console.warn('QRCode library unavailable; room QR generation will be skipped.');
+  }
+
   // ลบ alert ทดสอบตอนเปิดหน้า เพื่อไม่ให้ JavaScript ถูกบล็อก
 
 const SUPABASE_URL = 'https://frudzntreobmjifircgo.supabase.co';
@@ -2068,10 +2079,7 @@ supabase.auth.onAuthStateChange((event, session) => {
 });
 
 checkInitialSession();
-</script>
 
-<script>
-let currentRole = 'member';
 
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -2615,6 +2623,7 @@ document.getElementById('clearRoundBtn')
   });
 
 console.log('Memo Me Live V3 - Part 3 loaded');
+});
 </script>
 
 </body>
