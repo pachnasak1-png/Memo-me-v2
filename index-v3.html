@@ -2754,12 +2754,12 @@ document.getElementById('clearRoundBtn')
     }
 
     if (!confirm(
-      'ยืนยันจบรอบ? เพลงและประวัติเพลงทั้งหมดจะถูกล้าง แต่สมาชิก Host และ QR Code เดิมยังใช้งานได้'
+      'ยืนยันจบรอบ? เพลงและประวัติจะถูกล้าง สมาชิกและ Host จะถูกนำออก และสร้าง QR Code ใหม่ สมาชิกเดิมกลับเข้ารอบใหม่ได้'
     )) {
       return;
     }
 
-    const { error } = await supabase.rpc('end_memo_round', {
+    const { data: newToken, error } = await supabase.rpc('end_memo_round', {
       p_room_id: currentRoom
     });
 
@@ -2768,10 +2768,35 @@ document.getElementById('clearRoundBtn')
       return;
     }
 
-    showNotice('จบรอบแล้ว ล้างเพลงและประวัติเรียบร้อย สมาชิกและ QR Code เดิมยังใช้งานได้');
+    if (!newToken) {
+      showNotice('จบรอบไม่สำเร็จ: ไม่ได้รับ QR Code ใหม่');
+      return;
+    }
+
+    inviteToken = newToken;
+
+    const qr = document.getElementById('qrcode');
+    qr.innerHTML = '';
+
+    const inviteURL =
+      location.origin + location.pathname + '?join=' +
+      encodeURIComponent(inviteToken);
+
+    document.getElementById('inviteText').textContent = inviteURL;
+
+    if (window.QRCode) {
+      new QRCode(qr, {
+        text: inviteURL,
+        width: 180,
+        height: 180
+      });
+    }
+
+    showNotice('จบรอบแล้ว ล้างเพลงและประวัติ นำสมาชิกออกเรียบร้อย พร้อม QR Code ใหม่');
     await refreshAll();
     await loadMembers();
     await sendRoomEvent('queue_changed');
+    await sendRoomEvent('members_changed');
   });
 
 window.playSong = playSong;
