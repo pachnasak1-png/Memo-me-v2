@@ -2327,8 +2327,6 @@ async function finishSong() {
     return;
   }
 
-  if (!window.confirm('ยืนยันจบเพลงที่กำลังเล่น?')) return;
-
   const { error } = await supabase.rpc('finish_memo_song', {
     p_room_id: currentRoom
   });
@@ -2348,8 +2346,6 @@ async function cancelSong() {
     showNotice('เฉพาะ Owner หรือ Host ที่ได้รับอนุมัติเท่านั้น');
     return;
   }
-
-  if (!window.confirm('ยืนยันยกเลิกเพลงที่กำลังเล่น?')) return;
 
   const { error } = await supabase.rpc('cancel_memo_song', {
     p_room_id: currentRoom
