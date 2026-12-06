@@ -1842,20 +1842,26 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
     return;
   }
 
-  alert('ปุ่มเข้าสู่ระบบทำงานแล้ว');
-showNotice('กำลังเข้าสู่ระบบ');
+  showNotice('กำลังเข้าสู่ระบบ...');
 
-  const { error } = await supabase.auth.signInWithPassword({
-    email,
-    password
-  });
+  try {
+    const { error } = await Promise.race([
+      supabase.auth.signInWithPassword({ email, password }),
+      new Promise(resolve => setTimeout(() => resolve({
+        error: { message: 'เชื่อมต่อ Supabase ไม่สำเร็จภายใน 15 วินาที กรุณาลองอีกครั้ง' }
+      }), 15000))
+    ]);
 
-  if (error) {
-    showNotice('เข้าสู่ระบบไม่สำเร็จ: ' + error.message);
-    return;
+    if (error) {
+      showNotice('เข้าสู่ระบบไม่สำเร็จ: ' + error.message);
+      return;
+    }
+
+    showNotice('เข้าสู่ระบบสำเร็จ กำลังโหลดข้อมูล Owner...');
+    await checkLogin();
+  } catch (err) {
+    showNotice('เกิดข้อผิดพลาดระหว่างเข้าสู่ระบบ: ' + (err.message || err));
   }
-
-  await checkLogin();
 });
 
 document.getElementById('logoutBtn').addEventListener('click', async () => {
