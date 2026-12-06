@@ -1737,13 +1737,14 @@ document.addEventListener('submit', function(event) {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-  alert('JavaScript เริ่มทำงาน');
+  alert('จุดที่ 1: เริ่ม JavaScript');
 
 const SUPABASE_URL = 'https://frudzntreobmjifircgo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_04YxsE_7bGKFUY4NzSB1eQ_X-JxKAAP';
 const OWNER_UID = 'af0acf79-ea13-4d04-bfd3-32cb33efab4a';
 
 window.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  alert('จุดที่ 2: สร้าง Supabase สำเร็จ');
 
 
 let currentUser = null;
@@ -1770,6 +1771,7 @@ function getResult(data) {
 }
 
 async function checkLogin() {
+  alert('จุดที่ 3: เริ่ม checkLogin');
   const { data, error } = await supabase.auth.getUser();
 
   if (error) {
@@ -2038,6 +2040,7 @@ document.getElementById('copyInviteBtn')
   .addEventListener('click', copyInvite);
 
 async function checkInitialSession() {
+  alert('จุดที่ 4: เริ่ม checkInitialSession');
   await checkLogin();
 
   const params = new URLSearchParams(location.search);
