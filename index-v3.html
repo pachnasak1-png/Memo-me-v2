@@ -1770,7 +1770,14 @@ function getResult(data) {
 }
 
 async function checkLogin() {
-  const { data, error } = await supabase.auth.getUser();
+  // ป้องกันหน้าเริ่มต้นรอ Supabase ไม่สิ้นสุด
+  const { data, error } = await Promise.race([
+    supabase.auth.getUser(),
+    new Promise(resolve => setTimeout(() => resolve({
+      data: { user: null },
+      error: { message: 'เชื่อมต่อ Supabase ใช้เวลานานเกินไป กรุณาลองใหม่' }
+    }), 8000))
+  ]);
 
   if (error) {
     showNotice(error.message);
@@ -1790,8 +1797,13 @@ async function checkLogin() {
   showElement('ownerCard', isOwner);
 
   if (isOwner) {
-    const { data: rooms, error: roomError } =
-      await supabase.rpc('get_memo_owner_open_room');
+    const { data: rooms, error: roomError } = await Promise.race([
+      supabase.rpc('get_memo_owner_open_room'),
+      new Promise(resolve => setTimeout(() => resolve({
+        data: null,
+        error: { message: 'ตรวจสอบห้อง Owner ใช้เวลานานเกินไป กรุณากดรีเฟรชข้อมูล' }
+      }), 8000))
+    ]);
 
     if (roomError) {
       showNotice('ค้นหาห้องไม่สำเร็จ: ' + roomError.message);
