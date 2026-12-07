@@ -1,8 +1,9 @@
 // ==UserScript==
 // @name         Memo Me Live Queue Bridge
-// @description  Shares the active Memo Me V3 playing song and queue with Chordtabs
+// @description  Shares the active Memo Me V3 playing song and queue with Chordtabs and Busk Town
 // @match        https://pachnasak1-png.github.io/Memo-me-v2/*
 // @match        https://chordtabs.in.th/*
+// @match        https://busk.town/*
 // @grant        GM.getValue
 // @grant        GM.setValue
 // @inject-into  content
