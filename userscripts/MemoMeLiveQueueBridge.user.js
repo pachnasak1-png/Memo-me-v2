@@ -255,15 +255,27 @@
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       link.textContent = song.title || 'เปิดหน้าคอร์ดเพลง';
+      if (location.hostname === 'chordtabs.in.th') {
+        link.style.setProperty('color', '#9ddcf2', 'important');
+        link.style.setProperty('-webkit-text-fill-color', '#9ddcf2', 'important');
+      }
       wrapper.appendChild(link);
     } else {
       wrapper.textContent = song?.title || 'ยังไม่มีเพลง';
+      if (location.hostname === 'chordtabs.in.th') {
+        wrapper.style.setProperty('color', '#9ddcf2', 'important');
+        wrapper.style.setProperty('-webkit-text-fill-color', '#9ddcf2', 'important');
+      }
     }
 
     if (song?.artist) {
       const meta = document.createElement('span');
       meta.className = 'memo-bridge-meta';
       meta.textContent = song.artist;
+      if (location.hostname === 'chordtabs.in.th') {
+        meta.style.setProperty('color', '#9ddcf2', 'important');
+        meta.style.setProperty('-webkit-text-fill-color', '#9ddcf2', 'important');
+      }
       wrapper.appendChild(meta);
     }
     return wrapper;
