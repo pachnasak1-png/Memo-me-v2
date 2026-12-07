@@ -1683,26 +1683,26 @@ header h1 {
     z-index: 9998;
     top: 5px;
     bottom: 5px;
-    width: 8px;
+    width: 5px;
     border-radius: 10px;
-    background: rgba(12, 25, 48, 0.12);
+    background: rgba(12, 25, 48, 0.045);
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
   }
 
-  .page-scroll-rail.left { left: 1px; }
-  .page-scroll-rail.right { right: 1px; }
+  .page-scroll-rail.left { left: 0; }
+  .page-scroll-rail.right { right: 0; }
 
   .page-scroll-thumb {
     position: absolute;
-    left: 2px;
-    width: 4px;
-    min-height: 38px;
+    left: 1px;
+    width: 2px;
+    min-height: 30px;
     border-radius: 8px;
-    background: rgba(85, 199, 247, 0.42);
-    border: 1px solid rgba(186, 230, 253, 0.35);
-    box-shadow: 0 0 4px rgba(56, 189, 248, 0.12);
+    background: rgba(85, 199, 247, 0.20);
+    border: 0;
+    box-shadow: none;
     touch-action: none;
   }
 }
@@ -1807,7 +1807,7 @@ item.appendChild(actions);
 <section class="card" id="authCard">
 
   <div id="ownerLoginPanel">
-    <details open>
+    <details>
       <summary>
         <h2 style="display:inline;">เข้าสู่ระบบ Owner</h2>
       </summary>
