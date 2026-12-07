@@ -134,17 +134,18 @@
     const style = document.createElement('style');
     style.textContent = `
       #memo-floating-queue {
-        position: fixed; top: 18px; right: 14px; width: 280px;
-        max-width: calc(100vw - 28px); z-index: 9999999; color: #fff;
-        background: rgba(15,23,42,.85); border: 1px solid rgba(255,255,255,.2);
-        border-radius: 14px; box-shadow: 0 5px 22px rgba(0,0,0,.3);
+        position: fixed; top: 90px; right: 14px; width: 280px;
+        max-width: calc(100vw - 28px); z-index: 2147483647; color: #fff;
+        background: rgba(15,23,42,.96); border: 1px solid rgba(255,255,255,.2);
+        border-radius: 14px; box-shadow: 0 5px 22px rgba(0,0,0,.45);
         backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
         font-family: Arial,sans-serif; overflow: hidden;
       }
       #memo-header {
         display:flex; justify-content:space-between; align-items:center;
         padding:11px 13px; font-size:14px; font-weight:bold;
-        background:rgba(255,255,255,.08);
+        background:rgba(255,255,255,.12); cursor:move;
+        touch-action:none; user-select:none; -webkit-user-select:none;
       }
       #memo-toggle {
         color:white; background:rgba(255,255,255,.15); border:0;
@@ -190,6 +191,44 @@
       panel.classList.toggle('memo-collapsed');
       this.textContent = panel.classList.contains('memo-collapsed') ? '+' : '−';
     });
+
+    // Drag the panel by its header; keep it inside the visible screen.
+    const header = panel.querySelector('#memo-header');
+    let dragPointerId = null;
+    let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+    header.addEventListener('pointerdown', function (event) {
+      if (event.target.closest('#memo-toggle')) return;
+      const rect = panel.getBoundingClientRect();
+      dragPointerId = event.pointerId;
+      startX = event.clientX;
+      startY = event.clientY;
+      startLeft = rect.left;
+      startTop = rect.top;
+      panel.style.left = rect.left + 'px';
+      panel.style.top = rect.top + 'px';
+      panel.style.right = 'auto';
+      try { header.setPointerCapture(event.pointerId); } catch (_) {}
+      event.preventDefault();
+    });
+
+    header.addEventListener('pointermove', function (event) {
+      if (dragPointerId !== event.pointerId) return;
+      const maxLeft = Math.max(0, window.innerWidth - panel.offsetWidth);
+      const maxTop = Math.max(0, window.innerHeight - panel.offsetHeight);
+      const left = Math.min(maxLeft, Math.max(0, startLeft + event.clientX - startX));
+      const top = Math.min(maxTop, Math.max(0, startTop + event.clientY - startY));
+      panel.style.left = left + 'px';
+      panel.style.top = top + 'px';
+    });
+
+    function stopDragging(event) {
+      if (dragPointerId !== event.pointerId) return;
+      dragPointerId = null;
+      try { header.releasePointerCapture(event.pointerId); } catch (_) {}
+    }
+    header.addEventListener('pointerup', stopDragging);
+    header.addEventListener('pointercancel', stopDragging);
 
     return panel;
   }
