@@ -167,8 +167,16 @@
       .memo-bridge-meta { display:block; color:#cbd5e1; font-size:11px; margin-top:2px; }
       #memo-floating-queue.memo-chordtabs .memo-song,
       #memo-floating-queue.memo-chordtabs .memo-bridge-item,
-      #memo-floating-queue.memo-chordtabs .memo-bridge-meta,
-      #memo-floating-queue.memo-chordtabs a { color:#9ddcf2 !important; }
+      #memo-floating-queue.memo-chordtabs .memo-bridge-meta {
+        color:#9ddcf2 !important;
+      }
+      #memo-floating-queue.memo-chordtabs a:link,
+      #memo-floating-queue.memo-chordtabs a:visited,
+      #memo-floating-queue.memo-chordtabs a:hover,
+      #memo-floating-queue.memo-chordtabs a:active {
+        color:#9ddcf2 !important;
+        -webkit-text-fill-color:#9ddcf2 !important;
+      }
     `;
     document.head.appendChild(style);
 
