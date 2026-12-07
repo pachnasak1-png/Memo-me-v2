@@ -267,12 +267,8 @@
       return;
     }
 
-    const age = Date.now() - Number(snapshot.updatedAt || 0);
-    if (!snapshot.updatedAt || age > 15000) {
-      playingNode.textContent = 'รอข้อมูลล่าสุดจาก Memo Me V3';
-      clearQueue(queueBox, 'กรุณาเปิดหน้า Memo Me V3 ค้างไว้');
-      return;
-    }
+    // Keep the last published snapshot visible while Memo Me V3 is in a background tab.
+    // Safari may suspend background-tab timers, but cached song links remain useful.
 
     playingNode.replaceChildren();
     if (snapshot.playing) {
