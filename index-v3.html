@@ -752,10 +752,13 @@ hr {
 
   body {
     padding: 10px !important;
-    height: 100vh;
-    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    height: auto !important;
     overflow-y: auto;
-overflow-x: hidden;
+    overflow-x: hidden;
+    overscroll-behavior-y: auto;
+    touch-action: pan-y;
   }
 
   .container {
@@ -882,6 +885,54 @@ grid-template-areas:
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
+  }
+
+  /* iPad: make inner panels easier to scroll vertically */
+  .owner-invite,
+  .owner-requests,
+  .owner-members,
+  .host-panel,
+  .member-panel,
+  .playing-panel,
+  .queue-panel,
+  #songSearchResults,
+  #queue {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    scrollbar-width: auto;
+    scrollbar-color: #55c7f7 rgba(12, 25, 48, 0.65);
+  }
+
+  .owner-invite,
+  .owner-requests,
+  .owner-members,
+  .host-panel,
+  .member-panel,
+  #songSearchResults,
+  #queue {
+    touch-action: pan-y;
+  }
+
+  .owner-invite::-webkit-scrollbar,
+  .owner-requests::-webkit-scrollbar,
+  .owner-members::-webkit-scrollbar,
+  .host-panel::-webkit-scrollbar,
+  .member-panel::-webkit-scrollbar,
+  #songSearchResults::-webkit-scrollbar,
+  #queue::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .owner-invite::-webkit-scrollbar-thumb,
+  .owner-requests::-webkit-scrollbar-thumb,
+  .owner-members::-webkit-scrollbar-thumb,
+  .host-panel::-webkit-scrollbar-thumb,
+  .member-panel::-webkit-scrollbar-thumb,
+  #songSearchResults::-webkit-scrollbar-thumb,
+  #queue::-webkit-scrollbar-thumb {
+    background: rgba(85, 199, 247, 0.65);
+    border: 2px solid rgba(12, 25, 48, 0.65);
+    border-radius: 8px;
   }
   .owner-invite,
 .playing-panel {
