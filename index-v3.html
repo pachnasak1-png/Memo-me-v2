@@ -2362,38 +2362,10 @@ function beginQueueDrag(card) {
   document.body.classList.add('queue-drag-active');
 }
 
-function moveQueueDrag(clientX, clientY, event) {
-  if (!queueDragState) return;
-  if (event && event.cancelable) event.preventDefault();
-
-  const state = queueDragState;
-  const queueEl = document.getElementById('queue');
-  const rect = queueEl.getBoundingClientRect();
-
-  // เลื่อนกรอบคิวอัตโนมัติเมื่อกำลังลากเข้าใกล้ขอบบน/ล่าง
-  if (clientY >= rect.top && clientY <= rect.bottom) {
-    const edgeSize = 48;
-    let scrollStep = 0;
-
-    if (clientY < rect.top + edgeSize && queueEl.scrollTop > 0) {
-      const ratio = (rect.top + edgeSize - clientY) / edgeSize;
-      scrollStep = -Math.max(4, Math.ceil(ratio * 16));
-    } else if (
-      clientY > rect.bottom - edgeSize &&
-      queueEl.scrollTop < queueEl.scrollHeight - queueEl.clientHeight
-    ) {
-      const ratio = (clientY - (rect.bottom - edgeSize)) / edgeSize;
-      scrollStep = Math.max(4, Math.ceil(ratio * 16));
-    }
-
-    if (scrollStep) queueEl.scrollTop += scrollStep;
-  }
-
-  const target = document.elementFromPoint(clientX, clientY);
+function updateQueueDragTarget(state) {
+  const target = document.elementFromPoint(state.clientX, state.clientY);
   const overCard = getQueueSongCard(target);
 
-  // หากลากกลับมาที่เพลงต้นทาง หรือออกนอกแถวคิว ให้ยกเลิกเป้าหมาย
-  // เมื่อปล่อยนิ้วจึงคงลำดับเดิม ไม่สลับกับเพลงเป้าหมายเก่าค้างไว้
   if (
     !overCard ||
     overCard === state.card ||
@@ -2413,11 +2385,53 @@ function moveQueueDrag(clientX, clientY, event) {
   overCard.classList.add('queue-drop-target');
 }
 
+function queueDragAutoScrollTick() {
+  const state = queueDragState;
+  if (!state) return;
+
+  const queueEl = document.getElementById('queue');
+  const rect = queueEl.getBoundingClientRect();
+  const edgeSize = 68;
+  const y = state.clientY;
+  let scrollStep = 0;
+
+  // เลื่อนต่อเนื่องทุกเฟรม แม้นิ้วจะหยุดนิ่งอยู่ใกล้ขอบกรอบ
+  if (y >= rect.top && y <= rect.bottom) {
+    if (y < rect.top + edgeSize && queueEl.scrollTop > 0) {
+      const ratio = (rect.top + edgeSize - y) / edgeSize;
+      scrollStep = -Math.max(3, Math.ceil(ratio * 18));
+    } else if (
+      y > rect.bottom - edgeSize &&
+      queueEl.scrollTop < queueEl.scrollHeight - queueEl.clientHeight
+    ) {
+      const ratio = (y - (rect.bottom - edgeSize)) / edgeSize;
+      scrollStep = Math.max(3, Math.ceil(ratio * 18));
+    }
+  }
+
+  if (scrollStep) queueEl.scrollTop += scrollStep;
+  updateQueueDragTarget(state);
+  state.autoScrollFrame = requestAnimationFrame(queueDragAutoScrollTick);
+}
+
+function moveQueueDrag(clientX, clientY, event) {
+  if (!queueDragState) return;
+  if (event && event.cancelable) event.preventDefault();
+
+  queueDragState.clientX = clientX;
+  queueDragState.clientY = clientY;
+
+  if (!queueDragState.autoScrollFrame) {
+    queueDragState.autoScrollFrame = requestAnimationFrame(queueDragAutoScrollTick);
+  }
+}
+
 async function finishQueueDrag() {
   if (!queueDragState) return;
 
   const state = queueDragState;
   queueDragState = null;
+  if (state.autoScrollFrame) cancelAnimationFrame(state.autoScrollFrame);
   state.card.classList.remove('queue-dragging');
   if (state.targetCard) state.targetCard.classList.remove('queue-drop-target');
   document.body.classList.remove('queue-drag-active');
@@ -2470,6 +2484,9 @@ function cancelQueueDrag() {
   queueDragStartPoint = null;
 
   if (queueDragState) {
+    if (queueDragState.autoScrollFrame) {
+      cancelAnimationFrame(queueDragState.autoScrollFrame);
+    }
     queueDragState.card.classList.remove('queue-dragging');
     if (queueDragState.targetCard) {
       queueDragState.targetCard.classList.remove('queue-drop-target');
