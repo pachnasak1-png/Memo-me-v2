@@ -1675,6 +1675,38 @@ header h1 {
 
 
  
+
+/* ===== แถบเลื่อนหน้าจอซ้ายและขวาบน iPad (ย้อนกลับได้โดยลบบล็อกนี้) ===== */
+@media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
+  .page-scroll-rail {
+    position: fixed;
+    z-index: 9998;
+    top: 5px;
+    bottom: 5px;
+    width: 12px;
+    border-radius: 10px;
+    background: rgba(12, 25, 48, 0.30);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .page-scroll-rail.left { left: 1px; }
+  .page-scroll-rail.right { right: 1px; }
+
+  .page-scroll-thumb {
+    position: absolute;
+    left: 2px;
+    width: 8px;
+    min-height: 38px;
+    border-radius: 8px;
+    background: rgba(85, 199, 247, 0.78);
+    border: 1px solid rgba(186, 230, 253, 0.75);
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.30);
+    touch-action: none;
+  }
+}
+/* ===== จบแถบเลื่อนหน้าจอซ้ายและขวา ===== */
 </style>
 
 <script>
@@ -3193,6 +3225,110 @@ window.cancelSong = cancelSong;
 window.deleteSong = deleteSong;
 window.changeHost = changeHost;
 window.removeMember = removeMember;
+
+
+/* ===== แถบเลื่อนหน้าจอซ้ายและขวาบน iPad ===== */
+(function setupSidePageScrollbars() {
+  if (!window.matchMedia('(min-width: 700px) and (max-width: 1100px) and (orientation: portrait)').matches) {
+    return;
+  }
+
+  const rails = [];
+  let activeDrag = null;
+
+  function getMetrics() {
+    const viewport = window.innerHeight;
+    const pageHeight = Math.max(
+      document.documentElement.scrollHeight,
+      document.body.scrollHeight
+    );
+    const trackHeight = Math.max(1, viewport - 10);
+    const thumbHeight = Math.min(
+      trackHeight,
+      Math.max(38, trackHeight * viewport / pageHeight)
+    );
+    const maxScroll = Math.max(0, pageHeight - viewport);
+    const maxThumbTop = Math.max(0, trackHeight - thumbHeight);
+    const thumbTop = maxScroll
+      ? (window.scrollY / maxScroll) * maxThumbTop
+      : 0;
+    return { viewport, pageHeight, trackHeight, thumbHeight, maxScroll, maxThumbTop, thumbTop };
+  }
+
+  function updateRails() {
+    const m = getMetrics();
+    rails.forEach(({ rail, thumb }) => {
+      rail.style.display = m.maxScroll > 0 ? 'block' : 'none';
+      thumb.style.height = m.thumbHeight + 'px';
+      thumb.style.top = m.thumbTop + 'px';
+    });
+  }
+
+  function scrollFromPointer(clientY) {
+    const m = getMetrics();
+    if (!m.maxThumbTop) return;
+    const railTop = 5;
+    const thumbTop = Math.max(
+      0,
+      Math.min(m.maxThumbTop, clientY - railTop - activeDrag.grabOffset)
+    );
+    window.scrollTo(0, (thumbTop / m.maxThumbTop) * m.maxScroll);
+  }
+
+  function createRail(side) {
+    const rail = document.createElement('div');
+    rail.className = 'page-scroll-rail ' + side;
+    rail.setAttribute('aria-label', 'เลื่อนหน้าจอขึ้นลง');
+    const thumb = document.createElement('div');
+    thumb.className = 'page-scroll-thumb';
+    rail.appendChild(thumb);
+    document.body.appendChild(rail);
+    rails.push({ rail, thumb });
+
+    rail.addEventListener('pointerdown', event => {
+      event.preventDefault();
+      const rect = thumb.getBoundingClientRect();
+      const onThumb = event.target === thumb;
+      activeDrag = {
+        rail,
+        thumb,
+        pointerId: event.pointerId,
+        grabOffset: onThumb ? event.clientY - rect.top : rect.height / 2
+      };
+      if (!onThumb) scrollFromPointer(event.clientY);
+      rail.setPointerCapture(event.pointerId);
+    });
+
+    rail.addEventListener('pointermove', event => {
+      if (!activeDrag || activeDrag.rail !== rail ||
+          activeDrag.pointerId !== event.pointerId) return;
+      event.preventDefault();
+      scrollFromPointer(event.clientY);
+    });
+
+    const stopDrag = event => {
+      if (activeDrag && activeDrag.rail === rail &&
+          activeDrag.pointerId === event.pointerId) {
+        activeDrag = null;
+      }
+    };
+    rail.addEventListener('pointerup', stopDrag);
+    rail.addEventListener('pointercancel', stopDrag);
+  }
+
+  createRail('left');
+  createRail('right');
+  window.addEventListener('scroll', updateRails, { passive: true });
+  window.addEventListener('resize', updateRails);
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(updateRails).observe(document.body);
+  } else {
+    new MutationObserver(updateRails).observe(document.body, {
+      childList: true, subtree: true, attributes: true
+    });
+  }
+  updateRails();
+})();
 
 console.log('Memo Me Live V3 - Part 3 loaded');
 });
