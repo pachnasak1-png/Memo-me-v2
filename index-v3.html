@@ -2259,10 +2259,13 @@ function getQueueSongCard(target) {
 
 function beginQueueDrag(card) {
   if (!card || !canReorderQueue()) return;
+  const originalCards = Array.from(
+    document.querySelectorAll('#queue .song[data-song-id]')
+  );
   queueDragState = {
     card,
-    originalIds: Array.from(document.querySelectorAll('#queue .song[data-song-id]'))
-      .map(item => item.dataset.songId)
+    originalCards,
+    originalIds: originalCards.map(item => item.dataset.songId)
   };
   card.classList.add('queue-dragging');
   document.body.classList.add('queue-drag-active');
@@ -2274,19 +2277,22 @@ function moveQueueDrag(clientX, clientY, event) {
 
   const target = document.elementFromPoint(clientX, clientY);
   const overCard = getQueueSongCard(target);
-  const draggedCard = queueDragState.card;
+  const state = queueDragState;
+  const draggedCard = state.card;
 
   if (!overCard || overCard === draggedCard) return;
 
-  const rect = overCard.getBoundingClientRect();
-  const insertAfter = clientY > rect.top + rect.height / 2;
-  const queueEl = document.getElementById('queue');
+  const fromIndex = state.originalCards.indexOf(draggedCard);
+  const toIndex = state.originalCards.indexOf(overCard);
+  if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return;
 
-  if (insertAfter) {
-    queueEl.insertBefore(draggedCard, overCard.nextSibling);
-  } else {
-    queueEl.insertBefore(draggedCard, overCard);
-  }
+  // สลับเฉพาะสองเพลงที่เลือก โดยให้เพลงระหว่างกลางอยู่ตำแหน่งเดิม
+  const reorderedCards = state.originalCards.slice();
+  [reorderedCards[fromIndex], reorderedCards[toIndex]] =
+    [reorderedCards[toIndex], reorderedCards[fromIndex]];
+
+  const queueEl = document.getElementById('queue');
+  reorderedCards.forEach(item => queueEl.appendChild(item));
 }
 
 async function finishQueueDrag() {
