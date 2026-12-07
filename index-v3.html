@@ -989,8 +989,13 @@ grid-template-areas:
   position: relative;
   z-index: 5;
   opacity: 0.72;
+  pointer-events: none;
   border-color: #55c7f7;
   box-shadow: 0 0 0 2px rgba(85, 199, 247, 0.24);
+}
+#queue .song.queue-drop-target {
+  border-color: #21c7a8;
+  box-shadow: 0 0 0 2px rgba(33, 199, 168, 0.28);
 }
 body.queue-drag-active {
   -webkit-user-select: none;
@@ -2278,21 +2283,15 @@ function moveQueueDrag(clientX, clientY, event) {
   const target = document.elementFromPoint(clientX, clientY);
   const overCard = getQueueSongCard(target);
   const state = queueDragState;
-  const draggedCard = state.card;
 
-  if (!overCard || overCard === draggedCard) return;
+  if (!overCard || overCard === state.card) return;
+  if (!state.originalCards.includes(overCard)) return;
 
-  const fromIndex = state.originalCards.indexOf(draggedCard);
-  const toIndex = state.originalCards.indexOf(overCard);
-  if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return;
-
-  // สลับเฉพาะสองเพลงที่เลือก โดยให้เพลงระหว่างกลางอยู่ตำแหน่งเดิม
-  const reorderedCards = state.originalCards.slice();
-  [reorderedCards[fromIndex], reorderedCards[toIndex]] =
-    [reorderedCards[toIndex], reorderedCards[fromIndex]];
-
-  const queueEl = document.getElementById('queue');
-  reorderedCards.forEach(item => queueEl.appendChild(item));
+  if (state.targetCard && state.targetCard !== overCard) {
+    state.targetCard.classList.remove('queue-drop-target');
+  }
+  state.targetCard = overCard;
+  overCard.classList.add('queue-drop-target');
 }
 
 async function finishQueueDrag() {
@@ -2301,9 +2300,23 @@ async function finishQueueDrag() {
   const state = queueDragState;
   queueDragState = null;
   state.card.classList.remove('queue-dragging');
+  if (state.targetCard) state.targetCard.classList.remove('queue-drop-target');
   document.body.classList.remove('queue-drag-active');
   suppressQueueClick = true;
   setTimeout(() => { suppressQueueClick = false; }, 700);
+
+  // สลับเฉพาะเพลงต้นทางกับเพลงปลายทางเมื่อปล่อยนิ้ว
+  if (state.targetCard) {
+    const fromIndex = state.originalCards.indexOf(state.card);
+    const toIndex = state.originalCards.indexOf(state.targetCard);
+    if (fromIndex >= 0 && toIndex >= 0 && fromIndex !== toIndex) {
+      const reorderedCards = state.originalCards.slice();
+      [reorderedCards[fromIndex], reorderedCards[toIndex]] =
+        [reorderedCards[toIndex], reorderedCards[fromIndex]];
+      const queueEl = document.getElementById('queue');
+      reorderedCards.forEach(item => queueEl.appendChild(item));
+    }
+  }
 
   const songIds = Array.from(
     document.querySelectorAll('#queue .song[data-song-id]')
