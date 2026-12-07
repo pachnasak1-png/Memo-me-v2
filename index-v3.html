@@ -2366,12 +2366,45 @@ function moveQueueDrag(clientX, clientY, event) {
   if (!queueDragState) return;
   if (event && event.cancelable) event.preventDefault();
 
+  const state = queueDragState;
+  const queueEl = document.getElementById('queue');
+  const rect = queueEl.getBoundingClientRect();
+
+  // เลื่อนกรอบคิวอัตโนมัติเมื่อกำลังลากเข้าใกล้ขอบบน/ล่าง
+  if (clientY >= rect.top && clientY <= rect.bottom) {
+    const edgeSize = 48;
+    let scrollStep = 0;
+
+    if (clientY < rect.top + edgeSize && queueEl.scrollTop > 0) {
+      const ratio = (rect.top + edgeSize - clientY) / edgeSize;
+      scrollStep = -Math.max(4, Math.ceil(ratio * 16));
+    } else if (
+      clientY > rect.bottom - edgeSize &&
+      queueEl.scrollTop < queueEl.scrollHeight - queueEl.clientHeight
+    ) {
+      const ratio = (clientY - (rect.bottom - edgeSize)) / edgeSize;
+      scrollStep = Math.max(4, Math.ceil(ratio * 16));
+    }
+
+    if (scrollStep) queueEl.scrollTop += scrollStep;
+  }
+
   const target = document.elementFromPoint(clientX, clientY);
   const overCard = getQueueSongCard(target);
-  const state = queueDragState;
 
-  if (!overCard || overCard === state.card) return;
-  if (!state.originalCards.includes(overCard)) return;
+  // หากลากกลับมาที่เพลงต้นทาง หรือออกนอกแถวคิว ให้ยกเลิกเป้าหมาย
+  // เมื่อปล่อยนิ้วจึงคงลำดับเดิม ไม่สลับกับเพลงเป้าหมายเก่าค้างไว้
+  if (
+    !overCard ||
+    overCard === state.card ||
+    !state.originalCards.includes(overCard)
+  ) {
+    if (state.targetCard) {
+      state.targetCard.classList.remove('queue-drop-target');
+      state.targetCard = null;
+    }
+    return;
+  }
 
   if (state.targetCard && state.targetCard !== overCard) {
     state.targetCard.classList.remove('queue-drop-target');
@@ -2438,6 +2471,9 @@ function cancelQueueDrag() {
 
   if (queueDragState) {
     queueDragState.card.classList.remove('queue-dragging');
+    if (queueDragState.targetCard) {
+      queueDragState.targetCard.classList.remove('queue-drop-target');
+    }
     queueDragState = null;
     document.body.classList.remove('queue-drag-active');
     loadQueue();
