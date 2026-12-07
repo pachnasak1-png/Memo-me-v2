@@ -1026,6 +1026,25 @@ grid-template-areas:
 }
 
 
+
+/* ===== ทดลองลดการเลื่อนซ้อนในช่องค้นหา (ย้อนกลับได้โดยลบบล็อกนี้) ===== */
+@media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
+  /* ให้กล่องเพิ่มเพลงเป็นพื้นที่เลื่อนหลัก */
+  #hostTools.host-panel {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+
+  /* ผลค้นหาไม่สร้างแถบเลื่อนชั้นที่สอง */
+  #songSearchResults {
+    max-height: none;
+    overflow: visible;
+    touch-action: auto;
+  }
+}
+/* ===== จบส่วนทดลองลดการเลื่อนซ้อน ===== */
+
 /* ===== ทดลองปรับความสูงแถวคิวเพลงบน iPad (ย้อนกลับได้โดยลบบล็อกนี้) ===== */
 #queue .song {
   padding: 4px 6px;
