@@ -961,6 +961,30 @@ grid-template-areas:
   font-size: 12px;
 }
 
+/* Long-press queue reordering */
+#queue .queue-drag-hint {
+  margin: 0 0 7px;
+  color: #9ddcf2;
+  font-size: 11px;
+  text-align: right;
+}
+#queue .song.queue-sortable {
+  -webkit-user-select: none;
+  user-select: none;
+}
+#queue .song.queue-dragging {
+  position: relative;
+  z-index: 5;
+  opacity: 0.72;
+  border-color: #55c7f7;
+  box-shadow: 0 0 0 2px rgba(85, 199, 247, 0.24);
+}
+body.queue-drag-active {
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grabbing;
+}
+
   .playing-panel h2 {
   font-size: 17px;
   margin: 0 0 4px;
@@ -2205,6 +2229,195 @@ async function sendRoomEvent(eventName) {
 }
 
 
+let queueDragState = null;
+let queueDragTimer = null;
+let queueDragStartPoint = null;
+let suppressQueueClick = false;
+let queueLastTouchAt = 0;
+
+function canReorderQueue() {
+  return !!currentRoom && (isOwner || currentRole === 'host');
+}
+
+function getQueueSongCard(target) {
+  const card = target && target.closest ? target.closest('#queue .song[data-song-id]') : null;
+  return card && document.getElementById('queue').contains(card) ? card : null;
+}
+
+function beginQueueDrag(card) {
+  if (!card || !canReorderQueue()) return;
+  queueDragState = {
+    card,
+    originalIds: Array.from(document.querySelectorAll('#queue .song[data-song-id]'))
+      .map(item => item.dataset.songId)
+  };
+  card.classList.add('queue-dragging');
+  document.body.classList.add('queue-drag-active');
+}
+
+function moveQueueDrag(clientX, clientY, event) {
+  if (!queueDragState) return;
+  if (event && event.cancelable) event.preventDefault();
+
+  const target = document.elementFromPoint(clientX, clientY);
+  const overCard = getQueueSongCard(target);
+  const draggedCard = queueDragState.card;
+
+  if (!overCard || overCard === draggedCard) return;
+
+  const rect = overCard.getBoundingClientRect();
+  const insertAfter = clientY > rect.top + rect.height / 2;
+  const queueEl = document.getElementById('queue');
+
+  if (insertAfter) {
+    queueEl.insertBefore(draggedCard, overCard.nextSibling);
+  } else {
+    queueEl.insertBefore(draggedCard, overCard);
+  }
+}
+
+async function finishQueueDrag() {
+  if (!queueDragState) return;
+
+  const state = queueDragState;
+  queueDragState = null;
+  state.card.classList.remove('queue-dragging');
+  document.body.classList.remove('queue-drag-active');
+  suppressQueueClick = true;
+  setTimeout(() => { suppressQueueClick = false; }, 700);
+
+  const songIds = Array.from(
+    document.querySelectorAll('#queue .song[data-song-id]')
+  ).map(item => item.dataset.songId);
+
+  if (songIds.length !== state.originalIds.length ||
+      songIds.every((id, index) => id === state.originalIds[index])) {
+    return;
+  }
+
+  const { error } = await supabase.rpc('reorder_memo_queue', {
+    p_room_id: currentRoom,
+    p_song_ids: songIds
+  });
+
+  if (error) {
+    showNotice('สลับคิวไม่สำเร็จ: ' + error.message);
+    await loadQueue();
+    return;
+  }
+
+  showNotice('เปลี่ยนลำดับคิวเพลงแล้ว');
+  await loadQueue();
+  await sendRoomEvent('queue_changed');
+}
+
+function cancelQueueDrag() {
+  if (queueDragTimer) {
+    clearTimeout(queueDragTimer);
+    queueDragTimer = null;
+  }
+  queueDragStartPoint = null;
+
+  if (queueDragState) {
+    queueDragState.card.classList.remove('queue-dragging');
+    queueDragState = null;
+    document.body.classList.remove('queue-drag-active');
+    loadQueue();
+  }
+}
+
+const queueContainer = document.getElementById('queue');
+
+queueContainer.addEventListener('touchstart', event => {
+  if (!canReorderQueue() || queueDragState) return;
+  const touch = event.touches[0];
+  const card = getQueueSongCard(event.target);
+  if (!card || event.target.closest('a, button, input, select, textarea')) return;
+
+  queueLastTouchAt = Date.now();
+  if (queueDragTimer) clearTimeout(queueDragTimer);
+  queueDragStartPoint = { x: touch.clientX, y: touch.clientY };
+
+  queueDragTimer = setTimeout(() => {
+    queueDragTimer = null;
+    beginQueueDrag(card);
+  }, 450);
+}, { passive: true });
+
+document.addEventListener('touchmove', event => {
+  if (!queueDragState) {
+    if (queueDragTimer && queueDragStartPoint && event.touches.length) {
+      const touch = event.touches[0];
+      const dx = touch.clientX - queueDragStartPoint.x;
+      const dy = touch.clientY - queueDragStartPoint.y;
+      if (Math.hypot(dx, dy) > 10) {
+        clearTimeout(queueDragTimer);
+        queueDragTimer = null;
+        queueDragStartPoint = null;
+      }
+    }
+    return;
+  }
+
+  const touch = event.touches[0];
+  if (touch) moveQueueDrag(touch.clientX, touch.clientY, event);
+}, { passive: false });
+
+document.addEventListener('touchend', () => {
+  if (queueDragTimer) {
+    clearTimeout(queueDragTimer);
+    queueDragTimer = null;
+  }
+  queueDragStartPoint = null;
+  if (queueDragState) finishQueueDrag();
+}, { passive: true });
+
+document.addEventListener('touchcancel', cancelQueueDrag, { passive: true });
+
+queueContainer.addEventListener('mousedown', event => {
+  if (Date.now() - queueLastTouchAt < 800 || !canReorderQueue()) return;
+  const card = getQueueSongCard(event.target);
+  if (!card || event.target.closest('a, button, input, select, textarea')) return;
+
+  if (queueDragTimer) clearTimeout(queueDragTimer);
+  queueDragStartPoint = { x: event.clientX, y: event.clientY };
+  queueDragTimer = setTimeout(() => {
+    queueDragTimer = null;
+    beginQueueDrag(card);
+  }, 450);
+});
+
+document.addEventListener('mousemove', event => {
+  if (!queueDragState) {
+    if (queueDragTimer && queueDragStartPoint) {
+      const dx = event.clientX - queueDragStartPoint.x;
+      const dy = event.clientY - queueDragStartPoint.y;
+      if (Math.hypot(dx, dy) > 6) {
+        clearTimeout(queueDragTimer);
+        queueDragTimer = null;
+        queueDragStartPoint = null;
+      }
+    }
+    return;
+  }
+  moveQueueDrag(event.clientX, event.clientY, event);
+});
+
+document.addEventListener('mouseup', () => {
+  if (queueDragTimer) {
+    clearTimeout(queueDragTimer);
+    queueDragTimer = null;
+  }
+  queueDragStartPoint = null;
+  if (queueDragState) finishQueueDrag();
+});
+
+queueContainer.addEventListener('click', event => {
+  if (!suppressQueueClick) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}, true);
+
 async function loadQueue() {
   if (!currentRoom) return;
 
@@ -2266,11 +2479,15 @@ async function loadQueue() {
   if (!waiting.length) {
     queueEl.textContent = 'ยังไม่มีเพลงในคิว';
   } else {
-  queueEl.innerHTML = waiting.map((song, index) => {
+  queueEl.innerHTML =
+    (canReorderQueue()
+      ? '<div class="queue-drag-hint">กดค้างที่เพลงแล้วลากเพื่อสลับคิว</div>'
+      : '') +
+    waiting.map((song, index) => {
     const url = safeURL(song.chord_url);
 
     return `
-      <div class="song">
+      <div class="song ${canReorderQueue() ? 'queue-sortable' : ''}" data-song-id="${escapeHTML(song.song_id)}">
         <div class="song-title">
           ${index + 1}. ${escapeHTML(song.song_title)}
         </div>
