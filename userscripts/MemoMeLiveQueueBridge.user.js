@@ -165,11 +165,16 @@
       #memo-floating-queue a { color:#8edcff; text-decoration:underline; }
       .memo-bridge-item { font-size:12px; margin-top:8px; line-height:1.4; }
       .memo-bridge-meta { display:block; color:#cbd5e1; font-size:11px; margin-top:2px; }
+      #memo-floating-queue.memo-chordtabs .memo-song,
+      #memo-floating-queue.memo-chordtabs .memo-bridge-item,
+      #memo-floating-queue.memo-chordtabs .memo-bridge-meta,
+      #memo-floating-queue.memo-chordtabs a { color:#9ddcf2 !important; }
     `;
     document.head.appendChild(style);
 
     panel = document.createElement('div');
     panel.id = 'memo-floating-queue';
+    if (location.hostname === 'chordtabs.in.th') panel.classList.add('memo-chordtabs');
     panel.innerHTML = `
       <div id="memo-header">
         <span>🎵 MEMO ME LIVE</span>
