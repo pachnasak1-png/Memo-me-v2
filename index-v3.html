@@ -1700,7 +1700,7 @@ header h1 {
     width: 4px;
     min-height: 30px;
     border-radius: 8px;
-    background: rgba(85, 199, 247, 0.35);
+    background: rgba(85, 199, 247, 0.55);
     border: 0;
     box-shadow: none;
     touch-action: none;
@@ -3243,10 +3243,8 @@ window.removeMember = removeMember;
       document.body.scrollHeight
     );
     const trackHeight = Math.max(1, viewport - 10);
-    const thumbHeight = Math.min(
-      trackHeight,
-      Math.max(38, trackHeight * viewport / pageHeight)
-    );
+    // ตัวเลื่อนยาวประมาณ 1 ใน 3 ของราง เพื่อให้จับลากได้ง่าย
+    const thumbHeight = Math.max(30, trackHeight / 3);
     const maxScroll = Math.max(0, pageHeight - viewport);
     const maxThumbTop = Math.max(0, trackHeight - thumbHeight);
     const thumbTop = maxScroll
