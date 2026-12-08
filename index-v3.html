@@ -1869,10 +1869,10 @@ header h1 {
   };
 
   window.memoScheduleGoogleSearchPopup = function(popup) {
+    // แสดง popup ทันทีหลังสร้างผลค้นหา แล้วจัดตำแหน่งซ้ำหนึ่งครั้งหลัง browser คำนวณ layout
+    window.memoPositionGoogleSearchPopup(popup);
     requestAnimationFrame(function() {
-      requestAnimationFrame(function() {
-        window.memoPositionGoogleSearchPopup(popup);
-      });
+      window.memoPositionGoogleSearchPopup(popup);
     });
   };
 
@@ -1882,13 +1882,9 @@ header h1 {
     document.addEventListener('pointerdown', function(event) {
       if (!event.target.closest) return;
 
+      // ปิดเฉพาะเมื่อกดปุ่มล้างคำค้นหา; ห้ามซ่อน popup ตอน pointerdown
+      // ของปุ่มส่งเข้าคิว เพราะ Safari/iPad อาจยกเลิก click เมื่อ element ถูกซ่อนก่อน
       if (event.target.closest('.gsc-clear-button, .gsst_a, .gscb_a')) {
-        window.memoHideGoogleSearchPopup();
-        return;
-      }
-
-      const queueButton = event.target.closest('#songSearchResults button');
-      if (queueButton && queueButton.textContent.trim() === 'ส่งเข้าคิว') {
         window.memoHideGoogleSearchPopup();
       }
     }, true);
