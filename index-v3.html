@@ -2969,8 +2969,13 @@ async function loadQueue() {
       `).join('')
     : 'ยังไม่มีประวัติเพลง';
 
-  // แสดงเฉพาะเพลงที่รอเล่น
+  // เก็บ URL ของเพลงในคิวไว้ให้ปุ่ม "เลือกเพลงนี้" เปิดคอร์ดได้ทันทีจากการกด
   const waiting = songs.filter(song => song.status === 'queued');
+  window.memoQueueChordUrls = Object.create(null);
+  waiting.forEach(song => {
+    const chordUrl = safeURL(song.chord_url);
+    if (chordUrl) window.memoQueueChordUrls[String(song.song_id)] = chordUrl;
+  });
 
   if (!waiting.length) {
     queueEl.textContent = 'ยังไม่มีเพลงในคิว';
@@ -3019,14 +3024,29 @@ async function playSong(songId) {
     return;
   }
 
+  // เปิดแท็บเปล่าทันทีในจังหวะคลิก เพื่อไม่ให้ Safari/iPad บล็อก popup
+  // แล้วค่อยนำทางไปยัง URL คอร์ดเมื่อระบบยืนยันการเลือกเพลงสำเร็จ
+  const chordUrl = window.memoQueueChordUrls
+    ? window.memoQueueChordUrls[String(songId)]
+    : null;
+  const chordTab = chordUrl ? window.open('about:blank', '_blank') : null;
+  if (chordTab) chordTab.opener = null;
+
   const { error } = await supabase.rpc('play_memo_song', {
     p_room_id: currentRoom,
     p_song_id: songId
   });
 
   if (error) {
+    if (chordTab) chordTab.close();
     showNotice('เลือกเพลงไม่สำเร็จ: ' + error.message);
     return;
+  }
+
+  if (chordTab && chordUrl) {
+    chordTab.location.href = chordUrl;
+  } else if (chordUrl) {
+    showNotice('เลือกเพลงแล้ว แต่เบราว์เซอร์บล็อกการเปิดแท็บคอร์ด กรุณากด “เปิดหน้าคอร์ดเพลง” ในเพลงที่กำลังเล่น');
   }
 
   showNotice('เปลี่ยนเพลงที่กำลังเล่นแล้ว');
