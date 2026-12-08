@@ -3037,8 +3037,11 @@ window.memoOpenTrackedChordTab = function(url) {
   memoTrackedChordTabs.push(tab);
   try {
     const parsedUrl = new URL(url);
-    const isBuskTown = parsedUrl.hostname === 'busk.town' ||
-      parsedUrl.hostname.endsWith('.busk.town');
+    const normalizedHost = parsedUrl.hostname
+      .toLowerCase()
+      .replace(/^www\./, '')
+      .replace(/[^a-z0-9]/g, '');
+    const isBuskTown = normalizedHost.includes('busktown');
 
     if (isBuskTown) {
       // ทดลองแสดง Busk Town ใน iframe ของแท็บ about:blank
