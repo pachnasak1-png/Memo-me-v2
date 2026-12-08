@@ -3047,7 +3047,7 @@ window.memoOpenTrackedChordTab = function(url) {
       // ทดลองแสดง Busk Town ใน iframe ของแท็บ about:blank
       // เพื่อให้แท็บชั้นนอกยังเป็นแท็บที่ Memo Me Live สั่งปิดได้
       tab.document.open();
-      tab.document.write('<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Busk Town - Memo Me Live</title><style>html,body{margin:0;width:100%;height:100%;background:#101827}iframe{display:block;width:100%;height:100%;border:0}</style></head><body><iframe title="Busk Town chord page" referrerpolicy="strict-origin-when-cross-origin"></iframe></body></html>');
+      tab.document.write('<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Busk Town - Memo Me Live</title><style>html,body{margin:0;width:100%;height:100%;background:#101827}iframe{display:block;width:100%;height:100%;border:0}</style></head><body><iframe title="Busk Town chord page" referrerpolicy="strict-origin-when-cross-origin"></iframe><script>try{const channel=new BroadcastChannel("memo-me-live-chord-tabs");channel.onmessage=function(event){if(event.data==="close-all-chord-tabs"){channel.close();window.close();}};}catch(error){console.warn("Chord tab close listener unavailable",error);}</script></body></html>');
       tab.document.close();
       tab.document.querySelector('iframe').src = url;
     } else {
@@ -3074,6 +3074,17 @@ window.openMemoChordLink = function(event) {
 
 function closeMemoTrackedChordTabs() {
   let closedCount = 0;
+
+  // แจ้งแท็บ Busk Town wrapper ให้ปิดตัวเองด้วย เผื่อ Safari ไม่ยอมให้ opener ปิดโดยตรง
+  try {
+    if ('BroadcastChannel' in window) {
+      const closeChannel = new BroadcastChannel('memo-me-live-chord-tabs');
+      closeChannel.postMessage('close-all-chord-tabs');
+      closeChannel.close();
+    }
+  } catch (error) {
+    console.warn('ส่งคำสั่งปิดแท็บคอร์ดไม่สำเร็จ:', error);
+  }
 
   // ปิดเฉพาะหน้าต่างคอร์ดที่ Memo Me Live เปิดและเก็บ reference ไว้
   // ไม่แตะต้องแท็บหลักที่กำลังแสดง Memo Me Live
