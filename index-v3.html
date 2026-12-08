@@ -3112,8 +3112,10 @@ async function playSong(songId) {
   const chordUrl = window.memoQueueChordUrls
     ? window.memoQueueChordUrls[String(songId)]
     : null;
+  // ส่ง URL จริงให้ตัวเปิดแท็บ เพื่อให้ Busk Town ใช้ iframe wrapper
+  // แท็บยังถูกเปิดทันทีจากการกด ก่อน await RPC
   const chordTab = chordUrl
-    ? window.memoOpenTrackedChordTab('about:blank')
+    ? window.memoOpenTrackedChordTab(chordUrl)
     : null;
 
   const { error } = await supabase.rpc('play_memo_song', {
@@ -3131,13 +3133,7 @@ async function playSong(songId) {
     return;
   }
 
-  if (chordTab && chordUrl) {
-    try {
-      chordTab.location.href = chordUrl;
-    } catch (error) {
-      console.warn('เปิดหน้าคอร์ดไม่สำเร็จ:', error);
-    }
-  } else if (chordUrl) {
+  if (!chordTab && chordUrl) {
     showNotice('เลือกเพลงแล้ว แต่เบราว์เซอร์บล็อกการเปิดแท็บคอร์ด กรุณากด “เปิดหน้าคอร์ดเพลง” ในเพลงที่กำลังเล่น');
   }
 
