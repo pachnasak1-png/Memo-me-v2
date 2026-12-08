@@ -1775,6 +1775,35 @@ header h1 {
 }
 /* ===== End iPad portrait full-width layout ===== */
 
+
+/* ===== GOOGLE SEARCH FLOATING POPUP ===== */
+#songSearchResults {
+  position: fixed !important;
+  z-index: 99999 !important;
+  max-height: min(65vh, 620px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 8px !important;
+  border-radius: 14px !important;
+  background: #101c2e !important;
+  border: 1px solid rgba(85, 199, 247, 0.72) !important;
+  box-shadow: 0 14px 40px rgba(0,0,0,.58), 0 0 18px rgba(56,189,248,.18) !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+#songSearchResults .custom-song-result {
+  padding: 10px !important;
+  margin: 6px 0 !important;
+}
+#songSearchResults .custom-song-url {
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+#songSearchResults.memo-search-popup-hidden {
+  display: none !important;
+}
+
 </style>
 
 <script>
@@ -1782,6 +1811,65 @@ header h1 {
   history.replaceState(null, document.title, location.pathname + location.search);
 } 
   window.__gcse = window.__gcse || {};
+
+  // จัดผลค้นหาให้อยู่ใน Popup ลอยใต้ช่องค้นหา โดยไม่เปลี่ยนปุ่มหรือการทำงานเดิม
+  window.memoPositionGoogleSearchPopup = function(resultsDiv) {
+    const input = document.querySelector('.gsc-search-box input.gsc-input');
+    if (!input || !resultsDiv) return;
+
+    if (resultsDiv.parentElement !== document.body) {
+      document.body.appendChild(resultsDiv);
+    }
+
+    const rect = input.getBoundingClientRect();
+    const margin = 12;
+    const popupWidth = Math.max(260, Math.min(rect.width, window.innerWidth - margin * 2));
+    const left = Math.max(margin, Math.min(rect.left, window.innerWidth - popupWidth - margin));
+    let top = rect.bottom + 8;
+    let available = window.innerHeight - top - margin;
+    let maxHeight = Math.min(620, Math.floor(window.innerHeight * 0.65), available);
+
+    if (maxHeight < 220) {
+      maxHeight = Math.min(620, Math.floor(window.innerHeight * 0.65), window.innerHeight - margin * 2);
+      top = Math.max(margin, rect.top - maxHeight - 8);
+    }
+
+    resultsDiv.style.position = 'fixed';
+    resultsDiv.style.left = left + 'px';
+    resultsDiv.style.top = top + 'px';
+    resultsDiv.style.width = popupWidth + 'px';
+    resultsDiv.style.maxHeight = Math.max(180, maxHeight) + 'px';
+    resultsDiv.style.display = 'block';
+    resultsDiv.classList.remove('memo-search-popup-hidden');
+  };
+
+  if (!window.memoSearchPopupEventsBound) {
+    window.memoSearchPopupEventsBound = true;
+    document.addEventListener('click', function(event) {
+      const popup = document.getElementById('songSearchResults');
+      if (!popup || popup.contains(event.target)) return;
+      if (event.target.closest && event.target.closest('.gsc-search-box')) return;
+      popup.classList.add('memo-search-popup-hidden');
+    });
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        const popup = document.getElementById('songSearchResults');
+        if (popup) popup.classList.add('memo-search-popup-hidden');
+      }
+    });
+    window.addEventListener('resize', function() {
+      const popup = document.getElementById('songSearchResults');
+      if (popup && !popup.classList.contains('memo-search-popup-hidden')) {
+        window.memoPositionGoogleSearchPopup(popup);
+      }
+    });
+    window.addEventListener('scroll', function() {
+      const popup = document.getElementById('songSearchResults');
+      if (popup && !popup.classList.contains('memo-search-popup-hidden')) {
+        window.memoPositionGoogleSearchPopup(popup);
+      }
+    }, true);
+  }
 
   window.__gcse.searchCallbacks = {
     web: {
@@ -1791,6 +1879,7 @@ header h1 {
 
         if (!results || results.length === 0) {
           resultsDiv.textContent = 'ไม่พบผลการค้นหา';
+          window.memoPositionGoogleSearchPopup(resultsDiv);
           return true;
         }
 
@@ -1851,6 +1940,7 @@ item.appendChild(actions);
           resultsDiv.appendChild(item);
         });
 
+        window.memoPositionGoogleSearchPopup(resultsDiv);
         return true;
       }
     }
