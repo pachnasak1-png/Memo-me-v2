@@ -3238,10 +3238,40 @@ document.getElementById('refreshBtn')
 
 document.getElementById('leaveBtn')
   .addEventListener('click', async () => {
-    if (!currentRoom || isOwner) return;
+    if (!currentRoom) return;
+
+    // Owner ออกจากหน้าห้องได้ โดยไม่ปิดห้องและไม่กระทบสมาชิก
+    if (isOwner) {
+      if (!confirm('ออกจากหน้าห้องนี้หรือไม่?\\n\\nห้องจะยังเปิดอยู่ และสมาชิกคนอื่นยังใช้งานต่อได้')) {
+        return;
+      }
+
+      if (memberCheckInterval) {
+        clearInterval(memberCheckInterval);
+        memberCheckInterval = null;
+      }
+
+      if (roomChannel) {
+        const oldChannel = roomChannel;
+        roomChannel = null;
+        await supabase.removeChannel(oldChannel);
+      }
+
+      currentRoom = null;
+      currentMember = null;
+      currentRole = 'owner';
+
+      showElement('roomCard', false);
+      showElement('roomStatusPanel', false);
+      showElement('ownerCard', true);
+      showElement('ownerBandPickerCard', true);
+      closeBandPicker();
+      showNotice('ออกจากหน้าห้องแล้ว ห้องยังเปิดใช้งานอยู่ เลือกวงอื่นได้');
+      return;
+    }
 
     const confirmed = confirm(
-      'ยืนยันออกจากห้อง?\n\nคุณต้องการออกจากห้องนี้ใช่หรือไม่?'
+      'ยืนยันออกจากห้อง?\\n\\nคุณต้องการออกจากห้องนี้ใช่หรือไม่?'
     );
 
     if (!confirmed) return;
