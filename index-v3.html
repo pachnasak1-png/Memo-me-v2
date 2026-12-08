@@ -1861,7 +1861,7 @@ header h1 {
     // รอให้ Google วางผลค้นหาและ browser คำนวณขนาด element ก่อนแสดง Popup
     requestAnimationFrame(function() {
       requestAnimationFrame(function() {
-        window.memoScheduleGoogleSearchPopup(resultsDiv);
+        window.memoPositionGoogleSearchPopup(resultsDiv);
       });
     });
   };
@@ -1871,7 +1871,13 @@ header h1 {
 
     // ปุ่มกากบาทของ Google และช่องค้นหาที่ถูกล้าง ต้องปิด Popup ทันที
     document.addEventListener('pointerdown', function(event) {
-      if (event.target.closest && event.target.closest('.gsc-clear-button')) {
+      if (!event.target.closest) return;
+      if (event.target.closest('.gsc-clear-button, .gsst_a, .gscb_a')) {
+        window.memoHideGoogleSearchPopup();
+        return;
+      }
+      const queueButton = event.target.closest('#songSearchResults button');
+      if (queueButton && queueButton.textContent.trim() === 'ส่งเข้าคิว') {
         window.memoHideGoogleSearchPopup();
       }
     }, true);
