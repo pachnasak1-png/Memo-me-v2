@@ -2043,27 +2043,10 @@ async function checkLogin() {
   showElement('loginBtn', !currentUser);
   showElement('logoutBtn', !!currentUser);
   showElement('ownerCard', isOwner);
+  showElement('ownerBandPickerCard', isOwner);
   if (isOwner) {
-    const { data: rooms, error: roomError } = await Promise.race([
-      supabase.rpc('get_memo_owner_open_room'),
-      new Promise(resolve => setTimeout(() => resolve({
-        data: null,
-        error: { message: 'ตรวจสอบห้อง Owner ใช้เวลานานเกินไป กรุณากดรีเฟรชข้อมูล' }
-      }), 8000))
-    ]);
-
-    if (roomError) {
-      showNotice('ค้นหาห้องไม่สำเร็จ: ' + roomError.message);
-      return;
-    }
-
-    if (rooms && rooms.length > 0) {
-      document.getElementById('roomName').value = rooms[0].room_name;
-      await enterRoom(rooms[0].room_id, true);
-      return;
-    }
-
-    showNotice('เข้าสู่ระบบ Owner สำเร็จ ยังไม่มีห้องที่เปิดอยู่');
+    showElement('joinCard', false);
+    showNotice('เข้าสู่ระบบ Owner สำเร็จ เลือกวงดนตรีที่ต้องการใช้งานได้เลย');
   }
 }
 
@@ -2109,6 +2092,8 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
   showElement('roomCard', false);
   showElement('roomStatusPanel', false);
   showElement('ownerCard', false);
+  showElement('ownerBandPickerCard', false);
+  closeBandPicker();
   showElement('joinCard', true);
 
   await checkLogin();
@@ -3121,8 +3106,8 @@ document.getElementById('closeRoomBtn')
 
     showElement('roomCard', false);
     showElement('roomStatusPanel', false);
-    showElement('joinCard', true);
-    showNotice('ปิดห้องเรียบร้อยแล้ว');
+    showElement('joinCard', false);
+    showNotice('ปิดห้องเรียบร้อยแล้ว เลือกวงอื่นหรือสร้างวงใหม่ได้');
   });
 
 document.getElementById('refreshBtn')
