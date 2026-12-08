@@ -1789,6 +1789,47 @@ item.appendChild(actions);
   };
 </script>
 
+<script>
+/* ===== จัดการแท็บคอร์ดเพลงเมื่อจบรอบ ===== */
+(function setupChordTabReturn() {
+  let chordTab = null;
+
+  function isChordSite(url) {
+    try {
+      const host = new URL(url, location.href).hostname.toLowerCase();
+      return host === 'chordtabs.in.th' ||
+        host.endsWith('.chordtabs.in.th') ||
+        host === 'busk.town' ||
+        host.endsWith('.busk.town');
+    } catch (error) {
+      return false;
+    }
+  }
+
+  document.addEventListener('click', function(event) {
+    const link = event.target.closest('a[href]');
+    if (!link || !isChordSite(link.href)) return;
+
+    event.preventDefault();
+    chordTab = window.open(link.href, '_blank');
+    if (!chordTab) {
+      showNotice('Safari ไม่อนุญาตให้เปิดแท็บคอร์ด กรุณาอนุญาต Pop-up แล้วลองใหม่');
+    }
+  }, true);
+
+  window.addEventListener('memo-round-ended', function() {
+    if (chordTab && !chordTab.closed) {
+      try {
+        chordTab.location.href = location.origin + location.pathname;
+      } catch (error) {
+        console.warn('ไม่สามารถกลับแท็บคอร์ดไปยัง MemoMe Live ได้:', error);
+      }
+    }
+    chordTab = null;
+  });
+})();
+</script>
+
 
 </head>
 
@@ -3088,6 +3129,7 @@ document.getElementById('requestHostBtn')
 
     showNotice('ส่งคำขอเป็น Host แล้ว กรุณารอ Owner อนุมัติ');
     await sendRoomEvent('members_changed');
+    window.dispatchEvent(new Event('memo-round-ended'));
   });
 
 document.getElementById('closeRoomBtn')
