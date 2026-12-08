@@ -1720,6 +1720,61 @@ header h1 {
 .band-picker-row button{flex-shrink:0}
 .band-picker-empty{color:var(--muted,#aab3c2);font-size:.9rem;padding:8px 2px}
 @media(max-width:520px){.band-picker-dialog{padding:14px}.band-picker-row{flex-wrap:wrap}.band-picker-row .band-picker-name{flex-basis:55%}}
+
+/* ===== iPad portrait: full-width room layout ===== */
+@media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
+  #ownerBandPickerCard {
+    grid-column: 1 / -1;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+  }
+
+  #ownerBandPickerCard > button {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+  }
+
+  #roomCard {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: 140px 420px 500px auto auto auto auto !important;
+    grid-template-areas:
+      "playing"
+      "add"
+      "queue"
+      "history"
+      "requests"
+      "members"
+      "actions" !important;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  #roomCard > *,
+  #ownerControls > * {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .owner-requests,
+  .owner-members,
+  #hostTools:not(.hidden),
+  #memberTools:not(.hidden),
+  .playing-panel,
+  .queue-panel,
+  .history-panel,
+  .room-actions {
+    width: 100%;
+    min-width: 0;
+    justify-self: stretch;
+  }
+}
+/* ===== End iPad portrait full-width layout ===== */
+
 </style>
 
 <script>
