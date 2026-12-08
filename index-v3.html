@@ -1709,6 +1709,17 @@ header h1 {
 /* ===== จบแถบเลื่อนหน้าจอซ้ายและขวา ===== */
 
 
+/* Owner band picker popup */
+.band-picker-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.68)}
+.band-picker-dialog{width:min(100%,540px);max-height:min(82vh,760px);overflow:auto;background:var(--panel,#151c2b);color:var(--text,#f4f7fb);border:1px solid var(--border,#293449);border-radius:16px;padding:18px;box-shadow:0 18px 60px rgba(0,0,0,.45)}
+.band-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.band-picker-section{margin-top:16px}
+.band-picker-row{display:flex;align-items:center;gap:10px;padding:10px;margin:8px 0;border:1px solid var(--border,#293449);border-radius:12px;background:rgba(255,255,255,.025)}
+.band-picker-row .band-picker-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.band-picker-status{font-size:.78rem;color:var(--muted,#aab3c2);white-space:nowrap}
+.band-picker-row button{flex-shrink:0}
+.band-picker-empty{color:var(--muted,#aab3c2);font-size:.9rem;padding:8px 2px}
+@media(max-width:520px){.band-picker-dialog{padding:14px}.band-picker-row{flex-wrap:wrap}.band-picker-row .band-picker-name{flex-basis:55%}}
 </style>
 
 <script>
@@ -1852,7 +1863,19 @@ item.appendChild(actions);
     </div>
   </details> 
 
+<section class="card hidden" id="ownerBandPickerCard">
+  <button id="openBandPickerBtn" class="secondary" type="button">วงดนตรีของฉัน</button>
 </section>
+
+<div id="bandPickerOverlay" class="band-picker-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="bandPickerTitle">
+  <div class="band-picker-dialog">
+    <div class="band-picker-heading"><h2 id="bandPickerTitle" style="margin:0;">วงดนตรีของฉัน</h2><button id="closeBandPickerBtn" class="secondary" type="button">ปิด</button></div>
+    <p class="small">เลือกวงที่เปิดใช้งานเพื่อเข้าไปจัดการ หรือเก็บวงที่ปิดแล้วเข้าคลัง</p>
+    <div class="band-picker-section"><h3>วงที่ใช้งาน</h3><div id="activeBandsList"><p class="band-picker-empty">กำลังโหลด...</p></div></div>
+    <div class="band-picker-section"><h3>วงที่เก็บไว้</h3><div id="archivedBandsList"><p class="band-picker-empty">กำลังโหลด...</p></div></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px;"><button id="refreshBandsBtn" class="secondary" type="button">รีเฟรชรายการ</button></div>
+  </div>
+</div>
 
 <section class="card" id="joinCard">
   <h2>เข้าร่วมห้องเพลง</h2>
@@ -2016,6 +2039,49 @@ function getResult(data) {
   return data || {};
 }
 
+
+function closeBandPicker() { showElement('bandPickerOverlay', false); }
+function appendBandEmpty(container, message) { const p=document.createElement('p'); p.className='band-picker-empty'; p.textContent=message; container.appendChild(p); }
+async function loadOwnerBands() {
+  if (!isOwner) return;
+  const activeList=document.getElementById('activeBandsList');
+  const archivedList=document.getElementById('archivedBandsList');
+  if (!activeList || !archivedList) return;
+  activeList.textContent='กำลังโหลด...'; archivedList.textContent='กำลังโหลด...';
+  const {data:bands,error}=await supabase.rpc('get_memo_owner_bands');
+  if(error){activeList.textContent='โหลดรายการวงไม่สำเร็จ: '+error.message;archivedList.textContent='';return;}
+  activeList.replaceChildren(); archivedList.replaceChildren();
+  const rows=Array.isArray(bands)?bands:[];
+  const activeRows=rows.filter(b=>!b.archived_at);
+  const archivedRows=rows.filter(b=>!!b.archived_at);
+  if(!activeRows.length) appendBandEmpty(activeList,'ยังไม่มีวงที่ใช้งาน');
+  if(!archivedRows.length) appendBandEmpty(archivedList,'ยังไม่มีวงที่เก็บไว้');
+  activeRows.forEach(band=>{
+    const row=document.createElement('div'); row.className='band-picker-row';
+    const name=document.createElement('strong'); name.className='band-picker-name'; name.textContent=band.room_name||'วงไม่มีชื่อ';
+    const status=document.createElement('span'); status.className='band-picker-status'; status.textContent=band.status==='open'?'กำลังใช้งาน':'ปิดแล้ว'; row.append(name,status);
+    if(band.status==='open'){
+      const select=document.createElement('button'); select.type='button'; select.textContent=band.room_id===currentRoom?'วงปัจจุบัน':'เข้าใช้วงนี้'; select.disabled=band.room_id===currentRoom;
+      select.addEventListener('click',async()=>{closeBandPicker();document.getElementById('roomName').value=band.room_name||'';inviteToken=null;await enterRoom(band.room_id,true);}); row.appendChild(select);
+    }else{
+      const archive=document.createElement('button'); archive.type='button'; archive.className='secondary'; archive.textContent='เก็บเข้าคลัง';
+      archive.addEventListener('click',async()=>{if(!confirm('เก็บวง '+(band.room_name||'วงไม่มีชื่อ')+' เข้าคลังใช่หรือไม่? ต้องปิดวงก่อน และสามารถกู้คืนได้'))return;const {error:err}=await supabase.rpc('archive_memo_owner_band',{p_room_id:band.room_id});if(err){showNotice('เก็บวงเข้าคลังไม่สำเร็จ: '+err.message);return;}showNotice('เก็บวงเข้าคลังแล้ว');await loadOwnerBands();}); row.appendChild(archive);
+    }
+    activeList.appendChild(row);
+  });
+  archivedRows.forEach(band=>{
+    const row=document.createElement('div'); row.className='band-picker-row';
+    const name=document.createElement('strong'); name.className='band-picker-name'; name.textContent=band.room_name||'วงไม่มีชื่อ';
+    const status=document.createElement('span'); status.className='band-picker-status'; status.textContent='อยู่ในคลัง';
+    const restore=document.createElement('button'); restore.type='button'; restore.className='secondary'; restore.textContent='กู้คืน';
+    restore.addEventListener('click',async()=>{if(!confirm('กู้คืนวง '+(band.room_name||'วงไม่มีชื่อ')+' กลับไปยังรายการหลักใช่หรือไม่?'))return;const {error:err}=await supabase.rpc('restore_memo_owner_band',{p_room_id:band.room_id});if(err){showNotice('กู้คืนวงไม่สำเร็จ: '+err.message);return;}showNotice('กู้คืนวงแล้ว');await loadOwnerBands();});
+    row.append(name,status,restore); archivedList.appendChild(row);
+  });
+}
+document.getElementById('openBandPickerBtn').addEventListener('click',async()=>{showElement('bandPickerOverlay',true);await loadOwnerBands();});
+document.getElementById('closeBandPickerBtn').addEventListener('click',closeBandPicker);
+document.getElementById('refreshBandsBtn').addEventListener('click',loadOwnerBands);
+document.getElementById('bandPickerOverlay').addEventListener('click',event=>{if(event.target.id==='bandPickerOverlay')closeBandPicker();});
 
 async function checkLogin() {
   // ป้องกันหน้าเริ่มต้นรอ Supabase ไม่สิ้นสุด
