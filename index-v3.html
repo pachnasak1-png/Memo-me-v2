@@ -1981,9 +1981,14 @@ header h1 {
           const title = document.createElement('a');
           title.className = 'custom-song-title';
           title.href = result.url;
-          title.target = '_blank';
-          title.rel = 'noopener';
           title.textContent = result.titleNoFormatting || result.title;
+          title.addEventListener('click', function(event) {
+            event.preventDefault();
+            const tab = window.memoOpenTrackedChordTab(result.url);
+            if (!tab) {
+              showNotice('เบราว์เซอร์ไม่อนุญาตให้เปิดแท็บคอร์ด กรุณาอนุญาต Pop-up สำหรับเว็บไซต์นี้');
+            }
+          });
 
           const urlText = document.createElement('div');
           urlText.className = 'custom-song-url';
@@ -1994,10 +1999,13 @@ header h1 {
 
           const openLink = document.createElement('a');
           openLink.href = result.url;
-          openLink.target = '_blank';
-          openLink.rel = 'noopener';
           openLink.textContent = 'เปิดคอร์ด';
-          openLink.addEventListener('click', function() {
+          openLink.addEventListener('click', function(event) {
+            event.preventDefault();
+            const tab = window.memoOpenTrackedChordTab(result.url);
+            if (!tab) {
+              showNotice('เบราว์เซอร์ไม่อนุญาตให้เปิดแท็บคอร์ด กรุณาอนุญาต Pop-up สำหรับเว็บไซต์นี้');
+            }
             window.memoClearGoogleSearchInput();
           });
 
@@ -3028,7 +3036,7 @@ window.memoOpenTrackedChordTab = function(url) {
 
   memoTrackedChordTabs.push(tab);
   try {
-    tab.opener = null;
+    // เก็บความสัมพันธ์กับหน้าหลักไว้ เพื่อให้ Safari อนุญาตให้หน้าหลักสั่งปิดแท็บนี้ได้
     if (url !== 'about:blank') tab.location.href = url;
   } catch (error) {
     try { tab.close(); } catch (_) {}
@@ -3051,17 +3059,30 @@ window.openMemoChordLink = function(event) {
 
 function closeMemoTrackedChordTabs() {
   let closedCount = 0;
-  memoTrackedChordTabs.forEach(tab => {
+
+  // ปิดเฉพาะหน้าต่างคอร์ดที่ Memo Me Live เปิดและเก็บ reference ไว้
+  // ไม่แตะต้องแท็บหลักที่กำลังแสดง Memo Me Live
+  for (let i = memoTrackedChordTabs.length - 1; i >= 0; i--) {
+    const tab = memoTrackedChordTabs[i];
     try {
-      if (tab && !tab.closed) {
-        tab.close();
+      if (!tab || tab.closed) {
+        memoTrackedChordTabs.splice(i, 1);
+        continue;
+      }
+
+      tab.close();
+
+      if (tab.closed) {
         closedCount++;
+        memoTrackedChordTabs.splice(i, 1);
+      } else {
+        console.warn('Safari ยังไม่อนุญาตให้ปิดแท็บคอร์ดแท็บนี้');
       }
     } catch (error) {
       console.warn('ปิดแท็บคอร์ดไม่สำเร็จ:', error);
     }
-  });
-  memoTrackedChordTabs.length = 0;
+  }
+
   return closedCount;
 }
 
