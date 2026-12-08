@@ -1812,7 +1812,12 @@ header h1 {
 } 
   window.__gcse = window.__gcse || {};
 
-  // จัดผลค้นหาให้อยู่ใน Popup ลอยใต้ช่องค้นหา โดยไม่เปลี่ยนปุ่มหรือการทำงานเดิม
+  // จัดผลค้นหาให้อยู่ใน Popup ลอยใต้ช่องค้นหา
+  window.memoHideGoogleSearchPopup = function() {
+    const popup = document.getElementById('songSearchResults');
+    if (popup) popup.classList.add('memo-search-popup-hidden');
+  };
+
   window.memoPositionGoogleSearchPopup = function(resultsDiv) {
     const input = document.querySelector('.gsc-search-box input.gsc-input');
     if (!input || !resultsDiv) return;
@@ -1825,38 +1830,76 @@ header h1 {
     const margin = 12;
     const popupWidth = Math.max(260, Math.min(rect.width, window.innerWidth - margin * 2));
     const left = Math.max(margin, Math.min(rect.left, window.innerWidth - popupWidth - margin));
-    let top = rect.bottom + 8;
-    let available = window.innerHeight - top - margin;
-    let maxHeight = Math.min(620, Math.floor(window.innerHeight * 0.65), available);
+    const top = Math.min(rect.bottom + 8, window.innerHeight - 120);
 
-    if (maxHeight < 220) {
-      maxHeight = Math.min(620, Math.floor(window.innerHeight * 0.65), window.innerHeight - margin * 2);
-      top = Math.max(margin, rect.top - maxHeight - 8);
-    }
+    // จำกัดความสูงให้พอดีกับ 5 รายการแรก โดยรายการถัดไปเลื่อนดูได้
+    const cards = Array.from(resultsDiv.querySelectorAll('.custom-song-result'));
+    let fiveRowsHeight = 0;
+    cards.slice(0, 5).forEach(function(card) {
+      const style = window.getComputedStyle(card);
+      fiveRowsHeight += card.getBoundingClientRect().height
+        + (parseFloat(style.marginTop) || 0)
+        + (parseFloat(style.marginBottom) || 0);
+    });
+    const paddingAllowance = 24;
+    const desiredHeight = fiveRowsHeight
+      ? fiveRowsHeight + paddingAllowance
+      : 110;
+    const maxHeight = Math.max(120, Math.min(desiredHeight, window.innerHeight * 0.65, window.innerHeight - top - margin));
 
     resultsDiv.style.position = 'fixed';
     resultsDiv.style.left = left + 'px';
     resultsDiv.style.top = top + 'px';
     resultsDiv.style.width = popupWidth + 'px';
-    resultsDiv.style.maxHeight = Math.max(180, maxHeight) + 'px';
+    resultsDiv.style.maxHeight = maxHeight + 'px';
+    resultsDiv.style.overflowY = 'auto';
     resultsDiv.style.display = 'block';
     resultsDiv.classList.remove('memo-search-popup-hidden');
   };
 
+  window.memoScheduleGoogleSearchPopup = function(resultsDiv) {
+    // รอให้ Google วางผลค้นหาและ browser คำนวณขนาด element ก่อนแสดง Popup
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        window.memoScheduleGoogleSearchPopup(resultsDiv);
+      });
+    });
+  };
+
   if (!window.memoSearchPopupEventsBound) {
     window.memoSearchPopupEventsBound = true;
+
+    // ปุ่มกากบาทของ Google และช่องค้นหาที่ถูกล้าง ต้องปิด Popup ทันที
+    document.addEventListener('pointerdown', function(event) {
+      if (event.target.closest && event.target.closest('.gsc-clear-button')) {
+        window.memoHideGoogleSearchPopup();
+      }
+    }, true);
+
     document.addEventListener('click', function(event) {
       const popup = document.getElementById('songSearchResults');
-      if (!popup || popup.contains(event.target)) return;
+      if (!popup) return;
+
+      if (event.target.closest && event.target.closest('.gsc-clear-button')) {
+        window.memoHideGoogleSearchPopup();
+        return;
+      }
+      if (popup.contains(event.target)) return;
       if (event.target.closest && event.target.closest('.gsc-search-box')) return;
       popup.classList.add('memo-search-popup-hidden');
-    });
-    document.addEventListener('keydown', function(event) {
-      if (event.key === 'Escape') {
-        const popup = document.getElementById('songSearchResults');
-        if (popup) popup.classList.add('memo-search-popup-hidden');
+    }, true);
+
+    document.addEventListener('input', function(event) {
+      if (event.target.matches && event.target.matches('.gsc-search-box input.gsc-input')
+          && !event.target.value.trim()) {
+        window.memoHideGoogleSearchPopup();
       }
+    }, true);
+
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') window.memoHideGoogleSearchPopup();
     });
+
     window.addEventListener('resize', function() {
       const popup = document.getElementById('songSearchResults');
       if (popup && !popup.classList.contains('memo-search-popup-hidden')) {
@@ -1879,7 +1922,7 @@ header h1 {
 
         if (!results || results.length === 0) {
           resultsDiv.textContent = 'ไม่พบผลการค้นหา';
-          window.memoPositionGoogleSearchPopup(resultsDiv);
+          window.memoScheduleGoogleSearchPopup(resultsDiv);
           return true;
         }
 
@@ -1928,6 +1971,7 @@ addButton.addEventListener('click', function() {
   }
 
   document.getElementById('addSongBtn').click();
+  window.memoHideGoogleSearchPopup();
 });
 
 actions.appendChild(openLink);
