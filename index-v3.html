@@ -1779,7 +1779,7 @@ header h1 {
 /* ===== GOOGLE SEARCH FLOATING POPUP ===== */
 #songSearchResults {
   position: fixed !important;
-  z-index: 99999 !important;
+  z-index: 100000 !important;
   max-height: 65vh;
   overflow-y: auto !important;
   overflow-x: hidden !important;
@@ -1791,6 +1791,7 @@ header h1 {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   touch-action: pan-y;
+  box-sizing: border-box;
 }
 #songSearchResults .custom-song-result {
   padding: 10px !important;
@@ -1802,9 +1803,7 @@ header h1 {
 }
 #songSearchResults.memo-search-popup-hidden {
   display: none !important;
-}
-
-</style>
+}</style>
 
 <script>
  if (location.hash.startsWith('#gsc.')) {
@@ -1812,28 +1811,39 @@ header h1 {
 } 
   window.__gcse = window.__gcse || {};
 
-  // จัดผลค้นหาให้อยู่ใน Popup ลอยใต้ช่องค้นหา
+  // Memo Me popup แยกจากกล่องผลค้นหาภายใน Google CSE
+  window.memoGetGoogleSearchPopup = function() {
+    let popup = document.getElementById('songSearchResults');
+    if (!popup) {
+      popup = document.createElement('div');
+      popup.id = 'songSearchResults';
+      popup.className = 'memo-search-popup-hidden';
+      document.body.appendChild(popup);
+    }
+    return popup;
+  };
+
   window.memoHideGoogleSearchPopup = function() {
     const popup = document.getElementById('songSearchResults');
     if (popup) popup.classList.add('memo-search-popup-hidden');
   };
 
-  window.memoPositionGoogleSearchPopup = function(resultsDiv) {
+  window.memoPositionGoogleSearchPopup = function(popup) {
     const input = document.querySelector('.gsc-search-box input.gsc-input');
-    if (!input || !resultsDiv) return;
-
-    if (resultsDiv.parentElement !== document.body) {
-      document.body.appendChild(resultsDiv);
-    }
+    if (!input || !popup) return;
 
     const rect = input.getBoundingClientRect();
     const margin = 12;
-    const popupWidth = Math.max(260, Math.min(rect.width, window.innerWidth - margin * 2));
-    const left = Math.max(margin, Math.min(rect.left, window.innerWidth - popupWidth - margin));
-    const top = Math.min(rect.bottom + 8, window.innerHeight - 120);
+    const width = Math.max(260, Math.min(rect.width, window.innerWidth - margin * 2));
+    const left = Math.max(margin, Math.min(rect.left, window.innerWidth - width - margin));
+    let top = rect.bottom + 8;
+    const roomBelow = window.innerHeight - top - margin;
 
-    // จำกัดความสูงให้พอดีกับ 5 รายการแรก โดยรายการถัดไปเลื่อนดูได้
-    const cards = Array.from(resultsDiv.querySelectorAll('.custom-song-result'));
+    if (roomBelow < 180 && rect.top > window.innerHeight / 2) {
+      top = Math.max(margin, rect.top - Math.min(520, window.innerHeight * 0.6) - 8);
+    }
+
+    const cards = Array.from(popup.querySelectorAll('.custom-song-result'));
     let fiveRowsHeight = 0;
     cards.slice(0, 5).forEach(function(card) {
       const style = window.getComputedStyle(card);
@@ -1841,27 +1851,27 @@ header h1 {
         + (parseFloat(style.marginTop) || 0)
         + (parseFloat(style.marginBottom) || 0);
     });
-    const paddingAllowance = 24;
-    const desiredHeight = fiveRowsHeight
-      ? fiveRowsHeight + paddingAllowance
-      : 110;
-    const maxHeight = Math.max(120, Math.min(desiredHeight, window.innerHeight * 0.65, window.innerHeight - top - margin));
 
-    resultsDiv.style.position = 'fixed';
-    resultsDiv.style.left = left + 'px';
-    resultsDiv.style.top = top + 'px';
-    resultsDiv.style.width = popupWidth + 'px';
-    resultsDiv.style.maxHeight = maxHeight + 'px';
-    resultsDiv.style.overflowY = 'auto';
-    resultsDiv.style.display = 'block';
-    resultsDiv.classList.remove('memo-search-popup-hidden');
+    const maxHeight = Math.max(160, Math.min(
+      fiveRowsHeight ? fiveRowsHeight + 24 : 120,
+      window.innerHeight * 0.65,
+      window.innerHeight - top - margin
+    ));
+
+    popup.style.position = 'fixed';
+    popup.style.left = left + 'px';
+    popup.style.top = top + 'px';
+    popup.style.width = width + 'px';
+    popup.style.maxHeight = maxHeight + 'px';
+    popup.style.overflowY = 'auto';
+    popup.style.zIndex = '100000';
+    popup.classList.remove('memo-search-popup-hidden');
   };
 
-  window.memoScheduleGoogleSearchPopup = function(resultsDiv) {
-    // รอให้ Google วางผลค้นหาและ browser คำนวณขนาด element ก่อนแสดง Popup
+  window.memoScheduleGoogleSearchPopup = function(popup) {
     requestAnimationFrame(function() {
       requestAnimationFrame(function() {
-        window.memoPositionGoogleSearchPopup(resultsDiv);
+        window.memoPositionGoogleSearchPopup(popup);
       });
     });
   };
@@ -1869,13 +1879,14 @@ header h1 {
   if (!window.memoSearchPopupEventsBound) {
     window.memoSearchPopupEventsBound = true;
 
-    // ปุ่มกากบาทของ Google และช่องค้นหาที่ถูกล้าง ต้องปิด Popup ทันที
     document.addEventListener('pointerdown', function(event) {
       if (!event.target.closest) return;
+
       if (event.target.closest('.gsc-clear-button, .gsst_a, .gscb_a')) {
         window.memoHideGoogleSearchPopup();
         return;
       }
+
       const queueButton = event.target.closest('#songSearchResults button');
       if (queueButton && queueButton.textContent.trim() === 'ส่งเข้าคิว') {
         window.memoHideGoogleSearchPopup();
@@ -1886,7 +1897,7 @@ header h1 {
       const popup = document.getElementById('songSearchResults');
       if (!popup) return;
 
-      if (event.target.closest && event.target.closest('.gsc-clear-button')) {
+      if (event.target.closest && event.target.closest('.gsc-clear-button, .gsst_a, .gscb_a')) {
         window.memoHideGoogleSearchPopup();
         return;
       }
@@ -1902,6 +1913,12 @@ header h1 {
       }
     }, true);
 
+    document.addEventListener('submit', function(event) {
+      if (event.target.matches && event.target.matches('.gsc-search-box')) {
+        window.memoHideGoogleSearchPopup();
+      }
+    }, true);
+
     document.addEventListener('keydown', function(event) {
       if (event.key === 'Escape') window.memoHideGoogleSearchPopup();
     });
@@ -1912,6 +1929,7 @@ header h1 {
         window.memoPositionGoogleSearchPopup(popup);
       }
     });
+
     window.addEventListener('scroll', function() {
       const popup = document.getElementById('songSearchResults');
       if (popup && !popup.classList.contains('memo-search-popup-hidden')) {
@@ -1923,12 +1941,13 @@ header h1 {
   window.__gcse.searchCallbacks = {
     web: {
       ready: function(gname, query, promos, results, resultsDiv) {
-        resultsDiv.innerHTML = '';
-        resultsDiv.id = 'songSearchResults';
+        // ไม่ย้ายหรือเปลี่ยน ID กล่องที่ Google เป็นเจ้าของ
+        const popup = window.memoGetGoogleSearchPopup();
+        popup.innerHTML = '';
 
         if (!results || results.length === 0) {
-          resultsDiv.textContent = 'ไม่พบผลการค้นหา';
-          window.memoScheduleGoogleSearchPopup(resultsDiv);
+          popup.textContent = 'ไม่พบผลการค้นหา';
+          window.memoScheduleGoogleSearchPopup(popup);
           return true;
         }
 
@@ -1936,61 +1955,58 @@ header h1 {
           const item = document.createElement('div');
           item.className = 'custom-song-result';
 
-          
-const title = document.createElement('a');
-title.className = 'custom-song-title';
-title.href = result.url;
-title.target = '_blank';
-title.rel = 'noopener';
-title.textContent = result.titleNoFormatting || result.title;
+          const title = document.createElement('a');
+          title.className = 'custom-song-title';
+          title.href = result.url;
+          title.target = '_blank';
+          title.rel = 'noopener';
+          title.textContent = result.titleNoFormatting || result.title;
 
-const urlText = document.createElement('div');
-urlText.className = 'custom-song-url';
-urlText.textContent = result.visibleUrl || result.url;
+          const urlText = document.createElement('div');
+          urlText.className = 'custom-song-url';
+          urlText.textContent = result.visibleUrl || result.url;
 
-const actions = document.createElement('div');
-actions.className = 'custom-song-actions';
+          const actions = document.createElement('div');
+          actions.className = 'custom-song-actions';
 
-const openLink = document.createElement('a');
-openLink.href = result.url;
-openLink.target = '_blank';
-openLink.rel = 'noopener';
-openLink.textContent = 'เปิดคอร์ด';
+          const openLink = document.createElement('a');
+          openLink.href = result.url;
+          openLink.target = '_blank';
+          openLink.rel = 'noopener';
+          openLink.textContent = 'เปิดคอร์ด';
 
-const addButton = document.createElement('button');
-addButton.type = 'button';
-addButton.textContent = 'ส่งเข้าคิว';
+          const addButton = document.createElement('button');
+          addButton.type = 'button';
+          addButton.textContent = 'ส่งเข้าคิว';
 
-addButton.addEventListener('click', function() {
-  document.getElementById('songTitle').value =
-    result.titleNoFormatting || result.title;
+          addButton.addEventListener('click', function() {
+            window.memoHideGoogleSearchPopup();
 
-  document.getElementById('artist').value = '';
-  document.getElementById('chordUrl').value = result.url;
+            document.getElementById('songTitle').value =
+              result.titleNoFormatting || result.title;
+            document.getElementById('artist').value = '';
+            document.getElementById('chordUrl').value = result.url;
 
-  if (result.url.includes('busk.town')) {
-    document.getElementById('source').value = 'Busk Town';
-  } else if (result.url.includes('chordtabs.in.th')) {
-    document.getElementById('source').value = 'Chordtabs';
-  } else {
-    document.getElementById('source').value = 'Google';
-  }
+            if (result.url.includes('busk.town')) {
+              document.getElementById('source').value = 'Busk Town';
+            } else if (result.url.includes('chordtabs.in.th')) {
+              document.getElementById('source').value = 'Chordtabs';
+            } else {
+              document.getElementById('source').value = 'Google';
+            }
 
-  document.getElementById('addSongBtn').click();
-  window.memoHideGoogleSearchPopup();
-});
+            document.getElementById('addSongBtn').click();
+          });
 
-actions.appendChild(openLink);
-actions.appendChild(addButton);
-
-item.appendChild(title);
-item.appendChild(urlText);
-item.appendChild(actions);
-
-          resultsDiv.appendChild(item);
+          actions.appendChild(openLink);
+          actions.appendChild(addButton);
+          item.appendChild(title);
+          item.appendChild(urlText);
+          item.appendChild(actions);
+          popup.appendChild(item);
         });
 
-        window.memoScheduleGoogleSearchPopup(resultsDiv);
+        window.memoScheduleGoogleSearchPopup(popup);
         return true;
       }
     }
