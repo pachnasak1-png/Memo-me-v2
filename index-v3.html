@@ -1708,15 +1708,6 @@ header h1 {
 }
 /* ===== จบแถบเลื่อนหน้าจอซ้ายและขวา ===== */
 
-/* Owner: รายชื่อวงดนตรี */
-.owner-room-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
-.owner-room-stat{padding:12px;border:1px solid var(--border,#293449);border-radius:12px;background:var(--panel,#151c2b);text-align:center}
-.owner-room-stat strong{display:block;font-size:1.35rem}
-.owner-room-item{padding:12px;margin:10px 0;border:1px solid var(--border,#293449);border-radius:12px;background:var(--panel,#151c2b)}
-.owner-room-item-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.owner-room-status{font-size:.85rem;padding:3px 9px;border-radius:999px}
-.owner-room-status.open{color:#21c7a8;background:rgba(33,199,168,.12)}
-.owner-room-status.closed{color:#aab3c2;background:rgba(170,179,194,.12)}
 
 </style>
 
@@ -1863,15 +1854,6 @@ item.appendChild(actions);
 
 </section>
 
-<section class="card hidden" id="ownerRoomsCard">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-    <h2 style="margin:0;">วงดนตรีของฉัน</h2>
-    <button id="refreshOwnerRoomsBtn" class="secondary" type="button">รีเฟรชรายการ</button>
-  </div>
-  <div id="ownerRoomSummary" class="owner-room-summary"></div>
-  <div id="ownerRoomsList" aria-live="polite">
-    <p class="small">กำลังโหลดรายชื่อวงดนตรี...</p>
-  </div>
 <section class="card" id="joinCard">
   <h2>เข้าร่วมห้องเพลง</h2>
   <input id="joinToken" placeholder="รหัสเชิญหรือ Token">
@@ -2035,81 +2017,6 @@ function getResult(data) {
 }
 
 
-function formatOwnerRoomDate(value) {
-  if (!value) return "—";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString('th-TH');
-}
-
-async function loadOwnerRooms() {
-  if (!isOwner) return;
-  const list = document.getElementById('ownerRoomsList');
-  const summary = document.getElementById('ownerRoomSummary');
-  if (!list || !summary) return;
-
-  list.textContent = 'กำลังโหลดรายชื่อวงดนตรี...';
-  const { data: rooms, error } = await supabase.rpc('get_memo_owner_rooms');
-  if (error) {
-    list.textContent = 'โหลดรายชื่อวงไม่สำเร็จ: ' + error.message;
-    summary.textContent = '';
-    return;
-  }
-
-  const rows = Array.isArray(rooms) ? rooms : [];
-  const openCount = rows.filter(room => room.status === 'open').length;
-  const closedCount = rows.filter(room => room.status !== 'open').length;
-  summary.replaceChildren();
-
-  [
-    { label: 'วงที่เปิดอยู่', value: openCount },
-    { label: 'วงที่ปิดแล้ว', value: closedCount }
-  ].forEach(item => {
-    const stat = document.createElement('div');
-    stat.className = 'owner-room-stat';
-    const strong = document.createElement('strong');
-    strong.textContent = item.value;
-    const caption = document.createElement('span');
-    caption.textContent = item.label;
-    stat.append(strong, caption);
-    summary.appendChild(stat);
-  });
-
-  list.replaceChildren();
-  if (!rows.length) {
-    const empty = document.createElement('p');
-    empty.className = 'small';
-    empty.textContent = 'ยังไม่มีวงดนตรีที่สร้างไว้';
-    list.appendChild(empty);
-    return;
-  }
-
-  rows.forEach(room => {
-    const item = document.createElement('div');
-    item.className = 'owner-room-item';
-    const top = document.createElement('div');
-    top.className = 'owner-room-item-top';
-    const name = document.createElement('strong');
-    name.textContent = room.room_name || 'วงดนตรีไม่มีชื่อ';
-    const status = document.createElement('span');
-    const isOpen = room.status === 'open';
-    status.className = 'owner-room-status ' + (isOpen ? 'open' : 'closed');
-    status.textContent = isOpen ? 'เปิดใช้งาน' : 'ปิดแล้ว';
-    top.append(name, status);
-
-    const created = document.createElement('p');
-    created.className = 'small';
-    created.textContent = 'สร้างเมื่อ: ' + formatOwnerRoomDate(room.created_at);
-    item.append(top, created);
-    if (room.closed_at) {
-      const closed = document.createElement('p');
-      closed.className = 'small';
-      closed.textContent = 'ปิดเมื่อ: ' + formatOwnerRoomDate(room.closed_at);
-      item.appendChild(closed);
-    }
-    list.appendChild(item);
-  });
-}
-
 async function checkLogin() {
   // ป้องกันหน้าเริ่มต้นรอ Supabase ไม่สิ้นสุด
   const { data, error } = await Promise.race([
@@ -2136,10 +2043,6 @@ async function checkLogin() {
   showElement('loginBtn', !currentUser);
   showElement('logoutBtn', !!currentUser);
   showElement('ownerCard', isOwner);
-  showElement('ownerRoomsCard', isOwner);
-
-  if (isOwner) await loadOwnerRooms();
-
   if (isOwner) {
     const { data: rooms, error: roomError } = await Promise.race([
       supabase.rpc('get_memo_owner_open_room'),
@@ -2206,14 +2109,11 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
   showElement('roomCard', false);
   showElement('roomStatusPanel', false);
   showElement('ownerCard', false);
-  showElement('ownerRoomsCard', false);
   showElement('joinCard', true);
 
   await checkLogin();
   showNotice('ออกจากระบบแล้ว');
 });
-
-document.getElementById('refreshOwnerRoomsBtn').addEventListener('click', loadOwnerRooms);
 
 async function createRoom() {
   if (!isOwner || !currentUser) {
