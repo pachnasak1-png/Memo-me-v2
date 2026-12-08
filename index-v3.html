@@ -1828,18 +1828,28 @@ header h1 {
     if (popup) popup.classList.add('memo-search-popup-hidden');
   };
 
-  // ล้างคำค้นหาผ่านปุ่ม X ของ Google เพื่อให้สถานะภายใน CSE ถูกล้างด้วย
+  // ล้างคำค้นหาจาก input โดยตรง และแจ้ง Google CSE ให้รับรู้การเปลี่ยนแปลง
   window.memoClearGoogleSearchInput = function() {
     const input = document.querySelector('.gsc-search-box input.gsc-input');
-    if (!input) return;
+    if (input) {
+      // ปุ่ม X ที่ Google สร้างจริงเป็นลิงก์ .gsst_a ไม่ใช่กล่องครอบ .gsc-clear-button
+      const clearLink = input.closest('.gsc-input-box')
+        ? input.closest('.gsc-input-box').querySelector('.gsst_a')
+        : document.querySelector('.gsc-search-box .gsst_a');
 
-    const clearButton = document.querySelector('.gsc-clear-button');
-    if (clearButton) {
-      clearButton.click();
-    } else {
-      input.value = '';
+      if (clearLink) {
+        clearLink.click();
+      }
+
+      // สำรองการล้างค่าโดยตรง เผื่อ Google CSE ไม่ตอบสนองต่อการคลิก X
+      const setter = Object.getOwnPropertyDescriptor(
+        window.HTMLInputElement.prototype, 'value'
+      ).set;
+      setter.call(input, '');
       input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('keyup', { bubbles: true }));
       input.dispatchEvent(new Event('change', { bubbles: true }));
+      input.blur();
     }
 
     window.memoHideGoogleSearchPopup();
