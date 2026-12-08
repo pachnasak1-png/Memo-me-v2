@@ -3036,8 +3036,20 @@ window.memoOpenTrackedChordTab = function(url) {
 
   memoTrackedChordTabs.push(tab);
   try {
-    // เก็บความสัมพันธ์กับหน้าหลักไว้ เพื่อให้ Safari อนุญาตให้หน้าหลักสั่งปิดแท็บนี้ได้
-    if (url !== 'about:blank') tab.location.href = url;
+    const parsedUrl = new URL(url);
+    const isBuskTown = parsedUrl.hostname === 'busk.town' ||
+      parsedUrl.hostname.endsWith('.busk.town');
+
+    if (isBuskTown) {
+      // ทดลองแสดง Busk Town ใน iframe ของแท็บ about:blank
+      // เพื่อให้แท็บชั้นนอกยังเป็นแท็บที่ Memo Me Live สั่งปิดได้
+      tab.document.open();
+      tab.document.write('<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Busk Town - Memo Me Live</title><style>html,body{margin:0;width:100%;height:100%;background:#101827}iframe{display:block;width:100%;height:100%;border:0}</style></head><body><iframe title="Busk Town chord page" referrerpolicy="strict-origin-when-cross-origin"></iframe></body></html>');
+      tab.document.close();
+      tab.document.querySelector('iframe').src = url;
+    } else {
+      tab.location.href = url;
+    }
   } catch (error) {
     try { tab.close(); } catch (_) {}
     const index = memoTrackedChordTabs.indexOf(tab);
