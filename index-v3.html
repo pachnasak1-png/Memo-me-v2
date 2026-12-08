@@ -1828,6 +1828,23 @@ header h1 {
     if (popup) popup.classList.add('memo-search-popup-hidden');
   };
 
+  // ล้างคำค้นหาผ่านปุ่ม X ของ Google เพื่อให้สถานะภายใน CSE ถูกล้างด้วย
+  window.memoClearGoogleSearchInput = function() {
+    const input = document.querySelector('.gsc-search-box input.gsc-input');
+    if (!input) return;
+
+    const clearButton = document.querySelector('.gsc-clear-button');
+    if (clearButton) {
+      clearButton.click();
+    } else {
+      input.value = '';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    window.memoHideGoogleSearchPopup();
+  };
+
   window.memoPositionGoogleSearchPopup = function(popup) {
     const input = document.querySelector('.gsc-search-box input.gsc-input');
     if (!input || !popup) return;
@@ -1970,6 +1987,9 @@ header h1 {
           openLink.target = '_blank';
           openLink.rel = 'noopener';
           openLink.textContent = 'เปิดคอร์ด';
+          openLink.addEventListener('click', function() {
+            window.memoClearGoogleSearchInput();
+          });
 
           const addButton = document.createElement('button');
           addButton.type = 'button';
@@ -1992,6 +2012,7 @@ header h1 {
             }
 
             document.getElementById('addSongBtn').click();
+            window.memoClearGoogleSearchInput();
           });
 
           actions.appendChild(openLink);
