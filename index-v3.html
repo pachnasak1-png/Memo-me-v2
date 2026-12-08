@@ -1869,10 +1869,7 @@ header h1 {
   };
 
   window.memoScheduleGoogleSearchPopup = function(popup) {
-    // แสดง popup ทันทีในรอบค้นหาแรก แล้วค่อยจัดตำแหน่งซ้ำหลัง layout ของ Safari
-    window.memoPositionGoogleSearchPopup(popup);
     requestAnimationFrame(function() {
-      window.memoPositionGoogleSearchPopup(popup);
       requestAnimationFrame(function() {
         window.memoPositionGoogleSearchPopup(popup);
       });
@@ -1890,6 +1887,10 @@ header h1 {
         return;
       }
 
+      const queueButton = event.target.closest('#songSearchResults button');
+      if (queueButton && queueButton.textContent.trim() === 'ส่งเข้าคิว') {
+        window.memoHideGoogleSearchPopup();
+      }
     }, true);
 
     document.addEventListener('click', function(event) {
@@ -1979,7 +1980,8 @@ header h1 {
           addButton.textContent = 'ส่งเข้าคิว';
 
           addButton.addEventListener('click', function() {
-            // ส่งข้อมูลให้ฟอร์มเดิมก่อน แล้วค่อยปิด popup
+            window.memoHideGoogleSearchPopup();
+
             document.getElementById('songTitle').value =
               result.titleNoFormatting || result.title;
             document.getElementById('artist').value = '';
@@ -1994,7 +1996,6 @@ header h1 {
             }
 
             document.getElementById('addSongBtn').click();
-            window.memoHideGoogleSearchPopup();
           });
 
           actions.appendChild(openLink);
