@@ -3093,25 +3093,24 @@ window.memoOpenTrackedChordTab = function(url) {
   if (!url) return null;
 
   try {
-    const parsedUrl = new URL(url);
+    const parsedUrl = new URL(url, location.href);
     const hostname = parsedUrl.hostname.toLowerCase();
     const isChordtabs = hostname === 'chordtabs.in.th'
       || hostname.endsWith('.chordtabs.in.th');
     const isBuskTown = hostname === 'busk.town'
       || hostname.endsWith('.busk.town');
 
-    if (!isChordtabs && !isBuskTown) return null;
+    if (!['https:', 'http:'].includes(parsedUrl.protocol)
+      || (!isChordtabs && !isBuskTown)) return null;
 
-    // ให้ Userscripts เปิดแท็บและเก็บ tab ID เพื่อให้ปุ่มล้างแท็บปิดได้เฉพาะแท็บเหล่านี้
-    const requestId = 'memo-' + Date.now() + '-' + Math.random().toString(36).slice(2);
-    window.postMessage({
-      memoMeLiveQueueBridge: true,
-      action: 'open-chord',
-      requestId: requestId,
-      url: parsedUrl.href
-    }, location.origin);
+    // เปิดทันทีภายในจังหวะการแตะของผู้ใช้ เพื่อไม่ให้ Safari บล็อก
+    const tab = window.open(parsedUrl.href, '_blank');
+    if (!tab) return null;
 
-    return { memoManaged: true, requestId: requestId };
+    if (isChordtabs) memoTrackedChordTabs.push(tab);
+    if (isBuskTown) memoTrackedBuskTabs.push(tab);
+
+    return { memoManaged: true, tab: tab };
   } catch (error) {
     console.warn('เปิดแท็บคอร์ดไม่สำเร็จ:', error);
     return null;
