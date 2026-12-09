@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memo Me Live – ติดตั้งปุ่มลอย</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:760px;margin:28px auto;padding:0 18px;line-height:1.65;color:#172033}
+h1{font-size:25px} .note{background:#eef6ff;padding:14px;border-radius:10px}
+textarea{width:100%;height:145px;box-sizing:border-box;font:12px monospace;padding:10px}
+button{padding:11px 16px;border:0;border-radius:8px;background:#176b87;color:#fff;font-weight:600}
+li{margin:8px 0}
+</style>
+</head>
+<body>
+<h1>Memo Me Live – ปุ่มลอยบนหน้าคอร์ด</h1>
+<p>หน้านี้เตรียม Bookmarklet สำหรับ Safari บน iPad เพื่อเพิ่มปุ่ม 2 ปุ่มบนหน้า Chordtabs / Busk Town</p>
+<div class="note"><b>ข้อจำกัด:</b> ต้องแตะ Bookmarklet หนึ่งครั้งในแต่ละแท็บคอร์ดที่เปิดใหม่ Safari อาจไม่อนุญาตให้สลับแท็บหรือปิดแท็บ แม้ส่งคำสั่งกลับไปยังแท็บ Memo Me Live แล้วก็ตาม</div>
+<h2>ขั้นตอนติดตั้ง</h2>
+<ol>
+<li>แตะปุ่ม <b>คัดลอก Bookmarklet</b> ด้านล่าง</li>
+<li>เพิ่มหน้าเว็บนี้เป็น Bookmark ใน Safari</li>
+<li>เปิดรายการ Bookmarks แล้วแก้ไข Bookmark ที่เพิ่งบันทึก</li>
+<li>เปลี่ยนชื่อเป็น <b>Memo Me Live – ปุ่มลอย</b> และแทนที่ช่อง URL ด้วยโค้ดที่คัดลอกไว้</li>
+<li>เปิดแท็บคอร์ดที่มาจาก Memo Me Live แล้วแตะ Bookmark นี้ เพื่อแสดงปุ่มลอย</li>
+</ol>
+<button id="copy">คัดลอก Bookmarklet</button>
+<p id="status" aria-live="polite"></p>
+<textarea id="code" readonly></textarea>
+<h2>ปุ่มที่ได้</h2>
+<ul><li><b>กลับ Memo Me Live</b> – ส่งคำสั่งไปยังแท็บ Memo Me Live ต้นทาง โดยไม่ปิดแท็บคอร์ด</li><li><b>ล้างแท็บคอร์ด</b> – ถามยืนยันก่อนสั่งปิดแท็บคอร์ดที่แอปติดตามไว้เท่านั้น</li></ul>
+<script>
+const code="javascript:(()=>{const h=location.hostname.toLowerCase();if(!(h===\"chordtabs.in.th\"||h.endsWith(\".chordtabs.in.th\")||h===\"busk.town\"||h.endsWith(\".busk.town\"))){alert(\"ปุ่มนี้ใช้กับ Chordtabs และ Busk Town เท่านั้น\");return}if(document.getElementById(\"memo-me-floating-tools\")){alert(\"มีปุ่ม Memo Me Live อยู่แล้ว\");return}const p=document.createElement(\"div\");p.id=\"memo-me-floating-tools\";p.style.cssText=\"position:fixed;z-index:2147483647;right:12px;bottom:18px;display:flex;flex-direction:column;gap:8px;padding:9px;background:rgba(15,23,42,.94);border:1px solid #64748b;border-radius:14px;box-shadow:0 4px 18px #0008;font:14px -apple-system,BlinkMacSystemFont,sans-serif\";const make=(label,bg,fn)=>{const b=document.createElement(\"button\");b.type=\"button\";b.textContent=label;b.style.cssText=\"border:0;border-radius:9px;padding:12px 14px;color:white;background:\"+bg+\";font-weight:600;font-size:14px\";b.addEventListener(\"click\",fn);p.appendChild(b)};const send=(action)=>{if(!window.opener||window.opener.closed){alert(\"ไม่พบแท็บ Memo Me Live ต้นทาง กรุณาเปิดคอร์ดจากแอปอีกครั้ง\");return false}window.opener.postMessage({memoMeLive:true,action},\"https://pachnasak1-png.github.io\");return true};make(\"กลับ Memo Me Live\",\"#176b87\",()=>send(\"focus\"));make(\"ล้างแท็บคอร์ด\",\"#b45309\",()=>{if(confirm(\"ยืนยันปิดแท็บคอร์ดทั้งหมดที่เปิดจาก Memo Me Live?\\n\\nจะไม่ปิดแท็บ Memo Me Live และไม่แตะแท็บ Safari อื่น\"))send(\"close-chord-tabs\")});const x=document.createElement(\"button\");x.type=\"button\";x.textContent=\"×\";x.title=\"ซ่อนปุ่ม\";x.style.cssText=\"position:absolute;right:-7px;top:-9px;width:25px;height:25px;border:0;border-radius:50%;background:#334155;color:white;font-size:18px\";x.onclick=()=>p.remove();p.appendChild(x);document.body.appendChild(p)})()";
+document.getElementById('code').value=code;
+document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(code);document.getElementById('status').textContent='คัดลอกแล้ว';}catch(e){const t=document.getElementById('code');t.focus();t.select();document.getElementById('status').textContent='เลือกโค้ดแล้ว ให้แตะ Copy จากเมนูที่แสดง';}});
+</script>
+</body></html>
