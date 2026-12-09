@@ -6,6 +6,8 @@
 // @match        https://busk.town/*
 // @grant        GM.getValue
 // @grant        GM.setValue
+// @grant        GM.openInTab
+// @grant        GM.closeTab
 // @inject-into  content
 // @run-at       document-end
 // ==/UserScript==
@@ -14,6 +16,8 @@
   'use strict';
 
   const STORAGE_KEY = 'memo_me_live_queue_v1';
+  const OPEN_TABS_KEY = 'memo_me_managed_chord_tabs_v1';
+  const MEMO_ORIGIN = 'https://pachnasak1-png.github.io';
   const MEMO_HOST = 'pachnasak1-png.github.io';
   const isMemoPage = location.hostname === MEMO_HOST;
 
@@ -128,6 +132,78 @@
     }
   }
 
+
+  // รับคำสั่งเปิดแท็บคอร์ดจากหน้า Memo Me Live แล้วเก็บ tab ID
+  function startMemoTabBridge() {
+    window.addEventListener('message', async function (event) {
+      if (event.source !== window || event.origin !== MEMO_ORIGIN) return;
+      const data = event.data;
+      if (!data || data.memoMeLiveQueueBridge !== true || data.action !== 'open-chord') return;
+
+      let url;
+      try {
+        url = new URL(data.url);
+      } catch (_) {
+        return;
+      }
+
+      const host = url.hostname.toLowerCase();
+      const allowed = host === 'chordtabs.in.th' || host.endsWith('.chordtabs.in.th')
+        || host === 'busk.town' || host.endsWith('.busk.town');
+      if (!allowed || !['https:', 'http:'].includes(url.protocol)) return;
+
+      try {
+        const tab = await GM.openInTab(url.href, false);
+        if (!tab || !Number.isInteger(tab.id)) {
+          console.error('[Memo Me Queue Bridge] openInTab did not return a tab ID:', tab);
+          return;
+        }
+        const current = await GM.getValue(OPEN_TABS_KEY, []);
+        const tabs = Array.isArray(current) ? current : [];
+        tabs.push({ id: tab.id, url: url.href, openedAt: Date.now() });
+        await GM.setValue(OPEN_TABS_KEY, tabs);
+      } catch (error) {
+        console.error('[Memo Me Queue Bridge] GM.openInTab failed:', error);
+      }
+    });
+  }
+
+  async function closeMemoChordTabsFromPanel() {
+    if (!confirm('ยืนยันล้างแท็บคอร์ดทั้งหมดที่เปิดจาก Memo Me Live?\\n\\nแท็บ Safari อื่นและแท็บ Memo Me Live จะไม่ถูกปิด')) return;
+
+    const button = document.getElementById('memo-close-chord-tabs');
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'กำลังปิดแท็บ...';
+    }
+
+    try {
+      const saved = await GM.getValue(OPEN_TABS_KEY, []);
+      const tabs = Array.isArray(saved) ? saved : [];
+      if (!tabs.length) {
+        alert('ไม่พบแท็บคอร์ดที่ Memo Me Live เปิดไว้');
+        return;
+      }
+
+      const results = await Promise.allSettled(
+        tabs.filter(item => item && Number.isInteger(item.id))
+          .map(item => GM.closeTab(item.id))
+      );
+      const closed = results.filter(item => item.status === 'fulfilled').length;
+      await GM.setValue(OPEN_TABS_KEY, []);
+
+      alert('ส่งคำสั่งปิดแท็บแล้ว ' + closed + ' จาก ' + results.length + ' แท็บ');
+    } catch (error) {
+      console.error('[Memo Me Queue Bridge] close tabs failed:', error);
+      alert('ปิดแท็บไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ของ Userscripts');
+    } finally {
+      if (button && document.contains(button)) {
+        button.disabled = false;
+        button.textContent = 'ล้างแท็บคอร์ด';
+      }
+    }
+  }
+
   function ensurePanel() {
     let panel = document.getElementById('memo-floating-queue');
     if (panel) return panel;
@@ -153,6 +229,12 @@
         border-radius:6px; width:28px; height:25px; font-size:18px;
       }
       #memo-content { padding:11px; }
+      #memo-close-chord-tabs {
+        display:block; width:100%; margin-top:10px; padding:9px 10px;
+        border:1px solid rgba(248,113,113,.55); border-radius:8px;
+        background:#9f3045; color:#fff; font-size:12px; font-weight:bold;
+      }
+      #memo-close-chord-tabs:disabled { opacity:.65; }
       .memo-playing,.memo-queue {
         background:rgba(255,255,255,.09); border-radius:9px;
         padding:11px; margin-bottom:9px;
@@ -197,9 +279,12 @@
           <div class="memo-label">QUEUE · คิวเพลง</div>
           <div class="memo-empty">กำลังเชื่อมต่อ</div>
         </div>
+        <button id="memo-close-chord-tabs" type="button">ล้างแท็บคอร์ด</button>
       </div>
     `;
     document.body.appendChild(panel);
+
+    panel.querySelector('#memo-close-chord-tabs').addEventListener('click', closeMemoChordTabsFromPanel);
 
     panel.querySelector('#memo-toggle').addEventListener('click', function () {
       panel.classList.toggle('memo-collapsed');
@@ -365,6 +450,7 @@
   }
 
   if (isMemoPage) {
+    startMemoTabBridge();
     startPublisher();
   } else {
     startDisplay();
