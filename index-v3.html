@@ -3220,8 +3220,10 @@ async function playSong(songId) {
   if (error) {
     if (chordTab) {
       try { chordTab.close(); } catch (_) {}
-      const index = memoTrackedChordTabs.indexOf(chordTab);
-      if (index !== -1) memoTrackedChordTabs.splice(index, 1);
+      [memoTrackedChordTabs, memoTrackedBuskTabs].forEach(function(tabList) {
+        const index = tabList.indexOf(chordTab);
+        if (index !== -1) tabList.splice(index, 1);
+      });
     }
     showNotice('เลือกเพลงไม่สำเร็จ: ' + error.message);
     return;
