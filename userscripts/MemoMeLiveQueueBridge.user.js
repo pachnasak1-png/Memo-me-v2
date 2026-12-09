@@ -138,7 +138,17 @@
     window.addEventListener('message', async function (event) {
       if (event.source !== window || event.origin !== MEMO_ORIGIN) return;
       const data = event.data;
-      if (!data || data.memoMeLiveQueueBridge !== true || data.action !== 'open-chord') return;
+      if (!data || data.memoMeLiveQueueBridge !== true) return;
+
+      if (data.action === 'close-chord-tabs') {
+        await closeManagedChordTabs(false);
+        return;
+      }
+      if (data.action === 'close-chord-tab' && typeof data.requestId === 'string') {
+        await closeManagedChordTabs(false, data.requestId);
+        return;
+      }
+      if (data.action !== 'open-chord') return;
 
       let url;
       try {
@@ -160,12 +170,47 @@
         }
         const current = await GM.getValue(OPEN_TABS_KEY, []);
         const tabs = Array.isArray(current) ? current : [];
-        tabs.push({ id: tab.id, url: url.href, openedAt: Date.now() });
+        tabs.push({ id: tab.id, url: url.href, requestId: data.requestId || '', openedAt: Date.now() });
         await GM.setValue(OPEN_TABS_KEY, tabs);
       } catch (error) {
         console.error('[Memo Me Queue Bridge] GM.openInTab failed:', error);
       }
     });
+  }
+
+  async function closeManagedChordTabs(showResult, requestId) {
+    try {
+      const saved = await GM.getValue(OPEN_TABS_KEY, []);
+      const tabs = Array.isArray(saved) ? saved : [];
+      const targets = requestId
+        ? tabs.filter(item => item && item.requestId === requestId)
+        : tabs;
+      if (!targets.length) {
+        if (showResult) alert('ไม่พบแท็บคอร์ดที่ Memo Me Live เปิดไว้');
+        return 0;
+      }
+
+      const results = await Promise.allSettled(
+        targets.filter(item => item && Number.isInteger(item.id))
+          .map(item => GM.closeTab(item.id))
+      );
+      const failedIds = new Set(
+        results.map((result, index) => result.status === 'rejected' ? targets[index]?.id : null)
+          .filter(Number.isInteger)
+      );
+      const remaining = tabs.filter(item =>
+        requestId ? item.requestId !== requestId || failedIds.has(item.id) : failedIds.has(item.id)
+      );
+      await GM.setValue(OPEN_TABS_KEY, remaining);
+
+      const closed = results.filter(item => item.status === 'fulfilled').length;
+      if (showResult) alert('ส่งคำสั่งปิดแท็บแล้ว ' + closed + ' จาก ' + results.length + ' แท็บ');
+      return closed;
+    } catch (error) {
+      console.error('[Memo Me Queue Bridge] close tabs failed:', error);
+      if (showResult) alert('ปิดแท็บไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ของ Userscripts');
+      return 0;
+    }
   }
 
   async function closeMemoChordTabsFromPanel() {
@@ -176,26 +221,8 @@
       button.disabled = true;
       button.textContent = 'กำลังปิดแท็บ...';
     }
-
     try {
-      const saved = await GM.getValue(OPEN_TABS_KEY, []);
-      const tabs = Array.isArray(saved) ? saved : [];
-      if (!tabs.length) {
-        alert('ไม่พบแท็บคอร์ดที่ Memo Me Live เปิดไว้');
-        return;
-      }
-
-      const results = await Promise.allSettled(
-        tabs.filter(item => item && Number.isInteger(item.id))
-          .map(item => GM.closeTab(item.id))
-      );
-      const closed = results.filter(item => item.status === 'fulfilled').length;
-      await GM.setValue(OPEN_TABS_KEY, []);
-
-      alert('ส่งคำสั่งปิดแท็บแล้ว ' + closed + ' จาก ' + results.length + ' แท็บ');
-    } catch (error) {
-      console.error('[Memo Me Queue Bridge] close tabs failed:', error);
-      alert('ปิดแท็บไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ของ Userscripts');
+      await closeManagedChordTabs(true);
     } finally {
       if (button && document.contains(button)) {
         button.disabled = false;
