@@ -249,7 +249,18 @@
 
   function ensurePanel() {
     let panel = document.getElementById('memo-floating-queue');
-    if (panel) return panel;
+    if (panel) {
+      const contentBox = panel.querySelector('#memo-content');
+      if (contentBox && !contentBox.querySelector('#memo-close-chord-tabs')) {
+        const closeButton = document.createElement('button');
+        closeButton.id = 'memo-close-chord-tabs';
+        closeButton.type = 'button';
+        closeButton.textContent = 'ล้างแท็บคอร์ด';
+        contentBox.appendChild(closeButton);
+        closeButton.addEventListener('click', closeMemoChordTabsFromPanel);
+      }
+      return panel;
+    }
 
     const style = document.createElement('style');
     style.textContent = `
