@@ -222,7 +222,14 @@
       button.textContent = 'กำลังปิดแท็บ...';
     }
     try {
-      await closeManagedChordTabs(true);
+      if (window.opener && !window.opener.closed) {
+        window.opener.postMessage({
+          memoMeLive: true,
+          action: 'close-chord-tabs'
+        }, MEMO_ORIGIN);
+      } else {
+        alert('กรุณาเปิดแท็บคอร์ดจาก Memo Me Live ก่อน จึงจะล้างแท็บที่เปิดไว้ได้');
+      }
     } finally {
       if (button && document.contains(button)) {
         button.disabled = false;
