@@ -1060,6 +1060,34 @@ grid-template-areas:
 }
 /* ===== จบส่วนทดลองปรับคิวเพลง ===== */
 
+/* Queue: select-song link styled consistently with room controls */
+#queue .song .queue-select-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  box-sizing: border-box;
+  padding: 5px 11px;
+  margin: 2px 5px 0 0;
+  border: 1px solid rgba(147, 197, 253, 0.48);
+  border-radius: 8px;
+  background: linear-gradient(120deg, #2563eb 0%, #6366f1 58%, #7c3aed 100%);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 3px 9px rgba(37, 99, 235, 0.22);
+  vertical-align: middle;
+}
+
+#queue .song .queue-select-link:active {
+  filter: brightness(0.92);
+  transform: translateY(1px);
+}
+
 /* Long-press queue reordering */
 #queue .queue-drag-hint {
   margin: 0 0 7px;
@@ -3060,7 +3088,7 @@ async function loadQueue() {
         ${isOwner || currentRole === 'host'
           ? `
                     ${url
-          ? `<a class="button" href="${escapeHTML(url)}" target="_blank" rel="opener" onclick="playSong('${escapeHTML(song.song_id)}', this)" style="display:inline-block;text-decoration:none;text-align:center;">เลือกเพลงนี้</a>`
+          ? `<a class="button queue-select-link" href="${escapeHTML(url)}" target="_blank" rel="opener" onclick="playSong('${escapeHTML(song.song_id)}', this)">เลือกเพลงนี้</a>`
           : `<button onclick="playSong('${escapeHTML(song.song_id)}', this)">เลือกเพลงนี้</button>`}
             <button class="danger"
               onclick="deleteSong('${escapeHTML(song.song_id)}')">
