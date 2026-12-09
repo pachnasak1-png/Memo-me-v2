@@ -3421,6 +3421,54 @@ async function refreshMyRole() {
   document.getElementById('memberInfo').textContent =
     currentRole === 'host' ? 'สถานะ: Host' : 'สถานะ: สมาชิก';
 }
+async function verifyOwnerAccessWhileInRoom() {
+  if (!currentRoom || !isOwner || !currentUser) return false;
+
+  const access = await getCurrentOwnerAccess();
+
+  // หากเครือข่ายหรือ Supabase ขัดข้องชั่วคราว อย่าเพิ่งตัดสิทธิ์จากผลที่ตรวจไม่ได้
+  if (access.error) {
+    console.warn('ตรวจสอบสถานะ Owner ไม่สำเร็จ:', access.error);
+    return true;
+  }
+
+  if (access.owner) return true;
+
+  // สิทธิ์ Owner ไม่ active แล้ว: ออกจากหน้าห้องและยุติ Realtime
+  if (memberCheckInterval) {
+    clearInterval(memberCheckInterval);
+    memberCheckInterval = null;
+  }
+
+  if (roomChannel) {
+    const oldChannel = roomChannel;
+    roomChannel = null;
+    await supabase.removeChannel(oldChannel);
+  }
+
+  currentRoom = null;
+  currentMember = null;
+  currentRole = 'member';
+  isOwner = false;
+  isSuperAdmin = false;
+  inviteToken = null;
+
+  closeBandPicker();
+  showElement('roomCard', false);
+  showElement('roomStatusPanel', false);
+  showElement('ownerControls', false);
+  showElement('clearRoundBtn', false);
+  showElement('closeRoomBtn', false);
+  showElement('hostTools', false);
+  showElement('memberTools', false);
+  showElement('ownerCard', false);
+  showElement('ownerBandPickerCard', false);
+  showElement('joinCard', false);
+
+  showNotice('บัญชี Owner ถูกระงับหรือไม่มีสิทธิ์ใช้งานแล้ว กรุณาติดต่อ Super Admin');
+  return false;
+}
+
 function startMemberCheck() {
   if (memberCheckInterval) {
     clearInterval(memberCheckInterval);
@@ -3437,6 +3485,8 @@ function startMemberCheck() {
     }
 
     if (isOwner) {
+      const stillAuthorized = await verifyOwnerAccessWhileInRoom();
+      if (!stillAuthorized) return;
       await loadMembers();
     } else {
       await refreshMyRole();
