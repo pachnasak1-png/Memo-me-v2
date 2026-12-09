@@ -5,7 +5,6 @@
 // @match        https://chordtabs.in.th/*
 // @match        https://www.chordtabs.in.th/*
 // @match        https://busk.town/*
-// @match        https://www.busk.town/*
 // @grant        GM.getValue
 // @grant        GM.setValue
 // @grant        GM.openInTab
