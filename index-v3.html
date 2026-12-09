@@ -2267,6 +2267,7 @@ let currentUser = null;
 let currentRoom = null;
 let currentMember = null;
 let isOwner = false;
+let isSuperAdmin = false;
 let inviteToken = null;
 let roomChannel = null;
 let memberCheckInterval = null;
@@ -2284,6 +2285,23 @@ function showElement(id, visible) {
 function getResult(data) {
   if (Array.isArray(data)) return data[0] || {};
   return data || {};
+}
+
+async function getCurrentOwnerAccess() {
+  const { data, error } = await supabase.rpc('get_memo_owner_access');
+
+  if (error) {
+    return { status: null, owner: false, superAdmin: false, error };
+  }
+
+  const access = data?.[0] || {};
+
+  return {
+    status: access.owner_status || null,
+    owner: access.owner_status === 'active',
+    superAdmin: access.is_super_admin === true,
+    error: null
+  };
 }
 
 
@@ -2346,7 +2364,32 @@ async function checkLogin() {
   }
 
   currentUser = data.session?.user || null;
-  isOwner = !!currentUser && currentUser.id === OWNER_UID;
+  isOwner = false;
+  isSuperAdmin = false;
+
+  let ownerAccess = null;
+  if (currentUser) {
+    ownerAccess = await getCurrentOwnerAccess();
+
+    if (ownerAccess.error && currentUser.id === OWNER_UID) {
+      showElement('ownerCard', false);
+      showElement('ownerBandPickerCard', false);
+      showElement('joinCard', false);
+      showNotice('ตรวจสอบสิทธิ์ Owner ไม่สำเร็จ กรุณารีเฟรชหน้าเว็บหรือลองใหม่');
+      return;
+    }
+
+    if (ownerAccess.status && ownerAccess.status !== 'active') {
+      showElement('ownerCard', false);
+      showElement('ownerBandPickerCard', false);
+      showElement('joinCard', false);
+      showNotice('บัญชี Owner ยังไม่ได้รับอนุมัติหรือถูกระงับการใช้งาน');
+      return;
+    }
+
+    isOwner = ownerAccess.owner;
+    isSuperAdmin = ownerAccess.superAdmin;
+  }
 
   document.getElementById('authState').textContent =
     currentUser
@@ -2359,7 +2402,9 @@ async function checkLogin() {
   showElement('ownerBandPickerCard', isOwner);
   if (isOwner) {
     showElement('joinCard', false);
-    showNotice('เข้าสู่ระบบ Owner สำเร็จ เลือกวงดนตรีที่ต้องการใช้งานได้เลย');
+    showNotice(isSuperAdmin
+      ? 'เข้าสู่ระบบ Super Admin สำเร็จ'
+      : 'เข้าสู่ระบบ Owner สำเร็จ เลือกวงดนตรีที่ต้องการใช้งานได้เลย');
   }
 }
 
@@ -2478,6 +2523,18 @@ async function joinRoom() {
 
   currentUser = (await supabase.auth.getUser()).data.user;
 
+  const ownerAccess = await getCurrentOwnerAccess();
+
+  if (ownerAccess.error && currentUser?.id === OWNER_UID) {
+    showNotice('ตรวจสอบสิทธิ์ Owner ไม่สำเร็จ กรุณาลองใหม่');
+    return;
+  }
+
+  if (ownerAccess.status && ownerAccess.status !== 'active') {
+    showNotice('บัญชี Owner ถูกระงับหรือยังไม่ได้รับอนุมัติ ไม่สามารถเข้าใช้งานได้');
+    return;
+  }
+
   const { data, error } = await supabase.rpc('join_memo_room', {
     p_invite_token: token,
     p_display_name: displayName
@@ -2493,7 +2550,8 @@ async function joinRoom() {
   currentRoom = result.room_id || null;
   currentMember = result.member_id || result.id || null;
   inviteToken = token;
-  isOwner = !!currentUser && currentUser.id === OWNER_UID;
+  isOwner = ownerAccess.owner;
+  isSuperAdmin = ownerAccess.superAdmin;
   currentRole = isOwner ? 'owner' : (result.role || 'member');
   if (!currentRoom) {
     showNotice('เข้าห้องแล้ว แต่ไม่พบรหัสห้องในผลลัพธ์');
