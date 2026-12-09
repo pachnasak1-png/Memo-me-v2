@@ -1982,13 +1982,8 @@ header h1 {
           title.className = 'custom-song-title';
           title.href = result.url;
           title.textContent = result.titleNoFormatting || result.title;
-          title.addEventListener('click', function(event) {
-            event.preventDefault();
-            const tab = window.memoOpenTrackedChordTab(result.url);
-            if (!tab) {
-              showNotice('เบราว์เซอร์ไม่อนุญาตให้เปิดแท็บคอร์ด กรุณาอนุญาต Pop-up สำหรับเว็บไซต์นี้');
-            }
-          });
+          title.target = '_blank';
+          title.rel = 'opener';
 
           const urlText = document.createElement('div');
           urlText.className = 'custom-song-url';
@@ -2000,12 +1995,9 @@ header h1 {
           const openLink = document.createElement('a');
           openLink.href = result.url;
           openLink.textContent = 'เปิดคอร์ด';
-          openLink.addEventListener('click', function(event) {
-            event.preventDefault();
-            const tab = window.memoOpenTrackedChordTab(result.url);
-            if (!tab) {
-              showNotice('เบราว์เซอร์ไม่อนุญาตให้เปิดแท็บคอร์ด กรุณาอนุญาต Pop-up สำหรับเว็บไซต์นี้');
-            }
+          openLink.target = '_blank';
+          openLink.rel = 'opener';
+          openLink.addEventListener('click', function() {
             window.memoClearGoogleSearchInput();
           });
 
@@ -3008,8 +3000,7 @@ async function loadQueue() {
       escapeHTML(playing.artist || '') + '</div>' +
       '<div class="current-song-actions" style="display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;width:100%!important;white-space:nowrap!important;">' +
       (url
-        ? '<a style="display:inline-block!important;flex:0 0 auto!important;white-space:nowrap!important;font-size:12px!important;" href="' + escapeHTML(url) +
-          '" onclick="return openMemoChordLink(event)">เปิดหน้าคอร์ดเพลง</a>'
+        ? '<a target="_blank" rel="opener" style="display:inline-block!important;flex:0 0 auto!important;white-space:nowrap!important;font-size:12px!important;" href="' + escapeHTML(url) + '">เปิดหน้าคอร์ดเพลง</a>'
         : '') +
       (isOwner || currentRole === 'host'
         ? '<button style="display:inline-block!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:6px 8px!important;font-size:12px!important;white-space:nowrap!important;" onclick="finishSong()">จบเพลง</button>' +
@@ -3064,8 +3055,7 @@ async function loadQueue() {
           · ${escapeHTML(song.source || '')}
         </div>
         ${url
-          ? `<p><a href="${escapeHTML(url)}"
-             onclick="return openMemoChordLink(event)">เปิดคอร์ดเพลง</a></p>`
+          ? `<p><a target="_blank" rel="opener" href="${escapeHTML(url)}">เปิดคอร์ดเพลง</a></p>`
           : ''}
         ${isOwner || currentRole === 'host'
           ? `
@@ -3190,9 +3180,18 @@ window.addEventListener('message', function(event) {
     || event.origin.endsWith('.chordtabs.in.th')
     || event.origin === 'https://busk.town'
     || event.origin.endsWith('.busk.town');
+  if (!isAllowedChordOrigin || !event.data || event.data.memoMeLive !== true) return;
+
+  if (event.data.action === 'register-chord-tab') {
+    const list = event.origin.includes('busk.town')
+      ? memoTrackedBuskTabs : memoTrackedChordTabs;
+    if (!list.includes(event.source)) list.push(event.source);
+    return;
+  }
+
   const isTrackedTab = memoTrackedChordTabs.includes(event.source)
     || memoTrackedBuskTabs.includes(event.source);
-  if (!isAllowedChordOrigin || !isTrackedTab || !event.data || event.data.memoMeLive !== true) return;
+  if (!isTrackedTab) return;
 
   if (event.data.action === 'focus') {
     window.focus();
@@ -3207,35 +3206,14 @@ async function playSong(songId) {
     return;
   }
 
-  // เปิดแท็บเปล่าทันทีจากการกด เพื่อให้ Safari/iPad อนุญาต
-  const chordUrl = window.memoQueueChordUrls
-    ? window.memoQueueChordUrls[String(songId)]
-    : null;
-  // ส่ง URL จริงให้ตัวเปิดแท็บ เพื่อให้ Busk Town ใช้ iframe wrapper
-  // แท็บยังถูกเปิดทันทีจากการกด ก่อน await RPC
-  const chordTab = chordUrl
-    ? window.memoOpenTrackedChordTab(chordUrl)
-    : null;
-
   const { error } = await supabase.rpc('play_memo_song', {
     p_room_id: currentRoom,
     p_song_id: songId
   });
 
   if (error) {
-    if (chordTab && chordTab.requestId) {
-      window.postMessage({
-        memoMeLiveQueueBridge: true,
-        action: 'close-chord-tab',
-        requestId: chordTab.requestId
-      }, location.origin);
-    }
     showNotice('เลือกเพลงไม่สำเร็จ: ' + error.message);
     return;
-  }
-
-  if (!chordTab && chordUrl) {
-    showNotice('เลือกเพลงแล้ว แต่เบราว์เซอร์บล็อกการเปิดแท็บคอร์ด กรุณากด “เปิดหน้าคอร์ดเพลง” ในเพลงที่กำลังเล่น');
   }
 
   showNotice('เปลี่ยนเพลงที่กำลังเล่นแล้ว');
