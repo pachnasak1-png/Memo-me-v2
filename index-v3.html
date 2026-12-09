@@ -3103,13 +3103,15 @@ window.memoOpenTrackedChordTab = function(url) {
     if (!isChordtabs && !isBuskTown) return null;
 
     // ให้ Userscripts เปิดแท็บและเก็บ tab ID เพื่อให้ปุ่มล้างแท็บปิดได้เฉพาะแท็บเหล่านี้
+    const requestId = 'memo-' + Date.now() + '-' + Math.random().toString(36).slice(2);
     window.postMessage({
       memoMeLiveQueueBridge: true,
       action: 'open-chord',
+      requestId: requestId,
       url: parsedUrl.href
     }, location.origin);
 
-    return { memoManaged: true };
+    return { memoManaged: true, requestId: requestId };
   } catch (error) {
     console.warn('เปิดแท็บคอร์ดไม่สำเร็จ:', error);
     return null;
@@ -3127,6 +3129,10 @@ window.openMemoChordLink = function(event) {
 };
 
 function closeMemoTrackedChordTabs() {
+  window.postMessage({
+    memoMeLiveQueueBridge: true,
+    action: 'close-chord-tabs'
+  }, location.origin);
   let closedCount = 0;
 
   // ปิดเฉพาะแท็บ Chordtabs ที่ Memo Me Live เปิดไว้
@@ -3218,12 +3224,12 @@ async function playSong(songId) {
   });
 
   if (error) {
-    if (chordTab) {
-      try { chordTab.close(); } catch (_) {}
-      [memoTrackedChordTabs, memoTrackedBuskTabs].forEach(function(tabList) {
-        const index = tabList.indexOf(chordTab);
-        if (index !== -1) tabList.splice(index, 1);
-      });
+    if (chordTab && chordTab.requestId) {
+      window.postMessage({
+        memoMeLiveQueueBridge: true,
+        action: 'close-chord-tab',
+        requestId: chordTab.requestId
+      }, location.origin);
     }
     showNotice('เลือกเพลงไม่สำเร็จ: ' + error.message);
     return;
