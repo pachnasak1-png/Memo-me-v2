@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memo Me Live – Super Admin</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0b0f19;--panel:#151c2b;--panel2:#1c2638;--border:#2b3850;--primary:#55c7f7;--text:#f3f6fc;--muted:#9ba9bd;--success:#21c7a8;--danger:#ef5267}
+body{margin:0;padding:20px;background:radial-gradient(ellipse at top,#18263b 0%,#0b0f19 65%);color:var(--text);font-family:system-ui,sans-serif;line-height:1.55}
+.container{max-width:1000px;margin:auto}
+header{text-align:center;padding:22px 10px}
+h1{margin:0;color:var(--primary);font-size:28px}
+header p,.muted{color:var(--muted)}
+.card{background:linear-gradient(145deg,#192235,#131a28);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 8px 24px #0003}
+h2{font-size:19px;margin:0 0 14px;color:#7dd3fc}
+label{display:block;margin:10px 0 5px;color:#cbd5e1}
+input,select{width:100%;padding:13px;border-radius:10px;border:1px solid #394861;background:#0e1522;color:#fff;font-size:16px}
+button{padding:11px 16px;margin:5px 4px 5px 0;border:0;border-radius:10px;background:linear-gradient(135deg,#249bd0,#2874bd);color:#fff;font-size:14px;font-weight:650;cursor:pointer}
+button.secondary{background:#35435a}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+#notice{padding:13px 16px;margin-bottom:16px;border-radius:12px;background:#142b43;border:1px solid #2874a5;color:#e0f2fe;white-space:pre-wrap}
+.owner-row{display:grid;grid-template-columns:minmax(180px,1.5fr) minmax(120px,1fr) minmax(150px,1fr) auto;gap:10px;align-items:center;padding:13px 0;border-bottom:1px solid #2b3850}
+.owner-row:last-child{border-bottom:0}
+.owner-email{font-weight:700;overflow-wrap:anywhere}
+.owner-meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.status{display:inline-block;padding:3px 9px;border-radius:20px;background:#29364b;color:#dbeafe;font-size:12px}
+.actions{display:flex;gap:6px;align-items:center}
+.actions select{min-width:130px;padding:9px;font-size:14px}
+.actions button{white-space:nowrap}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+@media(max-width:700px){body{padding:12px}.card{padding:15px}.owner-row{grid-template-columns:1fr;gap:7px}.actions{flex-wrap:wrap}.actions select{flex:1}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <h1>Memo Me Live</h1>
+  <p>ระบบจัดการสิทธิ์ Owner · Super Admin</p>
+</header>
+
+<div id="notice" role="status">กำลังตรวจสอบสถานะการเข้าสู่ระบบ...</div>
+
+<section class="card" id="loginCard">
+  <h2>เข้าสู่ระบบ Super Admin</h2>
+  <label for="email">อีเมล</label>
+  <input id="email" type="email" autocomplete="username" placeholder="อีเมลบัญชีของคุณ">
+  <label for="password">รหัสผ่าน</label>
+  <input id="password" type="password" autocomplete="current-password" placeholder="รหัสผ่าน">
+  <button id="loginBtn" type="button">เข้าสู่ระบบ</button>
+  <p class="muted">ใช้บัญชีที่ได้รับสิทธิ์ Super Admin เท่านั้น</p>
+</section>
+
+<section class="card hidden" id="adminCard">
+  <div class="topbar">
+    <div>
+      <h2>จัดการบัญชี Owner</h2>
+      <div class="muted" id="signedInAs"></div>
+    </div>
+    <div>
+      <button id="refreshBtn" type="button">รีเฟรชรายการ</button>
+      <button id="logoutBtn" class="secondary" type="button">ออกจากระบบ</button>
+    </div>
+  </div>
+  <p class="muted">เลือกสถานะแล้วกดบันทึก ระบบจะขอให้ยืนยันก่อนเปลี่ยนสิทธิ์</p>
+  <div id="ownerList" aria-live="polite">ยังไม่ได้โหลดรายการ</div>
+</section>
+
+<section class="card hidden" id="deniedCard">
+  <h2>ไม่มีสิทธิ์เข้าถึง</h2>
+  <p>บัญชีนี้ไม่ได้รับสิทธิ์ Super Admin จึงไม่สามารถจัดการบัญชี Owner ได้</p>
+  <button id="deniedLogoutBtn" class="secondary" type="button">ออกจากระบบ</button>
+</section>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const SUPABASE_URL = 'https://frudzntreobmjifircgo.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_04YxsE_7bGKFUY4NzSB1eQ_X-JxKAAP';
+
+  const notice = document.getElementById('notice');
+  const loginCard = document.getElementById('loginCard');
+  const adminCard = document.getElementById('adminCard');
+  const deniedCard = document.getElementById('deniedCard');
+  const ownerList = document.getElementById('ownerList');
+
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+    notice.textContent = 'โหลดระบบเชื่อมต่อไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ';
+    return;
+  }
+
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  function setNotice(message) {
+    notice.textContent = message;
+  }
+
+  function showState(state) {
+    loginCard.classList.toggle('hidden', state !== 'login');
+    adminCard.classList.toggle('hidden', state !== 'admin');
+    deniedCard.classList.toggle('hidden', state !== 'denied');
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    })[char]);
+  }
+
+  const statusLabels = {
+    pending: 'รออนุมัติ',
+    active: 'ใช้งานได้',
+    suspended: 'ระงับการใช้งาน',
+    rejected: 'ไม่อนุมัติ'
+  };
+
+  async function checkAccess() {
+    setNotice('กำลังตรวจสอบสิทธิ์...');
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) {
+      showState('login');
+      setNotice('ตรวจสอบ session ไม่สำเร็จ: ' + sessionError.message);
+      return;
+    }
+
+    const user = sessionData.session?.user;
+    if (!user) {
+      showState('login');
+      setNotice('กรุณาเข้าสู่ระบบด้วยบัญชี Super Admin');
+      return;
+    }
+
+    const { data, error } = await supabase.rpc('get_memo_owner_access');
+    if (error) {
+      showState('denied');
+      setNotice('ตรวจสอบสิทธิ์ Super Admin ไม่สำเร็จ: ' + error.message);
+      return;
+    }
+
+    const access = Array.isArray(data) ? (data[0] || {}) : (data || {});
+    if (access.is_super_admin !== true) {
+      showState('denied');
+      setNotice('บัญชีนี้ไม่มีสิทธิ์ Super Admin');
+      return;
+    }
+
+    document.getElementById('signedInAs').textContent = 'เข้าสู่ระบบด้วย: ' + (user.email || user.id);
+    showState('admin');
+    await loadOwners();
+  }
+
+  async function loadOwners() {
+    ownerList.textContent = 'กำลังโหลดรายชื่อ Owner...';
+    const { data, error } = await supabase.rpc('get_memo_admin_owners');
+    if (error) {
+      ownerList.textContent = 'โหลดรายชื่อไม่สำเร็จ: ' + error.message;
+      setNotice('ไม่สามารถโหลดรายการ Owner ได้');
+      return;
+    }
+
+    const rows = Array.isArray(data) ? data : [];
+    if (!rows.length) {
+      ownerList.textContent = 'ยังไม่มีบัญชี Owner ในระบบ';
+      setNotice('โหลดรายการเรียบร้อย');
+      return;
+    }
+
+    ownerList.innerHTML = rows.map(owner => {
+      const userId = escapeHTML(owner.user_id);
+      const status = statusLabels[owner.status] ? owner.status : 'pending';
+      const displayName = owner.username || owner.email || owner.user_id;
+      const emailLine = owner.email ? escapeHTML(owner.email) : 'ไม่มีอีเมลในข้อมูล';
+      const created = owner.created_at ? new Date(owner.created_at).toLocaleString('th-TH') : '';
+      return `
+        <div class="owner-row" data-user-id="${userId}">
+          <div>
+            <div class="owner-email">${escapeHTML(displayName)}</div>
+            <div class="owner-meta">${emailLine}</div>
+            <div class="owner-meta">UID: ${userId}</div>
+            <div class="owner-meta">สร้างเมื่อ: ${escapeHTML(created)}</div>
+          </div>
+          <div><span class="status">สถานะปัจจุบัน: ${escapeHTML(statusLabels[status])}</span></div>
+          <div class="actions">
+            <select aria-label="เลือกสถานะใหม่" data-status-select>
+              ${Object.entries(statusLabels).map(([value,label]) => `<option value="${value}" ${value===status?'selected':''}>${label}</option>`).join('')}
+            </select>
+            <button type="button" data-save-status>บันทึก</button>
+          </div>
+          <div class="owner-meta">การเปลี่ยนสถานะมีผลกับสิทธิ์ Owner</div>
+        </div>`;
+    }).join('');
+
+    ownerList.querySelectorAll('[data-save-status]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const row = button.closest('.owner-row');
+        const userId = row.dataset.userId;
+        const select = row.querySelector('[data-status-select]');
+        const newStatus = select.value;
+        const label = statusLabels[newStatus];
+
+        if (!confirm('ยืนยันเปลี่ยนสถานะบัญชีนี้เป็น "' + label + '" ใช่หรือไม่?')) return;
+
+        button.disabled = true;
+        setNotice('กำลังบันทึกสถานะ...');
+        const { error: updateError } = await supabase.rpc('set_memo_owner_status', {
+          p_user_id: userId,
+          p_status: newStatus
+        });
+
+        if (updateError) {
+          setNotice('บันทึกไม่สำเร็จ: ' + updateError.message);
+          button.disabled = false;
+          return;
+        }
+
+        setNotice('บันทึกสถานะเรียบร้อย');
+        await loadOwners();
+      });
+    });
+
+    setNotice('โหลดรายชื่อ Owner เรียบร้อย (' + rows.length + ' บัญชี)');
+  }
+
+  document.getElementById('loginBtn').addEventListener('click', async () => {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    if (!email || !password) {
+      setNotice('กรุณากรอกอีเมลและรหัสผ่าน');
+      return;
+    }
+
+    setNotice('กำลังเข้าสู่ระบบ...');
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      setNotice('เข้าสู่ระบบไม่สำเร็จ: ' + error.message);
+      return;
+    }
+    document.getElementById('password').value = '';
+    await checkAccess();
+  });
+
+  async function signOut() {
+    if (!confirm('ออกจากระบบ Supabase หรือไม่? การออกจากระบบนี้อาจทำให้หน้า Memo Me Live ที่เปิดอยู่ต้องเข้าสู่ระบบใหม่ด้วย')) return;
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      setNotice('ออกจากระบบไม่สำเร็จ: ' + error.message);
+      return;
+    }
+    showState('login');
+    setNotice('ออกจากระบบแล้ว');
+  }
+
+  document.getElementById('refreshBtn').addEventListener('click', loadOwners);
+  document.getElementById('logoutBtn').addEventListener('click', signOut);
+  document.getElementById('deniedLogoutBtn').addEventListener('click', signOut);
+
+  checkAccess();
+});
+</script>
+</body>
+</html>
