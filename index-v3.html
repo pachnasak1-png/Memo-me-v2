@@ -3087,6 +3087,7 @@ async function loadQueue() {
 
 // เก็บแท็บคอร์ดที่เปิดจาก Memo Me Live บนอุปกรณ์นี้
 const memoTrackedChordTabs = [];
+const memoTrackedBuskTabs = [];
 
 window.memoOpenTrackedChordTab = function(url) {
   if (!url) return null;
@@ -3095,17 +3096,15 @@ window.memoOpenTrackedChordTab = function(url) {
 
   try {
     const parsedUrl = new URL(url);
-    const normalizedHost = parsedUrl.hostname
-      .toLowerCase()
-      .replace(/^www\\./, '')
-      .replace(/[^a-z0-9]/g, '');
-    const isChordtabs = normalizedHost.includes('chordtabs');
+    const hostname = parsedUrl.hostname.toLowerCase();
+    const isChordtabs = hostname === 'chordtabs.in.th'
+      || hostname.endsWith('.chordtabs.in.th');
+    const isBuskTown = hostname === 'busk.town'
+      || hostname.endsWith('.busk.town');
 
-    // ตอนนี้ติดตามและปิดเฉพาะแท็บ Chordtabs เท่านั้น
-    // Busk Town เปิดตามปกติ แต่ยังไม่รวมในรายการปิดจนกว่าจะหาวิธีที่ทดสอบผ่านบน iPad
-    if (isChordtabs) {
-      memoTrackedChordTabs.push(tab);
-    }
+    // แยกรายการ Busk Town เพื่อไม่เปลี่ยนพฤติกรรมปิดแท็บเดิมตอนจบรอบ
+    if (isChordtabs) memoTrackedChordTabs.push(tab);
+    if (isBuskTown) memoTrackedBuskTabs.push(tab);
 
     tab.location.href = url;
   } catch (error) {
@@ -3155,6 +3154,43 @@ function closeMemoTrackedChordTabs() {
 
   return closedCount;
 }
+
+// ปิดเฉพาะแท็บคอร์ดที่ Memo Me Live เปิดไว้ ทั้ง Chordtabs และ Busk Town
+function closeMemoTrackedAllChordTabs() {
+  let closedCount = 0;
+  [memoTrackedChordTabs, memoTrackedBuskTabs].forEach(function(tabList) {
+    for (let i = tabList.length - 1; i >= 0; i--) {
+      const tab = tabList[i];
+      try {
+        if (!tab || tab.closed) {
+          tabList.splice(i, 1);
+          continue;
+        }
+        tab.close();
+        if (tab.closed) {
+          closedCount++;
+          tabList.splice(i, 1);
+        }
+      } catch (error) {
+        console.warn('ปิดแท็บคอร์ดไม่สำเร็จ:', error);
+      }
+    }
+  });
+  return closedCount;
+}
+
+// รับคำสั่งจากปุ่มลอยบนหน้าคอร์ดผ่าน postMessage
+window.addEventListener('message', function(event) {
+  const isTrackedTab = memoTrackedChordTabs.includes(event.source)
+    || memoTrackedBuskTabs.includes(event.source);
+  if (!isTrackedTab || !event.data || event.data.memoMeLive !== true) return;
+
+  if (event.data.action === 'focus') {
+    window.focus();
+  } else if (event.data.action === 'close-chord-tabs') {
+    closeMemoTrackedAllChordTabs();
+  }
+});
 
 async function playSong(songId) {
   if (!currentRoom || (!isOwner && currentRole !== 'host')) {
