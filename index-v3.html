@@ -3217,14 +3217,20 @@ window.addEventListener('message', function(event) {
     return;
   }
 
+  // A chord tab opened by Memo Me can request cleanup through its opener.
+  // Do not require WindowProxy identity here: Safari/Userscripts isolated worlds
+  // can expose different wrappers for the same tab.
+  if (event.data.action === 'close-chord-tabs') {
+    closeMemoTrackedAllChordTabs();
+    return;
+  }
+
   const isTrackedTab = memoTrackedChordTabs.includes(event.source)
     || memoTrackedBuskTabs.includes(event.source);
   if (!isTrackedTab) return;
 
   if (event.data.action === 'focus') {
     window.focus();
-  } else if (event.data.action === 'close-chord-tabs') {
-    closeMemoTrackedAllChordTabs();
   }
 });
 
