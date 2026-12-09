@@ -3181,9 +3181,13 @@ function closeMemoTrackedAllChordTabs() {
 
 // รับคำสั่งจากปุ่มลอยบนหน้าคอร์ดผ่าน postMessage
 window.addEventListener('message', function(event) {
+  const isAllowedChordOrigin = event.origin === 'https://chordtabs.in.th'
+    || event.origin.endsWith('.chordtabs.in.th')
+    || event.origin === 'https://busk.town'
+    || event.origin.endsWith('.busk.town');
   const isTrackedTab = memoTrackedChordTabs.includes(event.source)
     || memoTrackedBuskTabs.includes(event.source);
-  if (!isTrackedTab || !event.data || event.data.memoMeLive !== true) return;
+  if (!isAllowedChordOrigin || !isTrackedTab || !event.data || event.data.memoMeLive !== true) return;
 
   if (event.data.action === 'focus') {
     window.focus();
