@@ -3206,29 +3206,37 @@ async function playSong(songId, button) {
     return;
   }
 
-  // Open a blank tab synchronously during the user's tap. Safari may block
-  // opening a tab after the Supabase request has completed.
+  // Open the actual chord URL immediately in the tap handler.
+  // Do not wait for the Supabase request or navigate a blank tab later.
   let chordTab = null;
-  let chordUrl = '';
   try {
-    const songCard = button && button.closest('.song');
-    const chordLink = songCard && songCard.querySelector('a[href]');
-    chordUrl = chordLink ? chordLink.href : '';
+    const songCard = button ? button.closest('.song') : null;
+    const chordLink = songCard ? songCard.querySelector('a[href]') : null;
+    const chordUrl = chordLink ? chordLink.href : '';
     if (chordUrl) {
       const parsed = new URL(chordUrl, location.href);
       const host = parsed.hostname.toLowerCase();
       const allowed = host === 'chordtabs.in.th' || host.endsWith('.chordtabs.in.th')
         || host === 'busk.town' || host.endsWith('.busk.town');
-      if (allowed && ['https:', 'http:'].includes(parsed.protocol)) {
-        chordTab = window.open('about:blank', '_blank');
+      if (allowed && (parsed.protocol === 'https:' || parsed.protocol === 'http:')) {
+        chordTab = window.open(parsed.href, '_blank');
         if (chordTab) {
-          chordTab.document.write('<!doctype html><title>กำลังเปิดคอร์ด...</title><p style="font:16px sans-serif;padding:24px">กำลังเปิดหน้าคอร์ดเพลง…</p>');
-          chordTab.document.close();
+          if (host === 'chordtabs.in.th' || host.endsWith('.chordtabs.in.th')) {
+            memoTrackedChordTabs.push(chordTab);
+          } else {
+            memoTrackedBuskTabs.push(chordTab);
+          }
+        } else {
+          showNotice('Safari ไม่อนุญาตให้เปิดแท็บคอร์ดจากปุ่มนี้');
         }
+      } else {
+        console.warn('ไม่รองรับ URL คอร์ด:', parsed.href);
       }
+    } else {
+      console.warn('ไม่พบลิงก์คอร์ดในรายการเพลงที่เลือก', songId);
     }
   } catch (openError) {
-    console.warn('เตรียมแท็บคอร์ดไม่สำเร็จ:', openError);
+    console.warn('เปิดแท็บคอร์ดไม่สำเร็จ:', openError);
   }
 
   const { error } = await supabase.rpc('play_memo_song', {
@@ -3237,17 +3245,8 @@ async function playSong(songId, button) {
   });
 
   if (error) {
-    if (chordTab && !chordTab.closed) chordTab.close();
     showNotice('เลือกเพลงไม่สำเร็จ: ' + error.message);
     return;
-  }
-
-  if (chordTab && !chordTab.closed && chordUrl) {
-    try {
-      chordTab.location.href = chordUrl;
-    } catch (navigationError) {
-      console.warn('เปิดหน้าคอร์ดไม่สำเร็จ:', navigationError);
-    }
   }
 
   showNotice('เปลี่ยนเพลงที่กำลังเล่นแล้ว');
