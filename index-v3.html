@@ -3059,9 +3059,9 @@ async function loadQueue() {
           : ''}
         ${isOwner || currentRole === 'host'
           ? `
-            <button onclick="playSong('${escapeHTML(song.song_id)}', this)">
-              เลือกเพลงนี้
-            </button>
+                    ${url
+          ? `<a class="button" href="${escapeHTML(url)}" target="_blank" rel="opener" onclick="playSong('${escapeHTML(song.song_id)}', this)" style="display:inline-block;text-decoration:none;text-align:center;">เลือกเพลงนี้</a>`
+          : `<button onclick="playSong('${escapeHTML(song.song_id)}', this)">เลือกเพลงนี้</button>`}
             <button class="danger"
               onclick="deleteSong('${escapeHTML(song.song_id)}')">
               ลบเพลง
@@ -3206,39 +3206,7 @@ async function playSong(songId, button) {
     return;
   }
 
-  // Open the actual chord URL immediately in the tap handler.
-  // Do not wait for the Supabase request or navigate a blank tab later.
-  let chordTab = null;
-  try {
-    const songCard = button ? button.closest('.song') : null;
-    const chordLink = songCard ? songCard.querySelector('a[href]') : null;
-    const chordUrl = chordLink ? chordLink.href : '';
-    if (chordUrl) {
-      const parsed = new URL(chordUrl, location.href);
-      const host = parsed.hostname.toLowerCase();
-      const allowed = host === 'chordtabs.in.th' || host.endsWith('.chordtabs.in.th')
-        || host === 'busk.town' || host.endsWith('.busk.town');
-      if (allowed && (parsed.protocol === 'https:' || parsed.protocol === 'http:')) {
-        chordTab = window.open(parsed.href, '_blank');
-        if (chordTab) {
-          if (host === 'chordtabs.in.th' || host.endsWith('.chordtabs.in.th')) {
-            memoTrackedChordTabs.push(chordTab);
-          } else {
-            memoTrackedBuskTabs.push(chordTab);
-          }
-        } else {
-          showNotice('Safari ไม่อนุญาตให้เปิดแท็บคอร์ดจากปุ่มนี้');
-        }
-      } else {
-        console.warn('ไม่รองรับ URL คอร์ด:', parsed.href);
-      }
-    } else {
-      console.warn('ไม่พบลิงก์คอร์ดในรายการเพลงที่เลือก', songId);
-    }
-  } catch (openError) {
-    console.warn('เปิดแท็บคอร์ดไม่สำเร็จ:', openError);
-  }
-
+  // Queue chord links open natively in a new tab; this handles selection only.
   const { error } = await supabase.rpc('play_memo_song', {
     p_room_id: currentRoom,
     p_song_id: songId
