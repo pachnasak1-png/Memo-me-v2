@@ -474,6 +474,8 @@
 
     async function refresh() {
       try {
+        // Chordtabs may rebuild its page DOM after document-end; restore our panel if removed.
+        ensurePanel();
         const snapshot = await GM.getValue(STORAGE_KEY, null);
         const signature = JSON.stringify(snapshot);
         if (signature !== lastRendered) {
