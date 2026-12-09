@@ -3091,8 +3091,6 @@ const memoTrackedBuskTabs = [];
 
 window.memoOpenTrackedChordTab = function(url) {
   if (!url) return null;
-  const tab = window.open('about:blank', '_blank');
-  if (!tab) return null;
 
   try {
     const parsedUrl = new URL(url);
@@ -3102,20 +3100,20 @@ window.memoOpenTrackedChordTab = function(url) {
     const isBuskTown = hostname === 'busk.town'
       || hostname.endsWith('.busk.town');
 
-    // แยกรายการ Busk Town เพื่อไม่เปลี่ยนพฤติกรรมปิดแท็บเดิมตอนจบรอบ
-    if (isChordtabs) memoTrackedChordTabs.push(tab);
-    if (isBuskTown) memoTrackedBuskTabs.push(tab);
+    if (!isChordtabs && !isBuskTown) return null;
 
-    tab.location.href = url;
+    // ให้ Userscripts เปิดแท็บและเก็บ tab ID เพื่อให้ปุ่มล้างแท็บปิดได้เฉพาะแท็บเหล่านี้
+    window.postMessage({
+      memoMeLiveQueueBridge: true,
+      action: 'open-chord',
+      url: parsedUrl.href
+    }, location.origin);
+
+    return { memoManaged: true };
   } catch (error) {
-    try { tab.close(); } catch (_) {}
-    [memoTrackedChordTabs, memoTrackedBuskTabs].forEach(function(tabList) {
-      const index = tabList.indexOf(tab);
-      if (index !== -1) tabList.splice(index, 1);
-    });
+    console.warn('เปิดแท็บคอร์ดไม่สำเร็จ:', error);
     return null;
   }
-  return tab;
 };
 
 window.openMemoChordLink = function(event) {
