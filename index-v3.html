@@ -3109,8 +3109,10 @@ window.memoOpenTrackedChordTab = function(url) {
     tab.location.href = url;
   } catch (error) {
     try { tab.close(); } catch (_) {}
-    const index = memoTrackedChordTabs.indexOf(tab);
-    if (index !== -1) memoTrackedChordTabs.splice(index, 1);
+    [memoTrackedChordTabs, memoTrackedBuskTabs].forEach(function(tabList) {
+      const index = tabList.indexOf(tab);
+      if (index !== -1) tabList.splice(index, 1);
+    });
     return null;
   }
   return tab;
