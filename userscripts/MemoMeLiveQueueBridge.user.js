@@ -136,7 +136,7 @@
   // รับคำสั่งเปิดแท็บคอร์ดจากหน้า Memo Me Live แล้วเก็บ tab ID
   function startMemoTabBridge() {
     window.addEventListener('message', async function (event) {
-      if (event.source !== window || event.origin !== MEMO_ORIGIN) return;
+      if (event.origin !== MEMO_ORIGIN) return;
       const data = event.data;
       if (!data || data.memoMeLiveQueueBridge !== true) return;
 
