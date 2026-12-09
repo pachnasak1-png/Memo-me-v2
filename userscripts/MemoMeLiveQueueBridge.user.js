@@ -380,7 +380,9 @@
       const link = document.createElement('a');
       link.href = song.chordUrl;
       link.target = '_blank';
-      link.rel = 'noopener noreferrer';
+      // Keep the opener so the chord tab can register itself with Memo Me
+      // and request closing only tabs opened by that Memo Me page.
+      link.rel = 'opener';
       link.textContent = song.title || 'เปิดหน้าคอร์ดเพลง';
       if (location.hostname === 'chordtabs.in.th') {
         link.style.setProperty('color', '#9ddcf2', 'important');
