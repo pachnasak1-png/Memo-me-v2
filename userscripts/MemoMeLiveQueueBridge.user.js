@@ -21,6 +21,14 @@
   const MEMO_HOST = 'pachnasak1-png.github.io';
   const isMemoPage = location.hostname === MEMO_HOST;
 
+  // Register this chord tab with the Memo Me page that opened it.
+  if (!isMemoPage && window.opener && !window.opener.closed) {
+    window.opener.postMessage({
+      memoMeLive: true,
+      action: 'register-chord-tab'
+    }, MEMO_ORIGIN);
+  }
+
   function safeHttpUrl(value) {
     try {
       const url = new URL(value, location.href);
