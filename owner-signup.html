@@ -26,8 +26,6 @@ button:disabled{opacity:.55;cursor:wait}
 .steps li{margin:7px 0}
 footer{text-align:center;margin-top:16px;font-size:13px;color:var(--muted)}
 a{color:#7dd3fc}
-.qr-card{margin-bottom:16px;text-align:center;padding:18px}.qr-card h2{margin-bottom:6px}.qr-card p{margin:6px 0 12px}.qr-frame{display:inline-grid;place-items:center;background:#fff;padding:10px;border-radius:12px;min-width:196px;min-height:196px}.qr-frame img,.qr-frame canvas{display:block;max-width:100%;height:auto}.qr-hint{font-size:13px;color:var(--muted);margin-top:10px}
-@media(max-width:420px){body{padding:14px}.qr-frame{min-width:180px;min-height:180px}}
 </style>
 </head>
 <body>
@@ -36,7 +34,7 @@ a{color:#7dd3fc}
   <h1>Memo Me Live</h1>
   <p>สมัครบัญชี Owner สำหรับผู้ดูแลวงดนตรี</p>
 </header>
-<section class="card qr-card" aria-labelledby="qrTitle">\n  <h2 id="qrTitle">สมัครผ่านมือถือด้วย QR Code</h2>\n  <p class="muted">เปิดหน้านี้บนคอมพิวเตอร์ แล้วใช้มือถือสแกนเพื่อเข้าสู่หน้าสมัคร</p>\n  <div class="qr-frame"><div id="signupQr" aria-label="QR Code สำหรับเปิดหน้าสมัคร Owner"></div></div>\n  <div class="qr-hint">สแกนแล้วกรอกข้อมูลสมัครบนมือถือได้เลย</div>\n</section>\n<div id="notice" role="status">กรอกข้อมูลเพื่อส่งคำขอสมัครใช้งาน</div>
+<div id="notice" role="status">กรอกข้อมูลเพื่อส่งคำขอสมัครใช้งาน</div>
 <section class="card">
   <h2>สมัครสมาชิก Owner</h2>
   <p class="muted">ไม่มีค่าใช้จ่ายในช่วงเปิดให้ใช้งานฟรี และต้องรอ Super Admin อนุมัติก่อน</p>
@@ -60,9 +58,9 @@ a{color:#7dd3fc}
 </section>
 <footer>มีบัญชีแล้ว? <a href="index-v3.html">ไปหน้า Memo Me Live</a></footer>
 </main>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>\n<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-document.addEventListener('DOMContentLoaded', () => {\n  const qrTarget = document.getElementById('signupQr');\n  if (qrTarget && window.QRCode) {\n    new QRCode(qrTarget, {\n      text: 'https://pachnasak1-png.github.io/Memo-me-v2/owner-signup.html',\n      width: 176,\n      height: 176,\n      colorDark: '#0b0f19',\n      colorLight: '#ffffff',\n      correctLevel: QRCode.CorrectLevel.M\n    });\n  } else if (qrTarget) {\n    qrTarget.textContent = 'ไม่สามารถโหลด QR Code ได้ กรุณารีเฟรชหน้าเว็บ';\n    qrTarget.style.color = '#0b0f19';\n    qrTarget.style.maxWidth = '176px';\n  }
+document.addEventListener('DOMContentLoaded', () => {
   const SUPABASE_URL = 'https://frudzntreobmjifircgo.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_04YxsE_7bGKFUY4NzSB1eQ_X-JxKAAP';
   const notice = document.getElementById('notice');
