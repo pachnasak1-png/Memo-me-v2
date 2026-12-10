@@ -230,9 +230,22 @@
       button.disabled = true;
       button.textContent = 'กำลังปิดแท็บ...';
     }
-    // ใช้รายการแท็บที่ Memo Me Live เปิดผ่าน GM.openInTab
-    // ไม่พึ่ง window.opener เพราะ Busk Town อาจตัด opener ทิ้ง
-    await closeManagedChordTabs(false);
+    try {
+      // ปิดแท็บที่เปิดผ่าน GM.openInTab
+      await closeManagedChordTabs(false);
+      // รองรับแท็บรุ่นก่อนที่ยังเปิดผ่าน window.open
+      if (window.opener && !window.opener.closed) {
+        window.opener.postMessage({
+          memoMeLive: true,
+          action: 'close-chord-tabs'
+        }, MEMO_ORIGIN);
+      }
+    } finally {
+      if (button && document.contains(button)) {
+        button.disabled = false;
+        button.textContent = 'ล้างแท็บคอร์ด';
+      }
+    }
   }
 
   function ensurePanel() {
