@@ -9,6 +9,7 @@
 // @grant        GM.setValue
 // @grant        GM.openInTab
 // @grant        GM.closeTab
+// @grant        GM.addValueChangeListener
 // @inject-into  content
 // @run-at       document-end
 // ==/UserScript==
@@ -18,6 +19,7 @@
 
   const STORAGE_KEY = 'memo_me_live_queue_v1';
   const OPEN_TABS_KEY = 'memo_me_managed_chord_tabs_v1';
+  const CLOSE_REQUEST_KEY = 'memo_me_close_chord_tabs_request_v1';
   const MEMO_ORIGIN = 'https://pachnasak1-png.github.io';
   const MEMO_HOST = 'pachnasak1-png.github.io';
   const isMemoPage = location.hostname === MEMO_HOST;
@@ -144,6 +146,20 @@
 
   // รับคำสั่งเปิดแท็บคอร์ดจากหน้า Memo Me Live แล้วเก็บ tab ID
   function startMemoTabBridge() {
+    // รับคำสั่งล้างแท็บข้ามโดเมนผ่าน Userscripts storage
+    // ใช้ได้แม้ Safari ไม่เปิดเผย window.opener บนหน้า Busk Town
+    if (typeof GM.addValueChangeListener === 'function') {
+      GM.addValueChangeListener(CLOSE_REQUEST_KEY, function (key, oldValue, newValue, remote) {
+        if (!remote || !newValue || !newValue.requestId) return;
+        window.postMessage({
+          memoMeLiveQueueBridge: true,
+          action: 'close-chord-tabs',
+          source: 'userscript',
+          requestId: newValue.requestId
+        }, MEMO_ORIGIN);
+      });
+    }
+
     window.addEventListener('message', async function (event) {
       if (event.origin !== MEMO_ORIGIN) return;
       const data = event.data;
@@ -233,6 +249,14 @@
     try {
       // ปิดแท็บที่เปิดผ่าน GM.openInTab
       await closeManagedChordTabs(false);
+
+      // ส่งคำสั่งไปยังหน้า Memo Me เพื่อปิดแท็บ window.open ที่กำลังติดตามอยู่
+      // วิธีนี้ไม่ต้องพึ่ง window.opener ซึ่งอาจถูก Safari ซ่อนไว้บน Busk Town
+      await GM.setValue(CLOSE_REQUEST_KEY, {
+        requestId: String(Date.now()) + '-' + String(Math.floor(Math.random() * 1000000)),
+        requestedAt: Date.now()
+      });
+
       // รองรับแท็บรุ่นก่อนที่ยังเปิดผ่าน window.open
       if (window.opener && !window.opener.closed) {
         window.opener.postMessage({
