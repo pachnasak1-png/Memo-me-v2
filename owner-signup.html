@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0f19">
+<title>สมัคร Owner · Memo Me Live</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0f19;--panel:#151c2b;--line:#2b3850;--text:#edf4ff;--muted:#9aa9bd;--accent:#38bdf8;--ok:#21c7a8;--warn:#f7c66a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:22px;background:radial-gradient(ellipse at top,#18263b 0%,var(--bg) 68%);color:var(--text);font-family:system-ui,-apple-system,sans-serif;display:grid;place-items:center}
+main{width:min(100%,480px)}
+header{text-align:center;margin-bottom:22px}
+h1{margin:0;color:var(--accent);font-size:28px}
+header p,.muted{color:var(--muted)}
+.card{background:linear-gradient(145deg,#192235,var(--panel));border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 12px 34px #0005}
+h2{font-size:20px;margin:0 0 8px}
+label{display:block;margin:14px 0 6px;color:#cbd5e1}
+input{width:100%;padding:13px;border-radius:10px;border:1px solid #394861;background:#0e1522;color:#fff;font-size:16px}
+button{width:100%;padding:13px;margin-top:18px;border:0;border-radius:10px;background:linear-gradient(135deg,#249bd0,#2874bd);color:white;font-size:16px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+#notice{padding:13px 14px;margin-bottom:16px;border-radius:11px;background:#142b43;border:1px solid #2874a5;color:#e0f2fe;white-space:pre-wrap}
+#notice.success{background:#12352f;border-color:#21856a;color:#b8f5e3}
+#notice.error{background:#43232b;border-color:#a83e50;color:#ffd1d8}
+.steps{margin:18px 0 0;padding-left:21px;color:var(--muted);font-size:14px}
+.steps li{margin:7px 0}
+footer{text-align:center;margin-top:16px;font-size:13px;color:var(--muted)}
+a{color:#7dd3fc}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Memo Me Live</h1>
+  <p>สมัครบัญชี Owner สำหรับผู้ดูแลวงดนตรี</p>
+</header>
+<div id="notice" role="status">กรอกข้อมูลเพื่อส่งคำขอสมัครใช้งาน</div>
+<section class="card">
+  <h2>สมัครสมาชิก Owner</h2>
+  <p class="muted">ไม่มีค่าใช้จ่ายในช่วงเปิดให้ใช้งานฟรี และต้องรอ Super Admin อนุมัติก่อน</p>
+  <form id="signupForm">
+    <label for="username">ชื่อที่ใช้แสดง</label>
+    <input id="username" name="username" type="text" maxlength="80" autocomplete="name" placeholder="ชื่อของคุณ" required>
+    <label for="email">อีเมล</label>
+    <input id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com" required>
+    <label for="password">รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)</label>
+    <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+    <label for="confirmPassword">ยืนยันรหัสผ่าน</label>
+    <input id="confirmPassword" name="confirmPassword" type="password" minlength="8" autocomplete="new-password" required>
+    <button id="signupBtn" type="submit">ส่งคำขอสมัคร</button>
+  </form>
+  <ol class="steps">
+    <li>กรอกชื่อ อีเมล และตั้งรหัสผ่าน</li>
+    <li>ยืนยันอีเมลจากข้อความที่ระบบส่งให้ หากมีการเปิดยืนยันอีเมล</li>
+    <li>รอ Super Admin อนุมัติบัญชี</li>
+    <li>เมื่อได้รับอนุมัติแล้ว จึงเข้าสู่ระบบ Memo Me Live ได้</li>
+  </ol>
+</section>
+<footer>มีบัญชีแล้ว? <a href="index-v3.html">ไปหน้า Memo Me Live</a></footer>
+</main>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const SUPABASE_URL = 'https://frudzntreobmjifircgo.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_04YxsE_7bGKFUY4NzSB1eQ_X-JxKAAP';
+  const notice = document.getElementById('notice');
+  const form = document.getElementById('signupForm');
+  const button = document.getElementById('signupBtn');
+
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+    notice.textContent = 'โหลดระบบเชื่อมต่อไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ';
+    notice.className = 'error';
+    return;
+  }
+
+  // This page does not persist a login session or replace sessions in other Memo Me Live tabs.
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      storageKey: 'memo-me-owner-signup'
+    }
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const username = document.getElementById('username').value.trim();
+    const email = document.getElementById('email').value.trim().toLowerCase();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+
+    if (!username || !email || !password) {
+      notice.textContent = 'กรุณากรอกข้อมูลให้ครบ';
+      notice.className = 'error';
+      return;
+    }
+    if (password.length < 8) {
+      notice.textContent = 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร';
+      notice.className = 'error';
+      return;
+    }
+    if (password !== confirmPassword) {
+      notice.textContent = 'รหัสผ่านและการยืนยันไม่ตรงกัน';
+      notice.className = 'error';
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'กำลังส่งคำขอ...';
+    notice.textContent = 'กำลังสร้างบัญชี...';
+    notice.className = '';
+
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { username } }
+    });
+
+    if (error) {
+      notice.textContent = 'สมัครไม่สำเร็จ: ' + error.message;
+      notice.className = 'error';
+      button.disabled = false;
+      button.textContent = 'ส่งคำขอสมัคร';
+      return;
+    }
+
+    form.reset();
+    notice.textContent = data.session
+      ? 'ส่งคำขอสมัครเรียบร้อยแล้ว บัญชีอยู่ในสถานะรออนุมัติจาก Super Admin คุณยังไม่สามารถใช้งาน Owner ได้จนกว่าจะได้รับอนุมัติ'
+      : 'สร้างคำขอสมัครเรียบร้อยแล้ว กรุณาตรวจสอบอีเมลและกดยืนยัน (หากได้รับอีเมลยืนยัน) จากนั้นรอ Super Admin อนุมัติบัญชี';
+    notice.className = 'success';
+    button.textContent = 'ส่งคำขอแล้ว';
+  });
+});
+</script>
+</body>
+</html>
