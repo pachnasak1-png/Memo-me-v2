@@ -37,7 +37,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .audit-main{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .audit-action{font-weight:700;color:#7dd3fc}
 .audit-meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
-.audit-details{margin-top:6px;padding:8px 10px;border-radius:8px;background:#0e1522;color:#cbd5e1;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+.audit-details{display:grid;gap:7px;margin-top:9px;padding:10px 12px;border:1px solid #2b3850;border-radius:10px;background:#0e1522;color:#cbd5e1;font-size:13px}
+.audit-status-line{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.audit-status-label{color:var(--muted)}
+.audit-status-value{font-weight:700;color:var(--text)}
+.audit-status-value.is-suspended,.audit-status-value.is-rejected{color:#ff8292}
+.audit-status-value.is-active{color:#55d9bb}
+.audit-status-value.is-pending{color:#f7c66a}
 .audit-pagination{display:flex;gap:8px;align-items:center}
 .audit-pagination button{margin:0}
 
@@ -214,9 +220,32 @@ document.addEventListener('DOMContentLoaded', () => {
           owner_status_changed: 'เปลี่ยนสถานะ Owner'
         };
         const actionLabel = actionLabels[log.action] || log.action || 'กิจกรรม';
-        const details = log.details && typeof log.details === 'object'
-          ? JSON.stringify(log.details, null, 2)
-          : String(log.details ?? '');
+        const detailData = log.details && typeof log.details === 'object'
+          ? log.details
+          : {};
+        const statusText = value => statusLabels[value] || value || '-';
+        const statusClass = value => ({
+          active: 'is-active',
+          suspended: 'is-suspended',
+          rejected: 'is-rejected',
+          pending: 'is-pending'
+        }[value] || '');
+        let detailsMarkup = '';
+        if (detailData.from_status || detailData.to_status) {
+          detailsMarkup = `
+            <div class="audit-details">
+              <div class="audit-status-line">
+                <span class="audit-status-label">สถานะเดิม</span>
+                <span class="audit-status-value ${statusClass(detailData.from_status)}">${escapeHTML(statusText(detailData.from_status))}</span>
+              </div>
+              <div class="audit-status-line">
+                <span class="audit-status-label">สถานะใหม่</span>
+                <span class="audit-status-value ${statusClass(detailData.to_status)}">${escapeHTML(statusText(detailData.to_status))}</span>
+              </div>
+            </div>`;
+        } else if (log.details && Object.keys(detailData).length) {
+          detailsMarkup = `<div class="audit-details">${escapeHTML(JSON.stringify(detailData, null, 2))}</div>`;
+        }
         const created = log.created_at ? new Date(log.created_at).toLocaleString('th-TH') : '-';
         return `
           <div class="audit-row">
@@ -226,7 +255,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <div class="audit-meta">ผู้ดำเนินการ: ${escapeHTML(log.admin_email || log.admin_id || '-')}</div>
             <div class="audit-meta">บัญชี Owner: ${escapeHTML(log.owner_email || log.owner_id || '-')}</div>
-            ${details ? `<div class="audit-details">${escapeHTML(details)}</div>` : ''}
+            ${detailsMarkup}
           </div>`;
       }).join('');
     }
