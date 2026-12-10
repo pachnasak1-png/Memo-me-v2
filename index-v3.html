@@ -3028,7 +3028,7 @@ async function loadQueue() {
       escapeHTML(playing.artist || '') + '</div>' +
       '<div class="current-song-actions" style="display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;width:100%!important;white-space:nowrap!important;">' +
       (url
-        ? '<a onclick="openMemoChordLink(event)" style="display:inline-block!important;flex:0 0 auto!important;white-space:nowrap!important;font-size:12px!important;" href="' + escapeHTML(url) + '">เปิดหน้าคอร์ดเพลง</a>'
+        ? '<a target="_blank" rel="opener" style="display:inline-block!important;flex:0 0 auto!important;white-space:nowrap!important;font-size:12px!important;" href="' + escapeHTML(url) + '">เปิดหน้าคอร์ดเพลง</a>'
         : '') +
       (isOwner || currentRole === 'host'
         ? '<button style="display:inline-block!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:6px 8px!important;font-size:12px!important;white-space:nowrap!important;" onclick="finishSong()">จบเพลง</button>' +
@@ -3083,12 +3083,12 @@ async function loadQueue() {
           · ${escapeHTML(song.source || '')}
         </div>
         ${url
-          ? `<p><a onclick="openMemoChordLink(event)" href="${escapeHTML(url)}">เปิดคอร์ดเพลง</a></p>`
+          ? `<p><a target="_blank" rel="opener" href="${escapeHTML(url)}">เปิดคอร์ดเพลง</a></p>`
           : ''}
         ${isOwner || currentRole === 'host'
           ? `
                     ${url
-          ? `<a class="button queue-select-link" href="${escapeHTML(url)}" onclick="openMemoChordLink(event); playSong('${escapeHTML(song.song_id)}', this)">เลือกเพลงนี้</a>`
+          ? `<a class="button queue-select-link" target="_blank" rel="opener" href="${escapeHTML(url)}" onclick="playSong('${escapeHTML(song.song_id)}', this)">เลือกเพลงนี้</a>`
           : `<button onclick="playSong('${escapeHTML(song.song_id)}', this)">เลือกเพลงนี้</button>`}
             <button class="danger"
               onclick="deleteSong('${escapeHTML(song.song_id)}')">
@@ -3107,28 +3107,10 @@ async function loadQueue() {
 const memoTrackedChordTabs = [];
 const memoTrackedBuskTabs = [];
 
-// เปิดแท็บคอร์ดผ่าน Userscripts เพื่อให้ปิดแท็บได้แน่นอน
+// ใช้การเปิดลิงก์ปกติของ Safari เพื่อให้แตะแล้วเปิดคอร์ดได้ทันที
+// ไม่ดัก event หรือส่งคำสั่งผ่าน Userscripts เพราะอาจทำให้ Safari ไม่เปิดแท็บ
 window.openMemoChordLink = function(event) {
-  event.preventDefault();
-  const link = event.currentTarget;
-  try {
-    const parsedUrl = new URL(link.href, location.href);
-    const host = parsedUrl.hostname.toLowerCase();
-    const allowed = host === 'chordtabs.in.th' || host.endsWith('.chordtabs.in.th')
-      || host === 'busk.town' || host.endsWith('.busk.town');
-    if (!allowed || !['https:', 'http:'].includes(parsedUrl.protocol)) return false;
-
-    window.postMessage({
-      memoMeLiveQueueBridge: true,
-      action: 'open-chord',
-      url: parsedUrl.href,
-      requestId: 'memo-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8)
-    }, location.origin);
-  } catch (error) {
-    console.warn('เปิดแท็บคอร์ดไม่สำเร็จ:', error);
-    showNotice('เปิดแท็บคอร์ดไม่สำเร็จ');
-  }
-  return false;
+  return true;
 };
 
 function closeMemoTrackedChordTabs() {
