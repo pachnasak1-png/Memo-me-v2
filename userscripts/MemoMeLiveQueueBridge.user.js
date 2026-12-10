@@ -9,7 +9,6 @@
 // @grant        GM.setValue
 // @grant        GM.openInTab
 // @grant        GM.closeTab
-// @grant        GM.addValueChangeListener
 // @inject-into  content
 // @run-at       document-end
 // ==/UserScript==
@@ -20,11 +19,10 @@
   const STORAGE_KEY = 'memo_me_live_queue_v1';
   const OPEN_TABS_KEY = 'memo_me_managed_chord_tabs_v1';
   const CLOSE_REQUEST_KEY = 'memo_me_close_busk_tabs_request_v1';
-  const BUSK_MARKER_PARAM = '__memo_me_managed_busk_tab';
+  const MANAGED_CHORD_MARKER_PARAM = '__memo_me_managed_chord_tab';
   const MEMO_ORIGIN = 'https://pachnasak1-png.github.io';
   const MEMO_HOST = 'pachnasak1-png.github.io';
   const isMemoPage = location.hostname === MEMO_HOST;
-  let isManagedBuskTab = false;
 
   // Register this chord tab with the Memo Me page that opened it.
   if (!isMemoPage && window.opener && !window.opener.closed) {
@@ -251,27 +249,26 @@
       button.textContent = 'กำลังปิดแท็บ...';
     }
     try {
-      // Keep the existing Chordtabs cleanup path.
+      // Close any legacy tabs opened through GM.openInTab.
       await closeManagedChordTabs(false);
 
-      // Ask only Busk tabs carrying Memo Me's marker to close themselves.
-      // Each tab calls GM.closeTab() locally; no foreign tab ID is used.
+      // Marked Chordtabs and Busk tabs poll this shared Userscripts value.
+      // Each marked tab closes itself; the Memo Me main tab is never marked.
       await GM.setValue(CLOSE_REQUEST_KEY, {
         requestId: String(Date.now()) + '-' + String(Math.floor(Math.random() * 1000000000)),
         requestedAt: Date.now()
       });
-      if (isManagedBuskTab) {
-        GM.closeTab();
-        return;
-      }
 
-      // รองรับแท็บรุ่นก่อนที่ยังเปิดผ่าน window.open
+      // Preserve the original opener-based cleanup as an additional fallback.
       if (window.opener && !window.opener.closed) {
         window.opener.postMessage({
           memoMeLive: true,
           action: 'close-chord-tabs'
         }, MEMO_ORIGIN);
       }
+    } catch (error) {
+      console.error('[Memo Me Queue Bridge] Could not request chord-tab cleanup:', error);
+      alert('ส่งคำสั่งล้างแท็บไม่สำเร็จ กรุณาลองอีกครั้ง');
     } finally {
       if (button && document.contains(button)) {
         button.disabled = false;
@@ -540,41 +537,84 @@
     window.setInterval(refresh, 1200);
   }
 
-  function startBuskManagedTabCloser() {
-    const host = location.hostname.toLowerCase();
-    if (host !== 'busk.town' && !host.endsWith('.busk.town')) return;
+  function isAllowedChordHost(hostname) {
+    const host = hostname.toLowerCase();
+    return host === 'chordtabs.in.th' || host.endsWith('.chordtabs.in.th')
+      || host === 'busk.town' || host.endsWith('.busk.town');
+  }
+
+  function startManagedChordLinkMarker() {
+    document.addEventListener('click', function (event) {
+      const target = event.target instanceof Element
+        ? event.target.closest('a[href]')
+        : null;
+      if (!target) return;
+
+      // On the Memo Me page, mark its chord links. On chord sites, mark only
+      // links inside our floating Memo Me queue panel.
+      if (!isMemoPage && !target.closest('#memo-floating-queue')) return;
+
+      try {
+        const url = new URL(target.href, location.href);
+        if (!isAllowedChordHost(url.hostname)) return;
+        if (!url.searchParams.has(MANAGED_CHORD_MARKER_PARAM)) {
+          const token = String(Date.now()) + '-' + String(Math.floor(Math.random() * 1000000000));
+          url.searchParams.set(MANAGED_CHORD_MARKER_PARAM, token);
+          target.href = url.href;
+        }
+      } catch (_) {}
+    }, true);
+  }
+
+  function startManagedChordTabCloser() {
+    if (isMemoPage || !isAllowedChordHost(location.hostname)) return;
 
     const currentUrl = new URL(location.href);
-    const marker = currentUrl.searchParams.get(BUSK_MARKER_PARAM);
+    const marker = currentUrl.searchParams.get(MANAGED_CHORD_MARKER_PARAM);
     if (!marker) return;
 
-    isManagedBuskTab = true;
-    currentUrl.searchParams.delete(BUSK_MARKER_PARAM);
+    // Remove the marker from the visible URL; it is only used to identify
+    // tabs opened from Memo Me Live (or its floating queue).
+    currentUrl.searchParams.delete(MANAGED_CHORD_MARKER_PARAM);
     history.replaceState(history.state, '', currentUrl.href);
 
-    if (typeof GM.addValueChangeListener !== 'function') {
-      console.error('[Memo Me Queue Bridge] GM.addValueChangeListener is unavailable; Busk cleanup cannot listen for close requests.');
-      return;
+    let lastRequestId = '';
+    let checking = false;
+
+    // Userscripts for Safari documents GM.getValue/setValue and GM.closeTab,
+    // but does not provide GM.addValueChangeListener. Poll shared storage.
+    async function checkCloseRequest() {
+      if (checking) return;
+      checking = true;
+      try {
+        const request = await GM.getValue(CLOSE_REQUEST_KEY, null);
+        if (request && request.requestId && request.requestId !== lastRequestId) {
+          lastRequestId = request.requestId;
+          await GM.closeTab(); // No tab ID: close this marked tab only.
+        }
+      } catch (error) {
+        console.error('[Memo Me Queue Bridge] Managed tab close check failed:', error);
+      } finally {
+        checking = false;
+      }
     }
 
-    let lastRequestId = '';
-    GM.addValueChangeListener(CLOSE_REQUEST_KEY, function (_key, _oldValue, newValue) {
-      if (!newValue || !newValue.requestId || newValue.requestId === lastRequestId) return;
-      lastRequestId = newValue.requestId;
-      try {
-        // This code runs inside the marked Busk tab, so close the current tab.
-        GM.closeTab();
-      } catch (error) {
-        console.error('[Memo Me Queue Bridge] Could not close managed Busk tab:', error);
-      }
+    // Capture the current request so an old cleanup command cannot close a
+    // newly opened chord tab.
+    GM.getValue(CLOSE_REQUEST_KEY, null).then(request => {
+      lastRequestId = request && request.requestId ? request.requestId : '';
+      window.setInterval(checkCloseRequest, 700);
+    }).catch(error => {
+      console.error('[Memo Me Queue Bridge] Could not initialize tab cleanup listener:', error);
     });
   }
 
+  startManagedChordLinkMarker();
   if (isMemoPage) {
     startMemoTabBridge();
     startPublisher();
   } else {
-    startBuskManagedTabCloser();
+    startManagedChordTabCloser();
     startDisplay();
   }
 })();
