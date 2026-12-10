@@ -1067,13 +1067,13 @@ grid-template-areas:
   justify-content: center;
   min-height: 30px;
   box-sizing: border-box;
-  padding: 5px 11px;
-  margin: 2px 5px 0 0;
+  padding: 3px 7px;
+  margin: 2px 3px 0 0;
   border: 1px solid rgba(147, 197, 253, 0.48);
   border-radius: 8px;
   background: linear-gradient(120deg, #2563eb 0%, #6366f1 58%, #7c3aed 100%);
   color: #fff;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
@@ -3088,7 +3088,7 @@ async function loadQueue() {
         ${isOwner || currentRole === 'host'
           ? `
                     ${url
-          ? `<a class="button" href="${escapeHTML(url)}" target="_blank" rel="opener" onclick="playSong('${escapeHTML(song.song_id)}', this)" style="display:inline-block;text-decoration:none;text-align:center;">เลือกเพลงนี้</a>`
+          ? `<a class="button queue-select-link" href="${escapeHTML(url)}" target="_blank" rel="opener" onclick="playSong('${escapeHTML(song.song_id)}', this)" style="display:inline-block;text-decoration:none;text-align:center;">เลือกเพลงนี้</a>`
           : `<button onclick="playSong('${escapeHTML(song.song_id)}', this)">เลือกเพลงนี้</button>`}
             <button class="danger"
               onclick="deleteSong('${escapeHTML(song.song_id)}')">
