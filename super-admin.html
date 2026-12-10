@@ -223,7 +223,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       auditList.innerHTML = visibleRows.map(log => {
         const actionLabels = {
-          owner_status_changed: 'เปลี่ยนสถานะ Owner'
+          owner_status_changed: 'เปลี่ยนสถานะ Owner',
+          owner_status_change_rejected: 'ปฏิเสธการเปลี่ยนสถานะ Owner'
         };
         const actionLabel = actionLabels[log.action] || log.action || 'กิจกรรม';
         const detailData = log.details && typeof log.details === 'object'
@@ -248,6 +249,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 <span class="audit-status-label">สถานะใหม่</span>
                 <span class="audit-status-value ${statusClass(detailData.to_status)}">${escapeHTML(statusText(detailData.to_status))}</span>
               </div>
+            </div>`;
+        } else if (log.action === 'owner_status_change_rejected') {
+          detailsMarkup = `
+            <div class="audit-details">
+              <div class="audit-status-line">
+                <span class="audit-status-label">สถานะที่พยายามตั้ง</span>
+                <span class="audit-status-value">${escapeHTML(statusText(detailData.attempted_status))}</span>
+              </div>
+              <div>เหตุผลที่ปฏิเสธ: ${escapeHTML(detailData.reason || '-')}</div>
             </div>`;
         } else if (log.details && Object.keys(detailData).length) {
           detailsMarkup = `<div class="audit-details">${escapeHTML(JSON.stringify(detailData, null, 2))}</div>`;
@@ -324,14 +334,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         button.disabled = true;
         setNotice('กำลังบันทึกสถานะ...');
-        const { error: updateError } = await supabase.rpc('set_memo_owner_status', {
+        const { data: updateResult, error: updateError } = await supabase.rpc('set_memo_owner_status_with_audit', {
           p_user_id: userId,
           p_status: newStatus
         });
 
-        if (updateError) {
-          setNotice('บันทึกไม่สำเร็จ: ' + updateError.message);
+        if (updateError || updateResult?.success !== true) {
+          const message = updateError?.message || updateResult?.message || 'ไม่สามารถเปลี่ยนสถานะได้';
+          setNotice('บันทึกไม่สำเร็จ: ' + message);
           button.disabled = false;
+          await loadAuditLogs();
           return;
         }
 
