@@ -2008,20 +2008,20 @@ header h1 {
 
           const title = document.createElement('a');
           title.className = 'custom-song-title';
-          title.href = safeChordURL(result.url) || result.url;
+          title.href = result.url;
           title.textContent = result.titleNoFormatting || result.title;
           title.target = '_blank';
           title.rel = 'opener';
 
           const urlText = document.createElement('div');
           urlText.className = 'custom-song-url';
-          urlText.textContent = result.visibleUrl || (safeChordURL(result.url) || result.url);
+          urlText.textContent = result.visibleUrl || result.url;
 
           const actions = document.createElement('div');
           actions.className = 'custom-song-actions';
 
           const openLink = document.createElement('a');
-          openLink.href = safeChordURL(result.url) || result.url;
+          openLink.href = result.url;
           openLink.textContent = 'เปิดคอร์ด';
           openLink.target = '_blank';
           openLink.rel = 'opener';
@@ -2039,11 +2039,11 @@ header h1 {
             document.getElementById('songTitle').value =
               result.titleNoFormatting || result.title;
             document.getElementById('artist').value = '';
-            document.getElementById('chordUrl').value = safeChordURL(result.url) || result.url;
+            document.getElementById('chordUrl').value = result.url;
 
-            if ((safeChordURL(result.url) || result.url).includes('busk.town')) {
+            if (result.url.includes('busk.town')) {
               document.getElementById('source').value = 'Busk Town';
-            } else if ((safeChordURL(result.url) || result.url).includes('chordtabs.in.th')) {
+            } else if (result.url.includes('chordtabs.in.th')) {
               document.getElementById('source').value = 'Chordtabs';
             } else {
               document.getElementById('source').value = 'Google';
@@ -2730,25 +2730,6 @@ function safeURL(value) {
   }
 }
 
-// แปลง Google CSE redirect ให้เป็น URL คอร์ดจริงก่อนนำไปเปิดหรือบันทึก
-function safeChordURL(value) {
-  try {
-    let url = new URL(value);
-    for (let i = 0; i < 3 && (url.hostname === 'google.com' || url.hostname === 'www.google.com'); i++) {
-      const target = url.searchParams.get('q') || url.searchParams.get('url');
-      if (!target) return '';
-      url = new URL(target);
-    }
-
-    const host = url.hostname.toLowerCase();
-    const allowed = host === 'chordtabs.in.th' || host.endsWith('.chordtabs.in.th')
-      || host === 'busk.town' || host.endsWith('.busk.town');
-    return allowed && ['http:', 'https:'].includes(url.protocol) ? url.href : '';
-  } catch {
-    return '';
-  }
-}
-
 async function sendRoomEvent(eventName) {
   if (!roomChannel) return;
 
@@ -3039,7 +3020,7 @@ async function loadQueue() {
   const playing = songs.find(song => song.status === 'playing');
 
   if (playing) {
-    const url = safeChordURL(playing.chord_url);
+    const url = safeURL(playing.chord_url);
     currentEl.innerHTML =
       '<div class="song-title">' +
       escapeHTML(playing.song_title) + '</div>' +
@@ -3047,7 +3028,7 @@ async function loadQueue() {
       escapeHTML(playing.artist || '') + '</div>' +
       '<div class="current-song-actions" style="display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;width:100%!important;white-space:nowrap!important;">' +
       (url
-        ? '<a onclick="openMemoChordLink(event)" style="display:inline-block!important;flex:0 0 auto!important;white-space:nowrap!important;font-size:12px!important;" href="' + escapeHTML(url) + '">เปิดหน้าคอร์ดเพลง</a>'
+        ? '<a target="_blank" rel="opener" style="display:inline-block!important;flex:0 0 auto!important;white-space:nowrap!important;font-size:12px!important;" href="' + escapeHTML(url) + '">เปิดหน้าคอร์ดเพลง</a>'
         : '') +
       (isOwner || currentRole === 'host'
         ? '<button style="display:inline-block!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:6px 8px!important;font-size:12px!important;white-space:nowrap!important;" onclick="finishSong()">จบเพลง</button>' +
@@ -3078,7 +3059,7 @@ async function loadQueue() {
   const waiting = songs.filter(song => song.status === 'queued');
   window.memoQueueChordUrls = Object.create(null);
   waiting.forEach(song => {
-    const chordUrl = safeChordURL(song.chord_url);
+    const chordUrl = safeURL(song.chord_url);
     if (chordUrl) window.memoQueueChordUrls[String(song.song_id)] = chordUrl;
   });
 
@@ -3090,7 +3071,7 @@ async function loadQueue() {
       ? '<div class="queue-drag-hint">กดค้างที่เพลงแล้วลากเพื่อสลับคิว</div>'
       : '') +
     waiting.map((song, index) => {
-    const url = safeChordURL(song.chord_url);
+    const url = safeURL(song.chord_url);
 
     return `
       <div class="song ${canReorderQueue() ? 'queue-sortable' : ''}" data-song-id="${escapeHTML(song.song_id)}">
@@ -3102,7 +3083,7 @@ async function loadQueue() {
           · ${escapeHTML(song.source || '')}
         </div>
         ${url
-          ? `<p><a onclick="openMemoChordLink(event)" href="${escapeHTML(url)}">เปิดคอร์ดเพลง</a></p>`
+          ? `<p><a target="_blank" rel="opener" href="${escapeHTML(url)}">เปิดคอร์ดเพลง</a></p>`
           : ''}
         ${isOwner || currentRole === 'host'
           ? `
@@ -3220,15 +3201,8 @@ function closeMemoTrackedAllChordTabs() {
   return closedCount;
 }
 
-// รับคำสั่งล้างแท็บจาก Userscripts ผ่าน same-origin bridge
+// รับคำสั่งจากปุ่มลอยบนหน้าคอร์ดผ่าน postMessage
 window.addEventListener('message', function(event) {
-  if (event.origin === location.origin
-    && event.data?.memoMeLiveQueueBridge === true
-    && event.data.action === 'close-chord-tabs') {
-    closeMemoTrackedAllChordTabs();
-    return;
-  }
-
   const isAllowedChordOrigin = event.origin === 'https://chordtabs.in.th'
     || event.origin.endsWith('.chordtabs.in.th')
     || event.origin === 'https://busk.town'
@@ -3636,7 +3610,7 @@ document.getElementById('addSongBtn').addEventListener('click', async () => {
     return;
   }
 
-  if (!safeChordURL(url)) {
+  if (!safeURL(url)) {
     showNotice('ลิงก์เพลงไม่ถูกต้อง');
     return;
   }
@@ -3646,7 +3620,7 @@ document.getElementById('addSongBtn').addEventListener('click', async () => {
     p_song_title: title,
     p_artist: artist,
     p_source: source,
-    p_chord_url: safeChordURL(url)
+    p_chord_url: url
   });
 
   if (error) {
