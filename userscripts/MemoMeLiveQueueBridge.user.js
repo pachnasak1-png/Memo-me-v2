@@ -340,6 +340,21 @@
         background:#9f3045; color:#fff; font-size:12px; font-weight:bold;
       }
       #memo-close-chord-tabs:disabled { opacity:.65; }
+      /* Keep the Chordtabs button visually identical to the Busk Town button. */
+      #memo-floating-queue.memo-chordtabs #memo-close-chord-tabs {
+        display:block !important; width:100% !important; margin-top:10px !important;
+        padding:9px 10px !important; border:1px solid rgba(248,113,113,.55) !important;
+        border-radius:8px !important; background:#9f3045 !important;
+        color:#fff !important; -webkit-text-fill-color:#fff !important;
+        font-family:Arial,sans-serif !important; font-size:12px !important;
+        font-weight:bold !important; line-height:normal !important;
+        text-align:center !important; text-transform:none !important;
+        box-shadow:none !important; appearance:none !important; -webkit-appearance:none !important;
+        box-sizing:border-box !important; cursor:pointer !important;
+      }
+      #memo-floating-queue.memo-chordtabs #memo-close-chord-tabs:disabled {
+        opacity:.65 !important; cursor:default !important;
+      }
       .memo-playing,.memo-queue {
         background:rgba(255,255,255,.09); border-radius:9px;
         padding:11px; margin-bottom:9px;
