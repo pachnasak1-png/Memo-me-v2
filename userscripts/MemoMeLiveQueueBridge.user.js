@@ -537,6 +537,25 @@
     window.setInterval(refresh, 1200);
   }
 
+  // Memo Me V3 opens chord pages programmatically with window.open(),
+  // so decorate that URL here (a click-on-anchor listener cannot see it).
+  function startMemoWindowOpenMarker() {
+    if (!isMemoPage) return;
+    const nativeOpen = window.open;
+    window.open = function (url, target, features) {
+      let nextUrl = url;
+      try {
+        const parsed = new URL(String(url), location.href);
+        if (isAllowedChordHost(parsed.hostname)) {
+          const token = String(Date.now()) + '-' + String(Math.floor(Math.random() * 1000000000));
+          parsed.searchParams.set(MANAGED_CHORD_MARKER_PARAM, token);
+          nextUrl = parsed.href;
+        }
+      } catch (_) {}
+      return nativeOpen.call(window, nextUrl, target, features);
+    };
+  }
+
   function isAllowedChordHost(hostname) {
     const host = hostname.toLowerCase();
     return host === 'chordtabs.in.th' || host.endsWith('.chordtabs.in.th')
@@ -610,6 +629,7 @@
   }
 
   startManagedChordLinkMarker();
+  startMemoWindowOpenMarker();
   if (isMemoPage) {
     startMemoTabBridge();
     startPublisher();
