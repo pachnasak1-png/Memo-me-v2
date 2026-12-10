@@ -750,12 +750,15 @@ hr {
   display:none;
 }
 @media (min-width:700px) and (max-width:1100px) and (orientation:portrait){
-  #authCard .owner-signup-qr{
+  .owner-signup-qr{
+    grid-column:1 / -1;
+    width:min(100%,390px);
+    justify-self:center;
     display:flex;
     align-items:center;
     gap:12px;
-    margin-top:14px;
-    padding:12px;
+    margin:2px auto 12px;
+    padding:10px 14px;
     border:1px solid rgba(56,189,248,.28);
     border-radius:14px;
     background:linear-gradient(135deg,rgba(30,64,95,.48),rgba(20,28,43,.82));
@@ -2146,14 +2149,6 @@ header h1 {
     </details>
   </div>
 
-  <div class="owner-signup-qr" aria-label="QR Code สมัครบัญชี Owner">
-    <div class="owner-signup-qr-copy">
-      <strong>สมัคร Owner ด้วยมือถือ</strong>
-      <span>สแกน QR Code เพื่อเปิดหน้าสมัครบัญชี</span>
-    </div>
-    <div id="signupOwnerQr"></div>
-  </div>
-
   <div id="roomStatusPanel" class="room-status-panel hidden">
     <h2 id="roomTitle">ห้องเพลง</h2>
     <p id="memberInfo" class="small"></p>
@@ -2187,6 +2182,14 @@ header h1 {
     <button id="openBandPickerBtn" class="secondary" type="button">วงดนตรีของฉัน</button>
   </div>
 </section>
+
+  <div class="owner-signup-qr" aria-label="QR Code สมัครบัญชี Owner">
+    <div class="owner-signup-qr-copy">
+      <strong>สมัคร Owner ด้วยมือถือ</strong>
+      <span>สแกน QR Code เพื่อเปิดหน้าสมัครบัญชี</span>
+    </div>
+    <div id="signupOwnerQr"></div>
+  </div>
 
 <div id="bandPickerOverlay" class="band-picker-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="bandPickerTitle">
   <div class="band-picker-dialog">
