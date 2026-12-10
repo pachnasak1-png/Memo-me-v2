@@ -30,6 +30,17 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .actions select{min-width:130px;padding:9px;font-size:14px}
 .actions button{white-space:nowrap}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+.audit-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.audit-row{padding:13px 0;border-bottom:1px solid #2b3850}
+.audit-row:last-child{border-bottom:0}
+.audit-main{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.audit-action{font-weight:700;color:#7dd3fc}
+.audit-meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.audit-details{margin-top:6px;padding:8px 10px;border-radius:8px;background:#0e1522;color:#cbd5e1;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+.audit-pagination{display:flex;gap:8px;align-items:center}
+.audit-pagination button{margin:0}
+
 @media(max-width:700px){body{padding:12px}.card{padding:15px}.owner-row{grid-template-columns:1fr;gap:7px}.actions{flex-wrap:wrap}.actions select{flex:1}}
 </style>
 </head>
@@ -65,6 +76,23 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </div>
   <p class="muted">เลือกสถานะแล้วกดบันทึก ระบบจะขอให้ยืนยันก่อนเปลี่ยนสิทธิ์</p>
   <div id="ownerList" aria-live="polite">ยังไม่ได้โหลดรายการ</div>
+
+  <div style="height:1px;background:#2b3850;margin:22px 0"></div>
+  <div class="topbar">
+    <div>
+      <h2>ประวัติการเปลี่ยนแปลง (Audit Log)</h2>
+      <p class="muted">บันทึกการเปลี่ยนสถานะบัญชี Owner โดย Super Admin</p>
+    </div>
+    <button id="refreshAuditBtn" class="secondary" type="button">รีเฟรชประวัติ</button>
+  </div>
+  <div id="auditList" aria-live="polite">กำลังโหลดประวัติ...</div>
+  <div class="audit-toolbar">
+    <div class="muted" id="auditPageInfo">หน้า 1</div>
+    <div class="audit-pagination">
+      <button id="auditPrevBtn" class="secondary" type="button" disabled>ก่อนหน้า</button>
+      <button id="auditNextBtn" type="button" disabled>ถัดไป</button>
+    </div>
+  </div>
 </section>
 
 <section class="card hidden" id="deniedCard">
@@ -85,6 +113,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const adminCard = document.getElementById('adminCard');
   const deniedCard = document.getElementById('deniedCard');
   const ownerList = document.getElementById('ownerList');
+  const auditList = document.getElementById('auditList');
+  const AUDIT_PAGE_SIZE = 20;
+  let auditOffset = 0;
 
   if (!window.supabase || typeof window.supabase.createClient !== 'function') {
     notice.textContent = 'โหลดระบบเชื่อมต่อไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ';
@@ -149,6 +180,61 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('signedInAs').textContent = 'เข้าสู่ระบบด้วย: ' + (user.email || user.id);
     showState('admin');
     await loadOwners();
+    await loadAuditLogs();
+  }
+
+  async function loadAuditLogs() {
+    auditList.textContent = 'กำลังโหลดประวัติ...';
+    const prevBtn = document.getElementById('auditPrevBtn');
+    const nextBtn = document.getElementById('auditNextBtn');
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+
+    const { data, error } = await supabase.rpc('get_memo_owner_audit_logs', {
+      p_limit: AUDIT_PAGE_SIZE + 1,
+      p_offset: auditOffset
+    });
+
+    if (error) {
+      auditList.textContent = 'โหลดประวัติไม่สำเร็จ: ' + error.message;
+      document.getElementById('auditPageInfo').textContent = '';
+      setNotice('ไม่สามารถโหลด Audit Log ได้');
+      return;
+    }
+
+    const rows = Array.isArray(data) ? data : [];
+    const hasNext = rows.length > AUDIT_PAGE_SIZE;
+    const visibleRows = rows.slice(0, AUDIT_PAGE_SIZE);
+
+    if (!visibleRows.length) {
+      auditList.textContent = auditOffset === 0 ? 'ยังไม่มีประวัติการเปลี่ยนแปลง' : 'ไม่มีรายการในหน้านี้';
+    } else {
+      auditList.innerHTML = visibleRows.map(log => {
+        const actionLabels = {
+          owner_status_changed: 'เปลี่ยนสถานะ Owner'
+        };
+        const actionLabel = actionLabels[log.action] || log.action || 'กิจกรรม';
+        const details = log.details && typeof log.details === 'object'
+          ? JSON.stringify(log.details, null, 2)
+          : String(log.details ?? '');
+        const created = log.created_at ? new Date(log.created_at).toLocaleString('th-TH') : '-';
+        return `
+          <div class="audit-row">
+            <div class="audit-main">
+              <div class="audit-action">${escapeHTML(actionLabel)}</div>
+              <div class="audit-meta">${escapeHTML(created)}</div>
+            </div>
+            <div class="audit-meta">ผู้ดำเนินการ: ${escapeHTML(log.admin_email || log.admin_id || '-')}</div>
+            <div class="audit-meta">บัญชี Owner: ${escapeHTML(log.owner_email || log.owner_id || '-')}</div>
+            ${details ? `<div class="audit-details">${escapeHTML(details)}</div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    document.getElementById('auditPageInfo').textContent =
+      'หน้า ' + (Math.floor(auditOffset / AUDIT_PAGE_SIZE) + 1);
+    prevBtn.disabled = auditOffset === 0;
+    nextBtn.disabled = !hasNext;
   }
 
   async function loadOwners() {
@@ -217,6 +303,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         setNotice('บันทึกสถานะเรียบร้อย');
         await loadOwners();
+        await loadAuditLogs();
       });
     });
 
@@ -253,6 +340,18 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   document.getElementById('refreshBtn').addEventListener('click', loadOwners);
+  document.getElementById('refreshAuditBtn').addEventListener('click', () => {
+    auditOffset = 0;
+    loadAuditLogs();
+  });
+  document.getElementById('auditPrevBtn').addEventListener('click', () => {
+    auditOffset = Math.max(0, auditOffset - AUDIT_PAGE_SIZE);
+    loadAuditLogs();
+  });
+  document.getElementById('auditNextBtn').addEventListener('click', () => {
+    auditOffset += AUDIT_PAGE_SIZE;
+    loadAuditLogs();
+  });
   document.getElementById('logoutBtn').addEventListener('click', signOut);
   document.getElementById('deniedLogoutBtn').addEventListener('click', signOut);
 
