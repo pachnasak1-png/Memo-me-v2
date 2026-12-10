@@ -3028,7 +3028,7 @@ async function loadQueue() {
       escapeHTML(playing.artist || '') + '</div>' +
       '<div class="current-song-actions" style="display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;width:100%!important;white-space:nowrap!important;">' +
       (url
-        ? '<a target="_blank" rel="opener" style="display:inline-block!important;flex:0 0 auto!important;white-space:nowrap!important;font-size:12px!important;" href="' + escapeHTML(url) + '">เปิดหน้าคอร์ดเพลง</a>'
+        ? '<a onclick="openMemoChordLink(event)" style="display:inline-block!important;flex:0 0 auto!important;white-space:nowrap!important;font-size:12px!important;" href="' + escapeHTML(url) + '">เปิดหน้าคอร์ดเพลง</a>'
         : '') +
       (isOwner || currentRole === 'host'
         ? '<button style="display:inline-block!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:6px 8px!important;font-size:12px!important;white-space:nowrap!important;" onclick="finishSong()">จบเพลง</button>' +
@@ -3083,12 +3083,12 @@ async function loadQueue() {
           · ${escapeHTML(song.source || '')}
         </div>
         ${url
-          ? `<p><a target="_blank" rel="opener" href="${escapeHTML(url)}">เปิดคอร์ดเพลง</a></p>`
+          ? `<p><a onclick="openMemoChordLink(event)" href="${escapeHTML(url)}">เปิดคอร์ดเพลง</a></p>`
           : ''}
         ${isOwner || currentRole === 'host'
           ? `
                     ${url
-          ? `<a class="button" href="${escapeHTML(url)}" target="_blank" rel="opener" onclick="playSong('${escapeHTML(song.song_id)}', this)" style="display:inline-block;text-decoration:none;text-align:center;">เลือกเพลงนี้</a>`
+          ? `<a class="button" href="${escapeHTML(url)}" onclick="openMemoChordLink(event); playSong('${escapeHTML(song.song_id)}', this)" style="display:inline-block;text-decoration:none;text-align:center;">เลือกเพลงนี้</a>`
           : `<button onclick="playSong('${escapeHTML(song.song_id)}', this)">เลือกเพลงนี้</button>`}
             <button class="danger"
               onclick="deleteSong('${escapeHTML(song.song_id)}')">
