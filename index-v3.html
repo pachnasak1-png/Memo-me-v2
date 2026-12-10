@@ -745,6 +745,52 @@ hr {
   }
 }
 
+/* ===== OWNER SIGNUP QR ON IPAD ===== */
+.owner-signup-qr{
+  display:none;
+}
+@media (min-width:700px) and (max-width:1100px) and (orientation:portrait){
+  #authCard .owner-signup-qr{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-top:14px;
+    padding:12px;
+    border:1px solid rgba(56,189,248,.28);
+    border-radius:14px;
+    background:linear-gradient(135deg,rgba(30,64,95,.48),rgba(20,28,43,.82));
+  }
+  .owner-signup-qr-copy{min-width:0;flex:1}
+  .owner-signup-qr-copy strong{
+    display:block;
+    color:#bae6fd;
+    font-size:14px;
+    line-height:1.35;
+    margin-bottom:5px;
+  }
+  .owner-signup-qr-copy span{
+    display:block;
+    color:#aab9cb;
+    font-size:11px;
+    line-height:1.45;
+  }
+  #signupOwnerQr{
+    flex:0 0 104px;
+    width:104px;
+    height:104px;
+    display:grid;
+    place-items:center;
+    padding:5px;
+    background:#fff;
+    border-radius:9px;
+  }
+  #signupOwnerQr img,#signupOwnerQr canvas{
+    display:block;
+    width:94px!important;
+    height:94px!important;
+  }
+}
+
 /* ===== MEMO ME LIVE V3 | IPAD GEN 9 TWO COLUMN ===== */
 
 
@@ -2100,6 +2146,14 @@ header h1 {
     </details>
   </div>
 
+  <div class="owner-signup-qr" aria-label="QR Code สมัครบัญชี Owner">
+    <div class="owner-signup-qr-copy">
+      <strong>สมัคร Owner ด้วยมือถือ</strong>
+      <span>สแกน QR Code เพื่อเปิดหน้าสมัครบัญชี</span>
+    </div>
+    <div id="signupOwnerQr"></div>
+  </div>
+
   <div id="roomStatusPanel" class="room-status-panel hidden">
     <h2 id="roomTitle">ห้องเพลง</h2>
     <p id="memberInfo" class="small"></p>
@@ -2273,9 +2327,21 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   if (typeof window.QRCode === 'undefined') {
     console.warn('QRCode library unavailable; room QR generation will be skipped.');
+  } else {
+    const signupQr = document.getElementById('signupOwnerQr');
+    if (signupQr) {
+      new QRCode(signupQr, {
+        text: 'https://pachnasak1-png.github.io/Memo-me-v2/owner-signup.html',
+        width: 94,
+        height: 94,
+        colorDark: '#0b0f19',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
   }
 
-  // ลบ alert ทดสอบตอนเปิดหน้า เพื่อไม่ให้ JavaScript ถูกบล็อก
+  // ลบ alert תסטטס ת
 
 const SUPABASE_URL = 'https://frudzntreobmjifircgo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_04YxsE_7bGKFUY4NzSB1eQ_X-JxKAAP';
