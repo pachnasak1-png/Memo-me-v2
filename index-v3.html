@@ -3201,8 +3201,15 @@ function closeMemoTrackedAllChordTabs() {
   return closedCount;
 }
 
-// รับคำสั่งจากปุ่มลอยบนหน้าคอร์ดผ่าน postMessage
+// รับคำสั่งล้างแท็บจาก Userscripts ผ่าน same-origin bridge
 window.addEventListener('message', function(event) {
+  if (event.origin === location.origin
+    && event.data?.memoMeLiveQueueBridge === true
+    && event.data.action === 'close-chord-tabs') {
+    closeMemoTrackedAllChordTabs();
+    return;
+  }
+
   const isAllowedChordOrigin = event.origin === 'https://chordtabs.in.th'
     || event.origin.endsWith('.chordtabs.in.th')
     || event.origin === 'https://busk.town'
