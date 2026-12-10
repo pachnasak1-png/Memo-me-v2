@@ -635,10 +635,11 @@
 
     const currentUrl = new URL(location.href);
     const marker = currentUrl.searchParams.get(MANAGED_CHORD_MARKER_PARAM);
-    if (!marker) return;
+    if (!marker) return Promise.resolve();
 
-    // Remove the marker from the visible URL; it is only used to identify
-    // tabs opened from Memo Me Live (or its floating queue).
+    // Markers are timestamped when the tab is opened. Keep that timestamp
+    // before removing the marker from the visible address bar.
+    const markerOpenedAt = Number(marker.split('-')[0]) || 0;
     currentUrl.searchParams.delete(MANAGED_CHORD_MARKER_PARAM);
     history.replaceState(history.state, '', currentUrl.href);
 
@@ -654,7 +655,10 @@
         const request = await GM.getValue(CLOSE_REQUEST_KEY, null);
         if (request && request.requestId && request.requestId !== lastRequestId) {
           lastRequestId = request.requestId;
-          await GM.closeTab(); // No tab ID: close this marked tab only.
+          // A tab opened after the clear request must not be closed by it.
+          if (Number(request.requestedAt) >= markerOpenedAt) {
+            await GM.closeTab(); // No tab ID: close this marked tab only.
+          }
         }
       } catch (error) {
         console.error('[Memo Me Queue Bridge] Managed tab close check failed:', error);
@@ -663,10 +667,16 @@
       }
     }
 
-    // Capture the current request so an old cleanup command cannot close a
-    // newly opened chord tab.
-    return GM.getValue(CLOSE_REQUEST_KEY, null).then(request => {
-      lastRequestId = request && request.requestId ? request.requestId : '';
+    // If this tab finished loading after a clear request was written, compare
+    // timestamps so tabs opened before the tap still close, but later tabs stay.
+    return GM.getValue(CLOSE_REQUEST_KEY, null).then(async request => {
+      if (request && request.requestId) {
+        lastRequestId = request.requestId;
+        if (Number(request.requestedAt) >= markerOpenedAt) {
+          await GM.closeTab();
+          return;
+        }
+      }
       window.setInterval(checkCloseRequest, 700);
     }).catch(error => {
       console.error('[Memo Me Queue Bridge] Could not initialize tab cleanup listener:', error);
