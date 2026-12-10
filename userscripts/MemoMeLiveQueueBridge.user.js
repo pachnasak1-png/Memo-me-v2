@@ -20,6 +20,7 @@
   const OPEN_TABS_KEY = 'memo_me_managed_chord_tabs_v1';
   const CLOSE_REQUEST_KEY = 'memo_me_close_busk_tabs_request_v1';
   const MANAGED_CHORD_MARKER_PARAM = '__memo_me_managed_chord_tab';
+  const BUSK_MARKER_PARAM = MANAGED_CHORD_MARKER_PARAM;
   const MEMO_ORIGIN = 'https://pachnasak1-png.github.io';
   const MEMO_HOST = 'pachnasak1-png.github.io';
   const isMemoPage = location.hostname === MEMO_HOST;
@@ -249,6 +250,7 @@
       button.disabled = true;
       button.textContent = 'กำลังปิดแท็บ...';
     }
+    let commandSent = false;
     try {
       // Notify the opener synchronously before awaiting storage. If Safari
       // closes this tab quickly, the main Memo Me page still receives the
@@ -635,13 +637,23 @@
 
     const currentUrl = new URL(location.href);
     const marker = currentUrl.searchParams.get(MANAGED_CHORD_MARKER_PARAM);
-    if (!marker) return Promise.resolve();
+    let markerOpenedAt = 0;
 
-    // Markers are timestamped when the tab is opened. Keep that timestamp
-    // before removing the marker from the visible address bar.
-    const markerOpenedAt = Number(marker.split('-')[0]) || 0;
-    currentUrl.searchParams.delete(MANAGED_CHORD_MARKER_PARAM);
-    history.replaceState(history.state, '', currentUrl.href);
+    if (marker) {
+      // Markers are timestamped when the tab is opened. Keep that timestamp
+      // before removing the marker from the visible address bar.
+      markerOpenedAt = Number(marker.split('-')[0]) || 0;
+      currentUrl.searchParams.delete(MANAGED_CHORD_MARKER_PARAM);
+      history.replaceState(history.state, '', currentUrl.href);
+    } else {
+      // Safari can drop opener/query metadata on some Busk Town navigations.
+      // A direct Memo Me referrer is a safe fallback to identify this tab as
+      // managed without affecting tabs opened from other websites.
+      let referrerOrigin = '';
+      try { referrerOrigin = new URL(document.referrer).origin; } catch (_) {}
+      if (referrerOrigin !== MEMO_ORIGIN) return Promise.resolve();
+      markerOpenedAt = Number(performance.timeOrigin) || Date.now();
+    }
 
     let lastRequestId = '';
     let checking = false;
