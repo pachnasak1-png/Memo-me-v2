@@ -2734,16 +2734,45 @@ function safeURL(value) {
 function safeChordURL(value) {
   try {
     let url = new URL(value);
-    for (let i = 0; i < 3 && (url.hostname === 'google.com' || url.hostname === 'www.google.com'); i++) {
-      const target = url.searchParams.get('q') || url.searchParams.get('url');
-      if (!target) return '';
-      url = new URL(target);
+
+    for (let i = 0; i < 3; i++) {
+      const host = url.hostname.toLowerCase();
+      const allowed = host === 'chordtabs.in.th' || host.endsWith('.chordtabs.in.th')
+        || host === 'busk.town' || host.endsWith('.busk.town');
+
+      if (allowed && ['http:', 'https:'].includes(url.protocol)) {
+        return url.href;
+      }
+
+      if (host !== 'google.com' && host !== 'www.google.com') return '';
+
+      // Google CSE บางรูปแบบใช้ q เป็นคำค้น และ url เป็นปลายทางจริง
+      const candidates = [
+        url.searchParams.get('url'),
+        url.searchParams.get('q'),
+        url.searchParams.get('adurl')
+      ].filter(Boolean);
+
+      let nextUrl = null;
+      for (const candidate of candidates) {
+        try {
+          const parsed = new URL(candidate, url.href);
+          const nextHost = parsed.hostname.toLowerCase();
+          if (['http:', 'https:'].includes(parsed.protocol)
+            && (nextHost === 'google.com' || nextHost === 'www.google.com'
+              || nextHost === 'chordtabs.in.th' || nextHost.endsWith('.chordtabs.in.th')
+              || nextHost === 'busk.town' || nextHost.endsWith('.busk.town'))) {
+            nextUrl = parsed;
+            break;
+          }
+        } catch {}
+      }
+
+      if (!nextUrl) return '';
+      url = nextUrl;
     }
 
-    const host = url.hostname.toLowerCase();
-    const allowed = host === 'chordtabs.in.th' || host.endsWith('.chordtabs.in.th')
-      || host === 'busk.town' || host.endsWith('.busk.town');
-    return allowed && ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+    return '';
   } catch {
     return '';
   }
