@@ -299,6 +299,22 @@
   }
 
   function ensurePanel() {
+    // Apply the same button appearance even when an older panel already exists.
+    // This is presentation-only; the click handler and tab-close logic stay untouched.
+    function styleClearTabsButton(button) {
+      if (!button) return;
+      const styles = {
+        display: 'block', width: '100%', margin: '10px 0 0', padding: '9px 10px',
+        border: '1px solid rgba(248,113,113,.55)', 'border-radius': '8px',
+        background: '#9f3045', color: '#fff', 'font-family': 'Arial,sans-serif',
+        'font-size': '12px', 'font-weight': 'bold', 'line-height': 'normal',
+        'text-align': 'center', 'text-transform': 'none', 'box-shadow': 'none',
+        appearance: 'none', '-webkit-appearance': 'none', 'box-sizing': 'border-box',
+        cursor: 'pointer'
+      };
+      Object.entries(styles).forEach(([name, value]) => button.style.setProperty(name, value, 'important'));
+    }
+
     let panel = document.getElementById('memo-floating-queue');
     if (panel) {
       const contentBox = panel.querySelector('#memo-content');
@@ -310,6 +326,7 @@
         contentBox.appendChild(closeButton);
         closeButton.addEventListener('click', closeMemoChordTabsFromPanel);
       }
+      styleClearTabsButton(panel.querySelector('#memo-close-chord-tabs'));
       return panel;
     }
 
@@ -405,6 +422,7 @@
     document.body.appendChild(panel);
 
     panel.querySelector('#memo-close-chord-tabs').addEventListener('click', closeMemoChordTabsFromPanel);
+    styleClearTabsButton(panel.querySelector('#memo-close-chord-tabs'));
 
     panel.querySelector('#memo-toggle').addEventListener('click', function () {
       panel.classList.toggle('memo-collapsed');
