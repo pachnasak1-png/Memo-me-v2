@@ -9,6 +9,7 @@
 // @grant        GM.setValue
 // @grant        GM.openInTab
 // @grant        GM.closeTab
+// @grant        GM.addValueChangeListener
 // @inject-into  content
 // @run-at       document-end
 // ==/UserScript==
@@ -18,9 +19,12 @@
 
   const STORAGE_KEY = 'memo_me_live_queue_v1';
   const OPEN_TABS_KEY = 'memo_me_managed_chord_tabs_v1';
+  const CLOSE_REQUEST_KEY = 'memo_me_close_busk_tabs_request_v1';
+  const BUSK_MARKER_PARAM = '__memo_me_managed_busk_tab';
   const MEMO_ORIGIN = 'https://pachnasak1-png.github.io';
   const MEMO_HOST = 'pachnasak1-png.github.io';
   const isMemoPage = location.hostname === MEMO_HOST;
+  let isManagedBuskTab = false;
 
   // Register this chord tab with the Memo Me page that opened it.
   if (!isMemoPage && window.opener && !window.opener.closed) {
@@ -172,15 +176,31 @@
       if (!allowed || !['https:', 'http:'].includes(url.protocol)) return;
 
       try {
-        const tab = await GM.openInTab(url.href, false);
-        if (!tab || !Number.isInteger(tab.id)) {
-          console.error('[Memo Me Queue Bridge] openInTab did not return a tab ID:', tab);
-          return;
+        // Busk tabs carry a short-lived marker so only tabs opened by Memo Me
+        // listen for the close signal. The marker is removed from the address
+        // bar as soon as the Busk userscript starts.
+        const isBusk = host === 'busk.town' || host.endsWith('.busk.town');
+        let openUrl = url.href;
+        if (isBusk) {
+          const token = String(Date.now()) + '-' + String(Math.floor(Math.random() * 1000000000));
+          url.searchParams.set(BUSK_MARKER_PARAM, token);
+          openUrl = url.href;
         }
-        const current = await GM.getValue(OPEN_TABS_KEY, []);
-        const tabs = Array.isArray(current) ? current : [];
-        tabs.push({ id: tab.id, url: url.href, requestId: data.requestId || '', openedAt: Date.now() });
-        await GM.setValue(OPEN_TABS_KEY, tabs);
+
+        const tab = await GM.openInTab(openUrl, false);
+
+        // Keep the existing tab-ID tracking for Chordtabs. Busk is closed
+        // from inside each marked Busk tab, not by passing a foreign tab ID.
+        if (!isBusk) {
+          if (!tab || !Number.isInteger(tab.id)) {
+            console.error('[Memo Me Queue Bridge] openInTab did not return a tab ID:', tab);
+            return;
+          }
+          const current = await GM.getValue(OPEN_TABS_KEY, []);
+          const tabs = Array.isArray(current) ? current : [];
+          tabs.push({ id: tab.id, url: url.href, requestId: data.requestId || '', openedAt: Date.now() });
+          await GM.setValue(OPEN_TABS_KEY, tabs);
+        }
       } catch (error) {
         console.error('[Memo Me Queue Bridge] GM.openInTab failed:', error);
       }
@@ -231,8 +251,20 @@
       button.textContent = 'กำลังปิดแท็บ...';
     }
     try {
-      // ปิดแท็บที่เปิดผ่าน GM.openInTab
+      // Keep the existing Chordtabs cleanup path.
       await closeManagedChordTabs(false);
+
+      // Ask only Busk tabs carrying Memo Me's marker to close themselves.
+      // Each tab calls GM.closeTab() locally; no foreign tab ID is used.
+      await GM.setValue(CLOSE_REQUEST_KEY, {
+        requestId: String(Date.now()) + '-' + String(Math.floor(Math.random() * 1000000000)),
+        requestedAt: Date.now()
+      });
+      if (isManagedBuskTab) {
+        GM.closeTab();
+        return;
+      }
+
       // รองรับแท็บรุ่นก่อนที่ยังเปิดผ่าน window.open
       if (window.opener && !window.opener.closed) {
         window.opener.postMessage({
@@ -508,10 +540,41 @@
     window.setInterval(refresh, 1200);
   }
 
+  function startBuskManagedTabCloser() {
+    const host = location.hostname.toLowerCase();
+    if (host !== 'busk.town' && !host.endsWith('.busk.town')) return;
+
+    const currentUrl = new URL(location.href);
+    const marker = currentUrl.searchParams.get(BUSK_MARKER_PARAM);
+    if (!marker) return;
+
+    isManagedBuskTab = true;
+    currentUrl.searchParams.delete(BUSK_MARKER_PARAM);
+    history.replaceState(history.state, '', currentUrl.href);
+
+    if (typeof GM.addValueChangeListener !== 'function') {
+      console.error('[Memo Me Queue Bridge] GM.addValueChangeListener is unavailable; Busk cleanup cannot listen for close requests.');
+      return;
+    }
+
+    let lastRequestId = '';
+    GM.addValueChangeListener(CLOSE_REQUEST_KEY, function (_key, _oldValue, newValue) {
+      if (!newValue || !newValue.requestId || newValue.requestId === lastRequestId) return;
+      lastRequestId = newValue.requestId;
+      try {
+        // This code runs inside the marked Busk tab, so close the current tab.
+        GM.closeTab();
+      } catch (error) {
+        console.error('[Memo Me Queue Bridge] Could not close managed Busk tab:', error);
+      }
+    });
+  }
+
   if (isMemoPage) {
     startMemoTabBridge();
     startPublisher();
   } else {
+    startBuskManagedTabCloser();
     startDisplay();
   }
 })();
