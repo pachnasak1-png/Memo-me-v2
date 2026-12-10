@@ -3088,7 +3088,7 @@ async function loadQueue() {
         ${isOwner || currentRole === 'host'
           ? `
                     ${url
-          ? `<a class="button queue-select-link" target="_blank" rel="opener" href="${escapeHTML(url)}" onclick="playSong('${escapeHTML(song.song_id)}', this)">เลือกเพลงนี้</a>`
+          ? `<a class="button" href="${escapeHTML(url)}" target="_blank" rel="opener" onclick="playSong('${escapeHTML(song.song_id)}', this)" style="display:inline-block;text-decoration:none;text-align:center;">เลือกเพลงนี้</a>`
           : `<button onclick="playSong('${escapeHTML(song.song_id)}', this)">เลือกเพลงนี้</button>`}
             <button class="danger"
               onclick="deleteSong('${escapeHTML(song.song_id)}')">
@@ -3099,18 +3099,49 @@ async function loadQueue() {
       </div>
     `;
   }).join('');
-  }
-}
+
 
 
 // เก็บแท็บคอร์ดที่เปิดจาก Memo Me Live บนอุปกรณ์นี้
 const memoTrackedChordTabs = [];
 const memoTrackedBuskTabs = [];
 
-// ใช้การเปิดลิงก์ปกติของ Safari เพื่อให้แตะแล้วเปิดคอร์ดได้ทันที
-// ไม่ดัก event หรือส่งคำสั่งผ่าน Userscripts เพราะอาจทำให้ Safari ไม่เปิดแท็บ
+window.memoOpenTrackedChordTab = function(url) {
+  if (!url) return null;
+
+  try {
+    const parsedUrl = new URL(url, location.href);
+    const hostname = parsedUrl.hostname.toLowerCase();
+    const isChordtabs = hostname === 'chordtabs.in.th'
+      || hostname.endsWith('.chordtabs.in.th');
+    const isBuskTown = hostname === 'busk.town'
+      || hostname.endsWith('.busk.town');
+
+    if (!['https:', 'http:'].includes(parsedUrl.protocol)
+      || (!isChordtabs && !isBuskTown)) return null;
+
+    // เปิดทันทีภายในจังหวะการแตะของผู้ใช้ เพื่อไม่ให้ Safari บล็อก
+    const tab = window.open(parsedUrl.href, '_blank');
+    if (!tab) return null;
+
+    if (isChordtabs) memoTrackedChordTabs.push(tab);
+    if (isBuskTown) memoTrackedBuskTabs.push(tab);
+
+    return { memoManaged: true, tab: tab };
+  } catch (error) {
+    console.warn('เปิดแท็บคอร์ดไม่สำเร็จ:', error);
+    return null;
+  }
+};
+
 window.openMemoChordLink = function(event) {
-  return true;
+  event.preventDefault();
+  const link = event.currentTarget;
+  const tab = window.memoOpenTrackedChordTab(link.href);
+  if (!tab) {
+    showNotice('เบราว์เซอร์บล็อกการเปิดแท็บคอร์ด กรุณาอนุญาต Pop-up สำหรับเว็บไซต์นี้');
+  }
+  return false;
 };
 
 function closeMemoTrackedChordTabs() {
