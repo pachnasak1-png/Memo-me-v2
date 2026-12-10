@@ -217,17 +217,18 @@
         return 0;
       }
 
+      const validTargets = targets.filter(item => item && Number.isInteger(item.id));
       const results = await Promise.allSettled(
-        targets.filter(item => item && Number.isInteger(item.id))
-          .map(item => GM.closeTab(item.id))
+        validTargets.map(item => GM.closeTab(item.id))
       );
       const failedIds = new Set(
-        results.map((result, index) => result.status === 'rejected' ? targets[index]?.id : null)
+        results.map((result, index) => result.status === 'rejected' ? validTargets[index]?.id : null)
           .filter(Number.isInteger)
       );
-      const remaining = tabs.filter(item =>
-        requestId ? item.requestId !== requestId || failedIds.has(item.id) : failedIds.has(item.id)
-      );
+      const remaining = tabs.filter(item => {
+        const isTarget = requestId ? item && item.requestId === requestId : true;
+        return !isTarget || (Number.isInteger(item?.id) && failedIds.has(item.id));
+      });
       await GM.setValue(OPEN_TABS_KEY, remaining);
 
       const closed = results.filter(item => item.status === 'fulfilled').length;
@@ -249,26 +250,44 @@
       button.textContent = 'กำลังปิดแท็บ...';
     }
     try {
-      // Close any legacy tabs opened through GM.openInTab.
-      await closeManagedChordTabs(false);
-
-      // Marked Chordtabs and Busk tabs poll this shared Userscripts value.
-      // Each marked tab closes itself; the Memo Me main tab is never marked.
-      await GM.setValue(CLOSE_REQUEST_KEY, {
+      // Publish the shared close request first. Every marked Chordtabs/Busk
+      // tab, including the current one, closes itself when it sees this ID.
+      const request = {
         requestId: String(Date.now()) + '-' + String(Math.floor(Math.random() * 1000000000)),
         requestedAt: Date.now()
-      });
-
-      // Preserve the original opener-based cleanup as an additional fallback.
-      if (window.opener && !window.opener.closed) {
-        window.opener.postMessage({
-          memoMeLive: true,
-          action: 'close-chord-tabs'
-        }, MEMO_ORIGIN);
+      };
+      let commandSent = false;
+      try {
+        await GM.setValue(CLOSE_REQUEST_KEY, request);
+        commandSent = true;
+      } catch (error) {
+        console.error('[Memo Me Queue Bridge] Could not write shared close request:', error);
       }
-    } catch (error) {
-      console.error('[Memo Me Queue Bridge] Could not request chord-tab cleanup:', error);
-      alert('ส่งคำสั่งล้างแท็บไม่สำเร็จ กรุณาลองอีกครั้ง');
+
+      // Fallback for tabs opened by the current Memo Me window. Send before
+      // any other tab-closing work so Safari can process the opener message.
+      try {
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage({
+            memoMeLive: true,
+            action: 'close-chord-tabs'
+          }, MEMO_ORIGIN);
+          commandSent = true;
+        }
+      } catch (error) {
+        console.error('[Memo Me Queue Bridge] Could not notify opener:', error);
+      }
+
+      // Close legacy tabs opened through GM.openInTab, if any remain.
+      try {
+        await closeManagedChordTabs(false);
+      } catch (error) {
+        console.error('[Memo Me Queue Bridge] Legacy tab cleanup failed:', error);
+      }
+
+      if (!commandSent) {
+        alert('ส่งคำสั่งล้างแท็บไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ของ Userscripts');
+      }
     } finally {
       if (button && document.contains(button)) {
         button.disabled = false;
@@ -537,23 +556,49 @@
     window.setInterval(refresh, 1200);
   }
 
-  // Memo Me V3 opens chord pages programmatically with window.open(),
-  // so decorate that URL here (a click-on-anchor listener cannot see it).
+  // Memo Me V3 opens chord pages with page-world window.open(). This
+  // userscript runs in Userscripts' isolated content world, so the wrapper
+  // must be injected into the page's JavaScript world to intercept those calls.
   function startMemoWindowOpenMarker() {
     if (!isMemoPage) return;
-    const nativeOpen = window.open;
-    window.open = function (url, target, features) {
-      let nextUrl = url;
-      try {
-        const parsed = new URL(String(url), location.href);
-        if (isAllowedChordHost(parsed.hostname)) {
-          const token = String(Date.now()) + '-' + String(Math.floor(Math.random() * 1000000000));
-          parsed.searchParams.set(MANAGED_CHORD_MARKER_PARAM, token);
-          nextUrl = parsed.href;
-        }
-      } catch (_) {}
-      return nativeOpen.call(window, nextUrl, target, features);
-    };
+
+    function memoPageOpenMarkerBridge() {
+      const markerParam = '__memo_me_managed_chord_tab';
+      function isAllowedChordHost(hostname) {
+        const host = hostname.toLowerCase();
+        return host === 'chordtabs.in.th' || host.endsWith('.chordtabs.in.th')
+          || host === 'busk.town' || host.endsWith('.busk.town');
+      }
+
+      const nativeOpen = window.open;
+      if (nativeOpen && nativeOpen.__memoMeManagedChordMarker === true) return;
+
+      function markedOpen(url, target, features) {
+        let nextUrl = url;
+        try {
+          const parsed = new URL(String(url), window.location.href);
+          if (isAllowedChordHost(parsed.hostname)) {
+            const token = String(Date.now()) + '-' + String(Math.floor(Math.random() * 1000000000));
+            parsed.searchParams.set(markerParam, token);
+            nextUrl = parsed.href;
+          }
+        } catch (_) {}
+        return nativeOpen.call(window, nextUrl, target, features);
+      }
+
+      markedOpen.__memoMeManagedChordMarker = true;
+      window.open = markedOpen;
+    }
+
+    // Userscripts uses this closed-shadow script injection technique for
+    // page-world execution while keeping GM APIs in the content world.
+    const host = document.createElement('div');
+    host.style.display = 'none';
+    const shadowRoot = host.attachShadow({ mode: 'closed' });
+    const script = document.createElement('script');
+    script.textContent = '(' + memoPageOpenMarkerBridge.toString() + ')();';
+    shadowRoot.append(script);
+    (document.body || document.head || document.documentElement).append(host);
   }
 
   function isAllowedChordHost(hostname) {
@@ -586,7 +631,7 @@
   }
 
   function startManagedChordTabCloser() {
-    if (isMemoPage || !isAllowedChordHost(location.hostname)) return;
+    if (isMemoPage || !isAllowedChordHost(location.hostname)) return Promise.resolve();
 
     const currentUrl = new URL(location.href);
     const marker = currentUrl.searchParams.get(MANAGED_CHORD_MARKER_PARAM);
@@ -620,7 +665,7 @@
 
     // Capture the current request so an old cleanup command cannot close a
     // newly opened chord tab.
-    GM.getValue(CLOSE_REQUEST_KEY, null).then(request => {
+    return GM.getValue(CLOSE_REQUEST_KEY, null).then(request => {
       lastRequestId = request && request.requestId ? request.requestId : '';
       window.setInterval(checkCloseRequest, 700);
     }).catch(error => {
@@ -634,7 +679,8 @@
     startMemoTabBridge();
     startPublisher();
   } else {
-    startManagedChordTabCloser();
-    startDisplay();
+    // Initialize the shared-request baseline before showing the clear button,
+    // preventing a very fast tap from being mistaken for an old request.
+    Promise.resolve(startManagedChordTabCloser()).finally(startDisplay);
   }
 })();
