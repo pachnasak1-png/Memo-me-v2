@@ -21,8 +21,11 @@ button.secondary{background:#35435a}
 button:disabled{opacity:.5;cursor:not-allowed}
 .hidden{display:none!important}
 #notice{padding:13px 16px;margin-bottom:16px;border-radius:12px;background:#142b43;border:1px solid #2874a5;color:#e0f2fe;white-space:pre-wrap}
-.owner-row{display:grid;grid-template-columns:minmax(180px,1.5fr) minmax(150px,1fr) minmax(235px,max-content);gap:10px;align-items:center;padding:13px 0;border-bottom:1px solid #2b3850}
-.owner-note{grid-column:1/-1;margin-top:-4px}
+.owner-row{display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:13px 0;border-bottom:1px solid #2b3850}
+.owner-note{display:block;width:100%;margin:0;padding-top:2px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.actions select{flex:1 1 180px;width:auto;min-width:0}
+.actions button{flex:0 0 auto;margin:0}
 .owner-row:last-child{border-bottom:0}
 .owner-email{font-weight:700;overflow-wrap:anywhere}
 .owner-meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
@@ -48,7 +51,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .audit-pagination{display:flex;gap:8px;align-items:center}
 .audit-pagination button{margin:0}
 
-@media(max-width:700px){body{padding:12px}.card{padding:15px}.owner-row{grid-template-columns:1fr;gap:7px}.owner-note{grid-column:1;margin-top:0}.actions{flex-wrap:wrap}.actions select{flex:1}}
+@media(max-width:700px){body{padding:12px}.card{padding:15px}.owner-row{gap:8px}.actions{flex-wrap:wrap}.actions select{flex:1 1 150px;width:auto}}
 </style>
 </head>
 <body>
