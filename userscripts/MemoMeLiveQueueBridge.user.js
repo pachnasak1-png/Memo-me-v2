@@ -250,22 +250,9 @@
       button.textContent = 'กำลังปิดแท็บ...';
     }
     try {
-      // Publish the shared close request first. Every marked Chordtabs/Busk
-      // tab, including the current one, closes itself when it sees this ID.
-      const request = {
-        requestId: String(Date.now()) + '-' + String(Math.floor(Math.random() * 1000000000)),
-        requestedAt: Date.now()
-      };
-      let commandSent = false;
-      try {
-        await GM.setValue(CLOSE_REQUEST_KEY, request);
-        commandSent = true;
-      } catch (error) {
-        console.error('[Memo Me Queue Bridge] Could not write shared close request:', error);
-      }
-
-      // Fallback for tabs opened by the current Memo Me window. Send before
-      // any other tab-closing work so Safari can process the opener message.
+      // Notify the opener synchronously before awaiting storage. If Safari
+      // closes this tab quickly, the main Memo Me page still receives the
+      // request and closes the tabs it tracked through window.open().
       try {
         if (window.opener && !window.opener.closed) {
           window.opener.postMessage({
@@ -276,6 +263,19 @@
         }
       } catch (error) {
         console.error('[Memo Me Queue Bridge] Could not notify opener:', error);
+      }
+
+      // Publish the shared close request. Every marked Chordtabs/Busk tab,
+      // including this one, closes itself when it sees this request ID.
+      const request = {
+        requestId: String(Date.now()) + '-' + String(Math.floor(Math.random() * 1000000000)),
+        requestedAt: Date.now()
+      };
+      try {
+        await GM.setValue(CLOSE_REQUEST_KEY, request);
+        commandSent = true;
+      } catch (error) {
+        console.error('[Memo Me Queue Bridge] Could not write shared close request:', error);
       }
 
       // Close legacy tabs opened through GM.openInTab, if any remain.
