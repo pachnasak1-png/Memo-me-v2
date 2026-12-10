@@ -3088,7 +3088,7 @@ async function loadQueue() {
         ${isOwner || currentRole === 'host'
           ? `
                     ${url
-          ? `<a class="button" href="${escapeHTML(url)}" onclick="openMemoChordLink(event); playSong('${escapeHTML(song.song_id)}', this)" style="display:inline-block;text-decoration:none;text-align:center;">เลือกเพลงนี้</a>`
+          ? `<a class="button" href="${escapeHTML(url)}" target="_blank" rel="opener" onclick="playSong('${escapeHTML(song.song_id)}', this)" style="display:inline-block;text-decoration:none;text-align:center;">เลือกเพลงนี้</a>`
           : `<button onclick="playSong('${escapeHTML(song.song_id)}', this)">เลือกเพลงนี้</button>`}
             <button class="danger"
               onclick="deleteSong('${escapeHTML(song.song_id)}')">
