@@ -2407,6 +2407,31 @@ let inviteToken = null;
 let roomChannel = null;
 let memberCheckInterval = null;
 
+// เก็บเฉพาะรหัสห้อง แยกตามบัญชี Supabase ของอุปกรณ์นี้
+function activeRoomStorageKey() {
+  return currentUser?.id ? 'memo_me_active_room:' + currentUser.id : null;
+}
+
+function saveActiveRoomForCurrentUser(roomId) {
+  const key = activeRoomStorageKey();
+  if (!key || !roomId || isOwner) return;
+  try {
+    localStorage.setItem(key, roomId);
+  } catch (error) {
+    console.warn('บันทึกห้องสำหรับกู้คืนไม่สำเร็จ:', error);
+  }
+}
+
+function clearActiveRoomForCurrentUser() {
+  const key = activeRoomStorageKey();
+  if (!key) return;
+  try {
+    localStorage.removeItem(key);
+  } catch (error) {
+    console.warn('ล้างข้อมูลห้องที่บันทึกไว้ไม่สำเร็จ:', error);
+  }
+}
+
 function showNotice(message) {
   const el = document.getElementById('notice');
   if (el) el.textContent = message;
@@ -2575,6 +2600,7 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
     roomChannel = null;
   }
 
+  clearActiveRoomForCurrentUser();
   await supabase.auth.signOut();
 
   currentUser = null;
@@ -2689,6 +2715,7 @@ async function joinRoom() {
   isOwner = ownerAccess.owner;
   isSuperAdmin = ownerAccess.superAdmin;
   currentRole = isOwner ? 'owner' : (result.role || 'member');
+  if (!isOwner) saveActiveRoomForCurrentUser(currentRoom);
   if (!currentRoom) {
     showNotice('เข้าห้องแล้ว แต่ไม่พบรหัสห้องในผลลัพธ์');
     console.log('join_memo_room result:', data);
@@ -2805,8 +2832,54 @@ async function copyInvite() {
 document.getElementById('copyInviteBtn')
   .addEventListener('click', copyInvite);
 
+async function restoreMemberRoomAfterRefresh() {
+  if (!currentUser || isOwner) return false;
+
+  const key = activeRoomStorageKey();
+  if (!key) return false;
+
+  let savedRoomId = null;
+  try {
+    savedRoomId = localStorage.getItem(key);
+  } catch (error) {
+    console.warn('อ่านข้อมูลห้องเดิมไม่สำเร็จ:', error);
+    showNotice('อ่านข้อมูลห้องเดิมไม่สำเร็จ กรุณารีเฟรชอีกครั้ง');
+    return true;
+  }
+
+  if (!savedRoomId) return false;
+
+  // ตรวจสิทธิ์จากฐานข้อมูลทุกครั้ง ห้ามใช้ role ที่เก็บไว้ในเครื่องเป็นหลักฐาน
+  const { data: role, error } = await supabase.rpc('get_memo_my_role', {
+    p_room_id: savedRoomId
+  });
+
+  if (error) {
+    console.error('กู้คืนห้องเดิมไม่สำเร็จ:', error);
+    showNotice('ตรวจสอบห้องเดิมไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชอีกครั้ง');
+    return true;
+  }
+
+  if (role !== 'member' && role !== 'host') {
+    // ไม่พบสมาชิก active หรือห้องไม่ได้เปิดแล้ว จึงล้างข้อมูลกู้คืน
+    clearActiveRoomForCurrentUser();
+    return false;
+  }
+
+  currentRoom = savedRoomId;
+  currentMember = null;
+  currentRole = role;
+
+  showNotice('กำลังกลับเข้าสู่ห้องเดิม...');
+  await enterRoom(savedRoomId, false);
+  return true;
+}
+
 async function checkInitialSession() {
   await checkLogin();
+
+  const restored = await restoreMemberRoomAfterRefresh();
+  if (restored) return;
 
   const params = new URLSearchParams(location.search);
   const token = params.get('join');
@@ -3613,6 +3686,7 @@ async function refreshMyRole() {
       await supabase.removeChannel(oldChannel);
     }
 
+    clearActiveRoomForCurrentUser();
     currentRoom = null;
     currentMember = null;
     currentRole = 'member';
