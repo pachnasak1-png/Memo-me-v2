@@ -3923,12 +3923,12 @@ document.getElementById('clearRoundBtn')
     }
 
     if (!confirm(
-      'ยืนยันจบรอบ? เพลงและประวัติจะถูกล้าง สมาชิกและ Host จะถูกนำออก และสร้าง QR Code ใหม่ สมาชิกเดิมกลับเข้ารอบใหม่ได้'
+      'ยืนยันจบรอบ? เพลงและประวัติจะถูกล้าง แต่สมาชิกและ Host จะยังอยู่ในห้อง และ QR Code เดิมยังใช้ได้'
     )) {
       return;
     }
 
-    const { data: newToken, error } = await supabase.rpc('end_memo_round', {
+    const { data: result, error } = await supabase.rpc('end_memo_round', {
       p_room_id: currentRoom
     });
 
@@ -3937,39 +3937,18 @@ document.getElementById('clearRoundBtn')
       return;
     }
 
-    if (!newToken) {
-      showNotice('จบรอบไม่สำเร็จ: ไม่ได้รับ QR Code ใหม่');
+    if (result !== 'ROUND_CLEARED') {
+      showNotice('จบรอบไม่สำเร็จ: ผลการล้างคิวไม่ถูกต้อง');
       return;
     }
 
-    inviteToken = newToken;
-
-    // จบรอบสำเร็จแล้ว ปิดเฉพาะแท็บคอร์ดที่เปิดจาก Memo Me Live บนอุปกรณ์นี้
+    // ล้างเฉพาะเพลงและประวัติ ไม่เปลี่ยนสมาชิก Host หรือ QR Code
     const closedChordTabs = closeMemoTrackedChordTabs();
 
-    const qr = document.getElementById('qrcode');
-    qr.innerHTML = '';
-
-    const inviteURL =
-      location.origin + location.pathname + '?join=' +
-      encodeURIComponent(inviteToken);
-
-    document.getElementById('inviteText').textContent = inviteURL;
-
-    if (window.QRCode) {
-      new QRCode(qr, {
-        text: inviteURL,
-        width: 180,
-        height: 180
-      });
-    }
-
-    showNotice('จบรอบแล้ว ล้างเพลงและประวัติ นำสมาชิกออกเรียบร้อย พร้อม QR Code ใหม่' +
+    showNotice('จบรอบแล้ว ล้างเพลงและประวัติเรียบร้อย สมาชิกและ Host ยังอยู่ในห้อง และ QR Code เดิมยังใช้ได้' +
       (closedChordTabs ? ' ปิดแท็บคอร์ดแล้ว ' + closedChordTabs + ' แท็บ' : ''));
     await refreshAll();
-    await loadMembers();
     await sendRoomEvent('queue_changed');
-    await sendRoomEvent('members_changed');
   });
 
 window.playSong = playSong;
