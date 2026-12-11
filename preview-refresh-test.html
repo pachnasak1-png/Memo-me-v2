@@ -2833,10 +2833,17 @@ document.getElementById('copyInviteBtn')
   .addEventListener('click', copyInvite);
 
 async function restoreMemberRoomAfterRefresh() {
-  if (!currentUser || isOwner) return false;
+  if (isOwner) return false;
+  if (!currentUser) {
+    showNotice('ตรวจสอบ Preview: ไม่พบ Supabase session หลัง Refresh');
+    return false;
+  }
 
   const key = activeRoomStorageKey();
-  if (!key) return false;
+  if (!key) {
+    showNotice('ตรวจสอบ Preview: ไม่พบรหัสผู้ใช้สำหรับอ่านห้องที่บันทึกไว้');
+    return false;
+  }
 
   let savedRoomId = null;
   try {
@@ -2847,7 +2854,10 @@ async function restoreMemberRoomAfterRefresh() {
     return true;
   }
 
-  if (!savedRoomId) return false;
+  if (!savedRoomId) {
+    showNotice('ตรวจสอบ Preview: พบ session แต่ไม่พบรหัสห้องใน localStorage');
+    return false;
+  }
 
   // ตรวจสิทธิ์จากฐานข้อมูลทุกครั้ง ห้ามใช้ role ที่เก็บไว้ในเครื่องเป็นหลักฐาน
   const { data: role, error } = await supabase.rpc('get_memo_my_role', {
@@ -2861,6 +2871,7 @@ async function restoreMemberRoomAfterRefresh() {
   }
 
   if (role !== 'member' && role !== 'host') {
+    showNotice('ตรวจสอบ Preview: พบห้องที่บันทึกไว้ แต่ RPC ส่งสถานะกลับมาเป็น ' + String(role));
     // ไม่พบสมาชิก active หรือห้องไม่ได้เปิดแล้ว จึงล้างข้อมูลกู้คืน
     clearActiveRoomForCurrentUser();
     return false;
