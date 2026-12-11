@@ -3299,7 +3299,7 @@ async function loadQueue() {
         title, artist, source, url
       });
       if (result.duplicate) {
-        showNotice('เพลงนี้อยู่ในคิวแล้ว');
+        alert('เพลงนี้อยู่ในคิวแล้ว');
         button.disabled = false;
         return;
       }
@@ -3901,7 +3901,7 @@ document.getElementById('addSongBtn').addEventListener('click', async () => {
   });
 
   if (result.duplicate) {
-    alert('เพลงนี้อยู่ในคิวแล้ว');
+    showNotice('เพลงนี้อยู่ในคิวแล้ว');
     return;
   }
 
