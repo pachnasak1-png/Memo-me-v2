@@ -2042,6 +2042,8 @@ header h1 {
         window.memoHideGoogleSearchPopup();
         return;
       }
+      // คลิกปุ่มใด ๆ ภายในแถวผลค้นหาไม่ควรปิด popup
+      if (event.target.closest && event.target.closest('#songSearchResults .custom-song-actions')) return;
       // ปุ่มเพิ่มเพลงที่ซ่อนอยู่ถูกเรียกด้วย .click() จากผลค้นหา
       // อย่ามองว่าเป็นการคลิกนอก popup เพราะต้องเก็บผลค้นหาไว้แสดงข้อความใต้เพลง
       if (event.target.id === 'addSongBtn' && window.memoGoogleResultFeedbackTarget) return;
