@@ -3220,9 +3220,20 @@ async function addSongToQueueIfNotDuplicate({ title, artist, source, url }) {
 
     if (queueError) return { error: queueError };
 
+    const normalizeSongText = value =>
+      String(value || '').trim().toLowerCase().replace(/\\s+/g, ' ');
+
+    const normalizedTitle = normalizeSongText(title);
+    const normalizedArtist = normalizeSongText(artist);
+
     const alreadyQueued = (queueSongs || []).some(song =>
-      song.status === 'queued' &&
-      normalizeMemoChordUrl(song.chord_url) === normalizedUrl
+      song.status === 'queued' && (
+        normalizeMemoChordUrl(song.chord_url) === normalizedUrl ||
+        (
+          normalizeSongText(song.song_title) === normalizedTitle &&
+          normalizeSongText(song.artist) === normalizedArtist
+        )
+      )
     );
 
     if (alreadyQueued) return { duplicate: true };
@@ -3299,7 +3310,7 @@ async function loadQueue() {
         title, artist, source, url
       });
       if (result.duplicate) {
-        showNotice('เพลงนี้อยู่ในคิวแล้ว');
+        alert('เพลงนี้อยู่ในคิวแล้ว');
         button.disabled = false;
         return;
       }
@@ -3901,7 +3912,7 @@ document.getElementById('addSongBtn').addEventListener('click', async () => {
   });
 
   if (result.duplicate) {
-    showNotice('เพลงนี้อยู่ในคิวแล้ว');
+    alert('เพลงนี้อยู่ในคิวแล้ว');
     return;
   }
 
