@@ -2123,8 +2123,12 @@ header h1 {
           addButton.type = 'button';
           addButton.textContent = 'ส่งเข้าคิว';
 
+          const feedback = document.createElement('div');
+          feedback.className = 'custom-song-add-feedback';
+          feedback.style.cssText = 'display:none;margin-top:7px;color:#7dd3fc;font-size:13px;font-weight:600;';
+
           addButton.addEventListener('click', function() {
-            window.memoHideGoogleSearchPopup();
+            window.memoGoogleResultFeedbackTarget = feedback;
 
             document.getElementById('songTitle').value =
               result.titleNoFormatting || result.title;
@@ -2140,14 +2144,14 @@ header h1 {
             }
 
             document.getElementById('addSongBtn').click();
-            window.memoClearGoogleSearchInput();
           });
 
-                    actions.appendChild(openLink);
+          actions.appendChild(openLink);
           actions.appendChild(addButton);
           item.appendChild(title);
           item.appendChild(urlText);
           item.appendChild(actions);
+          item.appendChild(feedback);
           popup.appendChild(item);
         });
 
@@ -2435,6 +2439,17 @@ function clearActiveRoomForCurrentUser() {
 function showNotice(message) {
   const el = document.getElementById('notice');
   if (el) el.textContent = message;
+}
+
+function showSongAddFeedback(message) {
+  const target = window.memoGoogleResultFeedbackTarget;
+  if (target && target.isConnected) {
+    target.textContent = message;
+    target.style.display = 'block';
+    window.memoGoogleResultFeedbackTarget = null;
+    return;
+  }
+  showNotice(message);
 }
 
 function showElement(id, visible) {
@@ -3933,12 +3948,12 @@ document.getElementById('addSongBtn').addEventListener('click', async () => {
   });
 
   if (result.duplicate) {
-    showNotice('เพลงนี้อยู่ในคิวแล้ว');
+    showSongAddFeedback('เพลงนี้อยู่ในคิวแล้ว');
     return;
   }
 
   if (result.error) {
-    showNotice('เพิ่มเพลงไม่สำเร็จ: ' + result.error.message);
+    showSongAddFeedback('เพิ่มเพลงไม่สำเร็จ: ' + result.error.message);
     return;
   }
 
@@ -3946,7 +3961,7 @@ document.getElementById('addSongBtn').addEventListener('click', async () => {
   document.getElementById('artist').value = '';
   document.getElementById('chordUrl').value = '';
 
-  showNotice('เพิ่มเพลงเข้าคิวแล้ว');
+  showSongAddFeedback('เพิ่มเพลงเข้าคิวแล้ว');
   await refreshAll();
   await sendRoomEvent('queue_changed');
 });
