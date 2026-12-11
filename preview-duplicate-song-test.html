@@ -2123,60 +2123,27 @@ header h1 {
           addButton.type = 'button';
           addButton.textContent = 'ส่งเข้าคิว';
 
-          const addFeedback = document.createElement('div');
-          addFeedback.className = 'memo-song-add-feedback';
-          addFeedback.setAttribute('role', 'status');
-          addFeedback.style.cssText = 'display:none;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:600;background:rgba(15,23,42,.96);color:#fde68a;border:1px solid rgba(251,191,36,.45);';
-          item.appendChild(addFeedback);
+          addButton.addEventListener('click', function() {
+            window.memoHideGoogleSearchPopup();
 
-          addButton.addEventListener('click', async function() {
-            if (addButton.disabled) return;
-            if (!currentRoom || (!isOwner && currentRole !== 'host')) {
-              addFeedback.textContent = 'เฉพาะ Owner หรือ Host ที่ได้รับอนุมัติเท่านั้น';
-              addFeedback.style.display = 'block';
-              return;
+            document.getElementById('songTitle').value =
+              result.titleNoFormatting || result.title;
+            document.getElementById('artist').value = '';
+            document.getElementById('chordUrl').value = result.url;
+
+            if (result.url.includes('busk.town')) {
+              document.getElementById('source').value = 'Busk Town';
+            } else if (result.url.includes('chordtabs.in.th')) {
+              document.getElementById('source').value = 'Chordtabs';
+            } else {
+              document.getElementById('source').value = 'Google';
             }
 
-            addButton.disabled = true;
-            addFeedback.style.display = 'block';
-            addFeedback.style.color = '#e0f2fe';
-            addFeedback.textContent = 'กำลังตรวจสอบเพลง...';
-
-            const titleText = result.titleNoFormatting || result.title;
-            let sourceText = 'Google';
-            if (result.url.includes('busk.town')) sourceText = 'Busk Town';
-            else if (result.url.includes('chordtabs.in.th')) sourceText = 'Chordtabs';
-
-            const outcome = await addSongToQueueIfNotDuplicate({
-              title: titleText,
-              artist: '',
-              source: sourceText,
-              url: result.url
-            });
-
-            if (outcome.duplicate) {
-              addFeedback.textContent = 'เพลงนี้อยู่ในคิวแล้ว';
-              addFeedback.style.color = '#fde68a';
-              addButton.disabled = false;
-              return;
-            }
-
-            if (outcome.error) {
-              addFeedback.textContent = 'เพิ่มเพลงไม่สำเร็จ: ' + outcome.error.message;
-              addFeedback.style.color = '#fca5a5';
-              addButton.disabled = false;
-              return;
-            }
-
-            addFeedback.textContent = 'เพิ่มเพลงเข้าคิวแล้ว';
-            addFeedback.style.color = '#86efac';
+            document.getElementById('addSongBtn').click();
             window.memoClearGoogleSearchInput();
-            await refreshAll();
-            await sendRoomEvent('queue_changed');
-            addButton.textContent = 'เพิ่มแล้ว';
           });
 
-          actions.appendChild(openLink);
+                    actions.appendChild(openLink);
           actions.appendChild(addButton);
           item.appendChild(title);
           item.appendChild(urlText);
