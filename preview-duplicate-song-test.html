@@ -2042,6 +2042,9 @@ header h1 {
         window.memoHideGoogleSearchPopup();
         return;
       }
+      // ปุ่มเพิ่มเพลงที่ซ่อนอยู่ถูกเรียกด้วย .click() จากผลค้นหา
+      // อย่ามองว่าเป็นการคลิกนอก popup เพราะต้องเก็บผลค้นหาไว้แสดงข้อความใต้เพลง
+      if (event.target.id === 'addSongBtn' && window.memoGoogleResultFeedbackTarget) return;
       if (popup.contains(event.target)) return;
       if (event.target.closest && event.target.closest('.gsc-search-box')) return;
       popup.classList.add('memo-search-popup-hidden');
