@@ -3201,7 +3201,7 @@ async function loadQueue() {
             </span>
             <span class="history-song-name" title="${escapeHTML(song.song_title)}${song.artist ? ' – ' + escapeHTML(song.artist) : ''}">${escapeHTML(song.song_title)}${song.artist ? ' – ' + escapeHTML(song.artist) : ''}</span>
             <span class="history-actions">
-              ${url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">เปิดคอร์ด</a>` : ''}
+              ${url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" onclick="return openMemoChordLink(event)">เปิดคอร์ด</a>` : ''}
               ${canAddFromHistory && url ? `<button type="button" data-history-queue data-title="${escapeHTML(song.song_title)}" data-artist="${escapeHTML(song.artist || '')}" data-source="${escapeHTML(song.source || 'อื่น ๆ')}" data-url="${escapeHTML(url)}">ส่งเข้าคิว</button>` : ''}
             </span>
           </div>
