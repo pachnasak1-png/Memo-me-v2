@@ -1,0 +1,4142 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MemoMe Live</title>
+<style>
+  /* ใช้ system font เพื่อไม่ให้หน้าเว็บรอ Google Fonts ตอนเริ่มโหลด */
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #0b0f19;
+  --panel: #151c2b;
+  --panel-soft: #1c2638;
+  --border: #2b3850;
+  --primary: #55c7f7;
+  --text: #f3f6fc;
+  --muted: #9ba9bd;
+  --success: #21c7a8;
+  --danger: #ef5267;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background:
+    radial-gradient(ellipse at top, #18263b 0%, #0b0f19 65%);
+  color: var(--text);
+  font-family: 'IBM Plex Sans Thai', sans-serif;
+  line-height: 1.55;
+}
+
+.container {
+  max-width: 820px;
+  margin: auto;
+}
+
+header {
+  text-align: center;
+  padding: 28px 10px;
+}
+
+header h1 {
+  margin: 0;
+  color: var(--primary);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: .5px;
+}
+
+header p {
+  color: #b8c9e2;
+text-shadow: 0 0 10px rgba(56, 189, 248, 0.12);
+  margin-top: 8px;
+}
+
+.card {
+  background: linear-gradient(145deg, #192235, #131a28);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+}
+
+/* ===== PREMIUM GLOBAL H2 ===== */
+
+h2 {
+  font-size: 19px;
+  margin-top: 0;
+  color: #7dd3fc;
+  font-weight: 750;
+  text-shadow:
+    0 0 10px rgba(56, 189, 248, 0.16),
+    0 0 16px rgba(124, 58, 237, 0.10);
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 14px;
+  margin: 7px 0 12px;
+  border-radius: 10px;
+  border: 1px solid #394861;
+  background: #0e1522;
+  color: white;
+  font-size: 16px;
+  outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(85,199,247,.12);
+}
+
+input::placeholder, textarea::placeholder {
+  color: #75849a;
+}
+
+button {
+  padding: 12px 18px;
+  margin: 4px 3px 4px 0;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #249bd0, #2874bd);
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+button:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+button.secondary {
+  background: #35435a;
+}
+
+button.danger {
+  background: #b83e50;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.small {
+  color: #a9bdd8;
+  font-size: 13px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+
+#notice {
+  padding: 15px 18px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  background:
+    linear-gradient(120deg, rgba(20, 48, 78, 0.88), rgba(25, 35, 72, 0.82));
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #e0f2fe;
+  white-space: pre-wrap;
+  box-shadow:
+    0 5px 18px rgba(0, 0, 0, 0.20),
+    0 0 14px rgba(56, 189, 248, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+
+
+.song {
+  position: relative;
+  padding: 15px;
+  margin: 10px 0;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(124, 58, 237, 0.12), transparent 55%),
+    linear-gradient(145deg, rgba(25, 45, 72, 0.82), rgba(12, 25, 48, 0.88));
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  box-shadow:
+    0 5px 16px rgba(0, 0, 0, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+
+.song-title {
+  font-weight: bold;
+  color: #f4f7ff;
+}
+
+.song-meta {
+  color: #a9bdd8;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+#currentSong {
+  padding: 4px 8px 8px;
+  background: transparent !important;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+  color: #e4fffb;
+}
+
+.current-song-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 7px;
+  margin-top: 7px;
+}
+
+.current-song-actions a {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.current-song-actions button {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 6px 9px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+#qrcode {
+  background: #ffffff;
+  display: inline-block;
+  padding: 14px;
+  margin: 14px 0;
+  border: 2px solid rgba(56, 189, 248, 0.75);
+  border-radius: 16px;
+  box-shadow:
+    0 0 18px rgba(56, 189, 248, 0.22),
+    0 0 24px rgba(124, 58, 237, 0.14),
+    0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+
+a {
+  color: var(--primary);
+  overflow-wrap: anywhere;
+}
+
+a:hover {
+  color: #b5eaff;
+}
+
+hr {
+  border: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(56, 189, 248, 0.75),
+    rgba(139, 92, 246, 0.75),
+    transparent
+  );
+  margin: 20px 0;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.18);
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  header {
+    padding: 20px 8px;
+  }
+
+  header h1 {
+    font-size: 25px;
+  }
+
+  .card {
+    padding: 16px;
+    border-radius: 13px;
+  }
+
+  button {
+    padding: 11px 14px;
+  }
+}
+/* ===== MEMO ME LIVE V3 | iPAD PORTRAIT DESIGN ===== */
+
+:root {
+  --bg: #080e1b;
+  --panel: #121d30;
+  --panel2: #192840;
+  --line: #293b56;
+  --accent: #38bdf8;
+  --text: #f1f5f9;
+  --muted: #9aabc2;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(37, 99, 235, 0.42) 0%, transparent 34%),
+    radial-gradient(ellipse at 88% 24%, rgba(124, 58, 237, 0.34) 0%, transparent 32%),
+    radial-gradient(ellipse at 52% 82%, rgba(8, 145, 178, 0.18) 0%, transparent 42%),
+    linear-gradient(135deg, #050914 0%, #0a1428 42%, #10102a 72%, #060b18 100%) !important;
+  color: var(--text);
+  font-family: 'IBM Plex Sans Thai', sans-serif;
+  padding: 22px 18px 40px;
+}
+
+.container {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+header {
+  padding: 30px 14px 26px;
+  text-align: center;
+}
+
+header h1 {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: #7dd3fc;
+}
+
+header p {
+  color: #b8c9e2;
+text-shadow: 0 0 10px rgba(56, 189, 248, 0.12);
+  font-size: 16px;
+}
+
+.card {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(139, 92, 246, 0.25), transparent 48%),
+    radial-gradient(ellipse at 0% 100%, rgba(14, 165, 233, 0.12), transparent 48%),
+    linear-gradient(145deg, #1b3152 0%, #111f38 48%, #0b162a 100%) !important;
+  border: 1px solid rgba(96, 165, 250, 0.42);
+  border-top: 3px solid #38bdf8;
+  border-radius: 22px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.48),
+    0 0 28px rgba(56, 189, 248, 0.16),
+    0 0 18px rgba(139, 92, 246, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+}
+
+h2 {
+  color: #7dd3fc;
+  font-size: 21px;
+  font-weight: 750;
+  margin-top: 0;
+}
+
+/* ===== PREMIUM GLOBAL H3 ===== */
+
+h3 {
+  color: #c4b5fd;
+  font-size: 17px;
+  font-weight: 700;
+  text-shadow:
+    0 0 8px rgba(139, 92, 246, 0.18),
+    0 0 14px rgba(56, 189, 248, 0.10);
+}
+input, select {
+  width: 100%;
+  min-height: 54px;
+  padding: 14px 16px;
+  margin: 7px 0 12px;
+  border-radius: 12px;
+  border: 1px solid #344967;
+  background: #0b1526;
+  color: white;
+  font-size: 17px;
+}
+
+button {
+  min-height: 50px;
+  padding: 13px 20px;
+  margin: 6px 5px 6px 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  border: 0;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #34445d;
+}
+
+button.danger {
+  background: #be3854;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+#notice {
+  border: 1px solid #28577b;
+  border-radius: 14px;
+  padding: 15px;
+  background: #102b43;
+  color: #c9edff;
+  margin-bottom: 18px;
+}
+
+#currentSong {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0;
+  padding: 4px 8px 8px;
+  min-height: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: #e4fffb;
+}
+
+
+.song {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(124, 58, 237, 0.12), transparent 55%),
+    linear-gradient(145deg, rgba(25, 45, 72, 0.82), rgba(12, 25, 48, 0.88));
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  border-radius: 14px;
+  padding: 17px;
+  margin: 12px 0;
+  box-shadow:
+    0 5px 16px rgba(0, 0, 0, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+
+.song-title {
+  font-size: 18px;
+}
+
+.song-meta {
+  color: #a9bdd8;
+  margin-top: 8px;
+}
+
+#qrcode {
+  border-radius: 12px;
+  padding: 12px;
+  background: white;
+  width: fit-content;
+}
+
+a {
+  color: #7dd3fc;
+  overflow-wrap: anywhere;
+}
+
+.small {
+  color: #a9bdd8;
+  font-size: 14px;
+}
+
+hr {
+  border: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(56, 189, 248, 0.75),
+    rgba(139, 92, 246, 0.75),
+    transparent
+  );
+  margin: 22px 0;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.18);
+}
+
+/* iPad portrait */
+@media (min-width: 700px) and (orientation: portrait) {
+  body {
+    padding: 28px 30px 50px;
+  }
+
+  .container {
+    max-width: 760px;
+  }
+
+  .card {
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+
+  button {
+    min-height: 56px;
+    font-size: 17px;
+    padding: 15px 22px;
+  }
+
+  input, select {
+    min-height: 58px;
+    font-size: 18px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 699px) {
+  body {
+    padding: 12px;
+  }
+
+  .card {
+    padding: 17px;
+    border-radius: 15px;
+  }
+
+  header h1 {
+    font-size: 26px;
+  }
+
+  button {
+    max-width: 100%;
+  }
+}
+/* ===== MEMO ME LIVE V3 | ROOM LAYOUT ===== */
+
+.owner-panel,
+.host-panel,
+.member-panel,
+.playing-panel,
+.queue-panel {
+  background: rgba(8, 20, 38, 0.55);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  margin: 18px 0;
+}
+
+.owner-invite,
+.owner-requests,
+.owner-members {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 14px 0;
+}
+  /* ===== PREMIUM GLASS QUEUE ===== */
+.queue-panel {
+  background: rgba(12, 25, 48, 0.38);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(125, 180, 255, 0.32);
+  border-radius: 18px;
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ===== PREMIUM MANUAL SONG FORM ===== */
+
+.song-form {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 4px 2px 6px;
+}
+
+.song-form label {
+  color: #bae6fd;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 10px;
+  letter-spacing: 0.2px;
+}
+
+.song-form input,
+.song-form select {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: rgba(8, 20, 38, 0.82) !important;
+  border: 1px solid rgba(96, 165, 250, 0.38);
+}
+
+.song-form input:focus,
+.song-form select:focus {
+  border-color: #818cf8 !important;
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.18),
+    0 0 14px rgba(56, 189, 248, 0.16);
+}
+
+.song-form button {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 16px;
+  border-radius: 12px;
+}
+
+/* ===== PREMIUM GLASS MANUAL SONG DETAILS ===== */
+
+.manual-song-details {
+  margin-top: 14px;
+  border: 1px solid rgba(139, 92, 246, 0.42);
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(124, 58, 237, 0.16), transparent 55%),
+    rgba(12, 25, 48, 0.42);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.20),
+    0 0 16px rgba(124, 58, 237, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.manual-song-details > summary {
+  padding: 15px 18px;
+  color: #c4b5fd;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  transition: background 0.2s ease;
+}
+
+.manual-song-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.manual-song-details > summary:hover {
+  background: rgba(99, 102, 241, 0.12);
+}
+
+.manual-song-details[open] > summary {
+  border-bottom: 1px solid rgba(139, 92, 246, 0.28);
+}
+
+.manual-song-details .song-form {
+  padding: 14px;
+}
+
+.room-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.room-actions button {
+  flex: 1;
+  min-width: 140px;
+}
+
+#qrcode {
+  margin: 12px auto;
+}
+
+#inviteText {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+@media (min-width: 700px) and (orientation: portrait) {
+  .owner-panel,
+  .host-panel,
+  .member-panel,
+  .playing-panel,
+  .queue-panel {
+    padding: 22px;
+    margin: 22px 0;
+  }
+
+  .owner-invite,
+  .owner-requests,
+  .owner-members {
+    padding: 20px;
+  }
+}
+
+/* ===== NOW PLAYING HIGHLIGHT ===== */
+
+.playing-panel {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(56, 189, 248, 0.22), transparent 55%),
+    linear-gradient(145deg, #123b58 0%, #102b48 52%, #111d38 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.65);
+  border-top: 3px solid #38bdf8;
+  border-radius: 20px;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.30),
+    0 0 22px rgba(56, 189, 248, 0.20),
+    0 0 18px rgba(124, 58, 237, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.playing-panel h2 {
+  color: #7dd3fc;
+  font-size: 23px;
+}
+
+.queue-panel {
+  background: rgba(12, 25, 48, 0.18) !important;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(125, 180, 255, 0.38);
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+  
+/* ===== MEMO ME LIVE V3 | PC TWO COLUMN LAYOUT ===== */
+
+@media (min-width: 1101px) {
+  .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  .container > header,
+  .container > #notice,
+  .container > #joinCard,
+  .container > #roomCard {
+    grid-column: 1 / -1;
+  }
+
+  #authCard {
+    grid-column: 1;
+    min-width: 0;
+    align-self: start;
+  }
+
+  #ownerCard {
+    grid-column: 2;
+    min-width: 0;
+    align-self: start;
+  }
+}
+
+/* ===== OWNER SIGNUP QR ON IPAD ===== */
+.owner-signup-qr{
+  display:none;
+}
+@media (min-width:700px) and (max-width:1100px) and (orientation:portrait){
+  .owner-signup-qr{
+    grid-column:1 / -1;
+    width:min(100%,390px);
+    justify-self:center;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:2px auto 12px;
+    padding:10px 14px;
+    border:1px solid rgba(56,189,248,.28);
+    border-radius:14px;
+    background:linear-gradient(135deg,rgba(30,64,95,.48),rgba(20,28,43,.82));
+  }
+  .owner-signup-qr-copy{min-width:0;flex:1}
+  .owner-signup-qr-copy strong{
+    display:block;
+    color:#bae6fd;
+    font-size:14px;
+    line-height:1.35;
+    margin-bottom:5px;
+  }
+  .owner-signup-qr-copy span{
+    display:block;
+    color:#aab9cb;
+    font-size:11px;
+    line-height:1.45;
+  }
+  #signupOwnerQr{
+    flex:0 0 104px;
+    width:104px;
+    height:104px;
+    display:grid;
+    place-items:center;
+    padding:5px;
+    background:#fff;
+    border-radius:9px;
+  }
+  #signupOwnerQr img,#signupOwnerQr canvas{
+    display:block;
+    width:94px!important;
+    height:94px!important;
+  }
+}
+
+/* ===== MEMO ME LIVE V3 | IPAD GEN 9 TWO COLUMN ===== */
+
+
+@media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
+
+  body {
+    padding: 10px !important;
+    min-height: 100vh;
+    min-height: 100dvh;
+    height: auto !important;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: auto;
+    touch-action: pan-y;
+  }
+
+  .container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: none;
+}
+
+header,
+#notice,
+#joinCard,
+#roomCard {
+  grid-column: 1 / -1;
+}
+
+#authCard {
+  grid-column: 1;
+}
+
+#ownerCard {
+  grid-column: 2;
+}
+#authCard {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: fit-content;
+  box-sizing: border-box;
+  align-self: start;
+  margin: 0;
+}
+
+#ownerCard {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: fit-content;
+  box-sizing: border-box;
+  align-self: start;
+  margin: 0;
+}
+
+ #roomCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+grid-template-rows:
+    140px
+    420px
+    500px
+    auto
+    160px
+    auto;
+
+grid-template-areas:
+    "playing playing"
+    "add add"
+    "queue queue"
+    "history history"
+    "requests members"
+    "actions actions";
+
+  gap: 8px;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  padding: 10px !important;
+}
+#ownerControls:not(.hidden) {
+  display: contents;
+}
+  
+  
+
+#ownerControls > hr,
+#ownerControls > h2 {
+    display: none;
+}
+
+
+.owner-requests {
+  grid-area: requests;
+}
+
+.owner-members {
+  grid-area: members;
+}
+
+  #hostTools:not(.hidden) {
+    grid-area: add;
+  }
+
+ #memberTools:not(.hidden) {
+  grid-area: requests;
+}
+
+  .playing-panel {
+    grid-area: playing;
+  }
+
+  .queue-panel {
+    grid-area: queue;
+  }
+
+  .history-panel {
+    grid-area: history;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .owner-invite,
+  .owner-requests,
+  .owner-members,
+  .host-panel,
+  .member-panel,
+  .playing-panel,
+  .queue-panel {
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 10px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  /* iPad: make inner panels easier to scroll vertically */
+  .owner-invite,
+  .owner-requests,
+  .owner-members,
+  .host-panel,
+  .member-panel,
+  .playing-panel,
+  .queue-panel,
+  #songSearchResults,
+  #queue {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    scrollbar-width: auto;
+    scrollbar-color: #55c7f7 rgba(12, 25, 48, 0.65);
+  }
+
+  .owner-invite,
+  .owner-requests,
+  .owner-members,
+  .host-panel,
+  .member-panel,
+  #songSearchResults,
+  #queue {
+    touch-action: pan-y;
+  }
+
+  .owner-invite::-webkit-scrollbar,
+  .owner-requests::-webkit-scrollbar,
+  .owner-members::-webkit-scrollbar,
+  .host-panel::-webkit-scrollbar,
+  .member-panel::-webkit-scrollbar,
+  #songSearchResults::-webkit-scrollbar,
+  #queue::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .owner-invite::-webkit-scrollbar-thumb,
+  .owner-requests::-webkit-scrollbar-thumb,
+  .owner-members::-webkit-scrollbar-thumb,
+  .host-panel::-webkit-scrollbar-thumb,
+  .member-panel::-webkit-scrollbar-thumb,
+  #songSearchResults::-webkit-scrollbar-thumb,
+  #queue::-webkit-scrollbar-thumb {
+    background: rgba(85, 199, 247, 0.65);
+    border: 2px solid rgba(12, 25, 48, 0.65);
+    border-radius: 8px;
+  }
+  .owner-invite,
+.playing-panel {
+  overflow: visible;
+}
+
+  #qrcode {
+    margin: 6px auto;
+    transform: scale(.8);
+    transform-origin: top center;
+  }
+
+  #inviteText {
+  font-size: 10px;
+  overflow-wrap: anywhere;
+  margin-top: -8px;
+}
+  #copyInviteBtn {
+  display: block;
+  width: auto;
+  margin: 2px auto 0;
+  padding: 6px 12px;
+  font-size: 11px;
+  background: #2563eb;
+  color: #ffffff;
+  border: 1px solid #60a5fa;
+  border-radius: 8px;
+}
+
+  .song-form {
+    gap: 3px;
+  }
+
+  .song-form input,
+  .song-form select,
+  .song-form button {
+    padding: 8px;
+    margin: 3px 0;
+  }
+
+  #queue,
+  #members,
+  #hostRequests {
+    max-height: none;
+    overflow: visible;
+  }
+  /* iPad: แสดงคิวเพลง 3 เพลง และเลื่อนภายในกล่อง */
+.queue-panel {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#queue {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 5px;
+  -webkit-overflow-scrolling: touch;
+}
+
+#queue .song {
+  padding: 5px 6px;
+  margin: 2px 0;
+  border-radius: 7px;
+}
+
+#queue .song-title {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+#queue .song-meta {
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+#queue .song p {
+  margin: 3px 0 0;
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+#queue .song button {
+  padding: 3px 6px;
+  margin: 2px 2px 0 0;
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+
+
+/* ===== ทดลองลดการเลื่อนซ้อนในช่องค้นหา (ย้อนกลับได้โดยลบบล็อกนี้) ===== */
+@media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
+  /* ให้กล่องเพิ่มเพลงเป็นพื้นที่เลื่อนหลัก */
+  #hostTools.host-panel {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+
+  /* ผลค้นหาไม่สร้างแถบเลื่อนชั้นที่สอง */
+  #songSearchResults {
+    max-height: none;
+    overflow: visible;
+    touch-action: auto;
+  }
+}
+/* ===== จบส่วนทดลองลดการเลื่อนซ้อน ===== */
+
+/* ===== ทดลองปรับความสูงแถวคิวเพลงบน iPad (ย้อนกลับได้โดยลบบล็อกนี้) ===== */
+#queue .song {
+  padding: 4px 6px;
+  margin: 2px 0;
+}
+
+#queue .song button {
+  min-height: 30px;
+  padding: 3px 7px;
+  margin: 2px 3px 0 0;
+  font-size: 10px;
+  line-height: 1.2;
+}
+/* ===== จบส่วนทดลองปรับคิวเพลง ===== */
+
+/* Queue: select-song link styled consistently with room controls */
+#queue .song .queue-select-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  box-sizing: border-box;
+  padding: 3px 7px;
+  margin: 2px 3px 0 0;
+  border: 1px solid rgba(147, 197, 253, 0.48);
+  border-radius: 8px;
+  background: linear-gradient(120deg, #2563eb 0%, #6366f1 58%, #7c3aed 100%);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 3px 9px rgba(37, 99, 235, 0.22);
+  vertical-align: middle;
+}
+
+#queue .song .queue-select-link:active {
+  filter: brightness(0.92);
+  transform: translateY(1px);
+}
+
+/* Long-press queue reordering */
+#queue .queue-drag-hint {
+  margin: 0 0 7px;
+  color: #9ddcf2;
+  font-size: 11px;
+  text-align: right;
+}
+#queue .song.queue-sortable {
+  -webkit-user-select: none;
+  user-select: none;
+}
+#queue .song.queue-dragging {
+  position: relative;
+  z-index: 5;
+  opacity: 0.72;
+  pointer-events: none;
+  border-color: #55c7f7;
+  box-shadow: 0 0 0 2px rgba(85, 199, 247, 0.24);
+}
+#queue .song.queue-drop-target {
+  border-color: #21c7a8;
+  box-shadow: 0 0 0 2px rgba(33, 199, 168, 0.28);
+}
+body.queue-drag-active {
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grabbing;
+}
+
+  .playing-panel h2 {
+  font-size: 17px;
+  margin: 0 0 4px;
+}
+
+.queue-panel h2,
+#ownerControls h2 {
+  font-size: 17px;
+  margin: -32px 0 8px;
+}
+
+  .room-actions {
+  grid-area: actions;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  align-items: stretch;
+}
+
+.room-actions button {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 8px 4px;
+  font-size: 12px;
+  white-space: normal;
+}
+}
+ 
+.history-panel {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(12, 25, 48, 0.28);
+}
+
+.history-panel summary {
+  color: var(--primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 4px;
+  border-bottom: 1px solid rgba(155, 169, 189, 0.18);
+  min-width: 0;
+}
+
+.history-song-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+}
+
+.history-actions a,
+.history-actions button {
+  display: inline-block;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 5px 7px !important;
+  border-radius: 7px;
+  font-size: 11px !important;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.history-actions a {
+  background: #176b87;
+  color: #fff;
+  text-decoration: none;
+}
+
+.history-actions button {
+  background: #2563a6;
+  color: #fff;
+}
+
+.history-item:last-child {
+  border-bottom: 0;
+}
+
+.history-status {
+  flex: 0 0 auto;
+  min-width: 76px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.history-status.played { color: var(--success); }
+.history-status.skipped { color: var(--danger); }
+
+/* Google Custom Song Results */
+.custom-song-result {
+  background: linear-gradient(145deg, #1b2b43, #15243a);
+  border: 1px solid #426482;
+  border-radius: 14px;
+  padding: 14px;
+  margin: 8px 0;
+  color: #ffffff;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.22);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.custom-song-result:hover {
+  border-color: #38a5c7;
+  box-shadow: 0 5px 18px rgba(56, 165, 199, 0.16);
+}
+
+.custom-song-title {
+  display: block;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  margin-bottom: 5px;
+}
+
+.custom-song-url {
+  display: block;
+  color: #91a9c2;
+  font-size: 12px;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+
+.custom-song-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+  /* กรอบเลื่อนผลการค้นหา */
+#songSearchResults {
+  max-height: 280px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.custom-song-actions a,
+.custom-song-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 120px;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid #66839f;
+  border-radius: 8px;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ปุ่มเปิดคอร์ด */
+.custom-song-actions a {
+  background: #176b87;
+  border-color: #38a5c7;
+}
+
+/* ปุ่มส่งเข้าคิว */
+.custom-song-actions button {
+  background: #2563a6;
+  border-color: #60a5fa;
+}
+
+/* สีเมื่อเลื่อนเมาส์ */
+.custom-song-actions a:hover {
+  background: #2085a5;
+}
+
+.custom-song-actions button:hover {
+  background: #347fca;
+}
+  /* ปรับปุ่มเปิดคอร์ดและส่งเข้าคิว */
+.custom-song-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.custom-song-actions a,
+.custom-song-actions button {
+  flex: 0 0 110px;
+  width: 110px;
+  min-width: 0;
+  height: 34px;
+  padding: 5px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  font-size: 13px;
+}
+
+  /* ปรับกรอบ Google Search ให้กลืนกับพื้นหลังแอป */
+.gsc-control-cse,
+.gsc-control-cse-en,
+.gsc-control-wrapper-cse {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ลดช่องว่างภายในกรอบค้นหา */
+.gsc-control-cse .gsc-table {
+  margin: 0 !important;
+}
+
+.gsc-control-cse .gsc-results-wrapper-visible {
+  background: transparent !important;
+}
+ /* ปรับช่องพิมพ์ค้นหา Google */
+.gsc-control-cse .gsc-input-box {
+  background: #172638 !important;
+  border: 1px solid #38a5c7 !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  box-shadow: 0 0 10px rgba(56, 165, 199, 0.18) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gsc-control-cse .gsc-input-box:focus-within {
+  border-color: #60c8e8 !important;
+  box-shadow: 0 0 12px rgba(56, 165, 199, 0.3) !important;
+}
+
+.gsc-control-cse input.gsc-input {
+  background: #172638 !important;
+  color: #ffffff !important;
+}
+
+/* ปรับพื้นหลังบริเวณแสดงผลค้นหา */
+.gsc-control-cse .gsc-results-wrapper-visible,
+.gsc-control-cse .gsc-results,
+.gsc-control-cse .gsc-webResult,
+.gsc-control-cse .gsc-expansionArea {
+  background: #172638 !important;
+  color: #ffffff !important;
+}
+
+/* ปรับข้อความผลค้นหา */
+.gsc-control-cse .gs-title,
+.gsc-control-cse .gs-snippet,
+.gsc-control-cse .gs-visibleUrl {
+  color: #ffffff !important;
+}
+  /* ลบพื้นหลังสีขาวจากส่วนประกอบภายใน Google */
+.gsc-control-cse table,
+.gsc-control-cse td,
+.gsc-control-cse .gsc-input-box,
+.gsc-control-cse .gsc-results,
+.gsc-control-cse .gsc-webResult {
+  background-color: #172638 !important;
+}
+
+/* สีข้อความในช่องค้นหา */
+.gsc-control-cse input.gsc-input {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+  /* ลบกรอบสีขาวรอบผลการค้นหา Google */
+.gsc-resultsRoot,
+.gsc-results-wrapper-visible,
+.gsc-results,
+.gsc-result,
+.gsc-webResult,
+.gsc-table-result,
+.gsc-above-wrapper-area,
+.gsc-result-info {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+  /* ===== GLOBAL FONT FIX ===== */
+button,
+input,
+select,
+textarea {
+  font-family: 'IBM Plex Sans Thai', sans-serif !important;
+}
+  /* ===== PREMIUM BLUE PURPLE BUTTONS ===== */
+
+button:not(.secondary):not(.danger) {
+  background: linear-gradient(120deg, #2563eb 0%, #6366f1 55%, #7c3aed 100%) !important;
+  border: 1px solid rgba(167, 139, 250, 0.45);
+  border-radius: 12px;
+  box-shadow:
+    0 5px 16px rgba(37, 99, 235, 0.25),
+    0 0 12px rgba(124, 58, 237, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: all 0.2s ease;
+}
+
+button:not(.secondary):not(.danger):hover {
+  filter: brightness(1.18);
+  transform: translateY(-2px);
+  box-shadow:
+    0 7px 20px rgba(37, 99, 235, 0.35),
+    0 0 18px rgba(124, 58, 237, 0.28);
+}
+
+button:not(.secondary):not(.danger):active {
+  transform: translateY(1px);
+  filter: brightness(0.95);
+}
+
+button.secondary {
+  background: #35435a !important;
+}
+
+button.danger {
+  background: #b83e50 !important;
+}
+  /* ===== ROOM ACTIONS BLUE PURPLE ===== */
+
+.room-actions button {
+  background: linear-gradient(120deg, #2563eb 0%, #6366f1 55%, #7c3aed 100%) !important;
+  border: 1px solid rgba(167, 139, 250, 0.45);
+  border-radius: 12px;
+  box-shadow:
+    0 5px 16px rgba(37, 99, 235, 0.25),
+    0 0 12px rgba(124, 58, 237, 0.16);
+}
+
+.room-actions button:hover {
+  filter: brightness(1.18);
+  transform: translateY(-2px);
+}
+
+/* ปุ่มจัดการสมาชิก */
+#ownerCard .song button {
+  background: linear-gradient(120deg, #2563eb, #6366f1 55%, #7c3aed) !important;
+  border: 1px solid rgba(167, 139, 250, 0.45);
+  border-radius: 12px;
+  box-shadow: 0 5px 16px rgba(37, 99, 235, 0.22);
+}
+
+#ownerCard .song button:hover {
+  filter: brightness(1.18);
+  transform: translateY(-2px);
+}
+  /* ===== PREMIUM DARK GLASS INPUTS ===== */
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+select,
+textarea {
+  background: rgba(12, 25, 48, 0.72) !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(96, 165, 250, 0.38);
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.20),
+    0 2px 8px rgba(37, 99, 235, 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):focus,
+select:focus,
+textarea:focus {
+  border-color: #818cf8 !important;
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.18),
+    0 0 14px rgba(56, 189, 248, 0.16);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #8fa3bf !important;
+}
+
+select option {
+  background: #111d30;
+  color: #f1f5f9;
+}
+  
+/* ===== PREMIUM GLASS MEMBERS PANEL ===== */
+
+.owner-members {
+  background: rgba(12, 25, 48, 0.38) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  border-radius: 18px;
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.22),
+    0 0 16px rgba(56, 189, 248, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+  
+/* ===== MEMBER HOST BUTTON BLUE PURPLE ===== */
+
+.owner-members #members .song button.secondary {
+  background: linear-gradient(120deg, #2563eb 0%, #6366f1 55%, #7c3aed 100%) !important;
+  border: 1px solid rgba(167, 139, 250, 0.45);
+  border-radius: 12px;
+  box-shadow:
+    0 5px 16px rgba(37, 99, 235, 0.25),
+    0 0 12px rgba(124, 58, 237, 0.16);
+}
+
+.owner-members #members .song button.secondary:hover {
+  filter: brightness(1.18);
+  transform: translateY(-2px);
+}
+  
+/* ===== PREMIUM GLASS HOST REQUESTS ===== */
+
+.owner-requests {
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(124, 58, 237, 0.14), transparent 55%),
+    rgba(12, 25, 48, 0.38) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(139, 92, 246, 0.42);
+  border-radius: 18px;
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.22),
+    0 0 16px rgba(124, 58, 237, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+  
+/* ===== PREMIUM GLASS OWNER INVITE ===== */
+
+.owner-invite {
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(56, 189, 248, 0.16), transparent 55%),
+    rgba(12, 25, 48, 0.38) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  border-radius: 18px;
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.22),
+    0 0 16px rgba(56, 189, 248, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+  
+/* ===== PREMIUM ROOM TITLE ===== */
+
+#roomCard > #roomTitle {
+  color: #7dd3fc !important;
+  font-size: 23px;
+  font-weight: 700;
+  padding: 15px 18px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(124, 58, 237, 0.18), transparent 55%),
+    linear-gradient(120deg, rgba(20, 48, 78, 0.92), rgba(18, 29, 56, 0.92));
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  border-left: 4px solid #38bdf8;
+  border-radius: 14px;
+  box-shadow:
+    0 5px 18px rgba(0, 0, 0, 0.20),
+    0 0 14px rgba(56, 189, 248, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+  
+/* ===== PREMIUM MEMBER INFO STATUS ===== */
+
+#roomCard > #memberInfo {
+  color: #bae6fd !important;
+  font-size: 14px;
+  line-height: 1.7;
+  padding: 11px 15px;
+  background:
+    linear-gradient(120deg, rgba(20, 48, 78, 0.78), rgba(25, 35, 72, 0.72));
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: 12px;
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+  
+/* ===== PREMIUM GLASS SONG SEARCH ===== */
+
+.song-search {
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(124, 58, 237, 0.16), transparent 55%),
+    rgba(12, 25, 48, 0.42);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  border-radius: 18px;
+  padding: 16px;
+  margin: 14px 0;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.20),
+    0 0 16px rgba(56, 189, 248, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.song-search h3 {
+  color: #7dd3fc;
+  font-size: 16px;
+  margin: 0 0 14px;
+}
+  /* ===== PREMIUM GOOGLE SEARCH SCROLLBAR ===== */
+
+.gsc-results-wrapper-overlay::-webkit-scrollbar,
+.gsc-results-wrapper-visible::-webkit-scrollbar,
+.gsc-results::-webkit-scrollbar {
+  width: 8px;
+}
+
+.gsc-results-wrapper-overlay::-webkit-scrollbar-track,
+.gsc-results-wrapper-visible::-webkit-scrollbar-track,
+.gsc-results::-webkit-scrollbar-track {
+  background: rgba(12, 25, 48, 0.85);
+  border-radius: 10px;
+}
+
+.gsc-results-wrapper-overlay::-webkit-scrollbar-thumb,
+.gsc-results-wrapper-visible::-webkit-scrollbar-thumb,
+.gsc-results::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #38bdf8, #6366f1, #7c3aed);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.gsc-results-wrapper-overlay,
+.gsc-results-wrapper-visible,
+.gsc-results {
+  scrollbar-width: thin;
+  scrollbar-color: #6366f1 rgba(12, 25, 48, 0.85);
+}
+  /* ===== PREMIUM MEMO ME LIVE BRAND TITLE ===== */
+
+header h1 {
+  background: linear-gradient(
+    100deg,
+    #7dd3fc 0%,
+    #38bdf8 35%,
+    #818cf8 68%,
+    #c4b5fd 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  text-shadow:
+    0 0 12px rgba(56, 189, 248, 0.18),
+    0 0 22px rgba(124, 58, 237, 0.16);
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.16));
+}
+  /* ===== PREMIUM CARD HOVER EFFECT ===== */
+
+.card {
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(56, 189, 248, 0.55);
+    box-shadow:
+      0 12px 30px rgba(0, 0, 0, 0.30),
+      0 0 18px rgba(56, 189, 248, 0.12),
+      0 0 14px rgba(124, 58, 237, 0.10);
+  }
+}
+  
+/* ===== PREMIUM ROOM STATUS INSIDE OWNER CARD ===== */
+
+.room-status-panel {
+  margin: 12px 0 18px;
+  padding: 14px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(56, 189, 248, 0.14), transparent 55%),
+    linear-gradient(120deg, rgba(20, 48, 78, 0.82), rgba(18, 29, 56, 0.92));
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.20);
+}
+
+#roomStatusPanel #roomTitle {
+  color: #7dd3fc !important;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+#roomStatusPanel #memberInfo {
+  display: inline-block;
+  margin: 0;
+  padding: 7px 13px;
+  color: #86efac !important;
+  font-size: 14px;
+  font-weight: 700;
+  background: rgba(22, 101, 52, 0.28);
+  border: 1px solid rgba(74, 222, 128, 0.55);
+  border-radius: 9px;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.10);
+}
+
+
+
+
+
+
+
+
+ 
+
+/* ===== แถบเลื่อนหน้าจอซ้ายและขวาบน iPad (ย้อนกลับได้โดยลบบล็อกนี้) ===== */
+@media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
+  .page-scroll-rail {
+    position: fixed;
+    z-index: 9998;
+    top: 5px;
+    bottom: 5px;
+    width: 5px;
+    border-radius: 10px;
+    background: rgba(12, 25, 48, 0.045);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .page-scroll-rail.left { left: 0; }
+  .page-scroll-rail.right { right: 0; }
+
+  .page-scroll-thumb {
+    position: absolute;
+    left: 0.5px;
+    width: 4px;
+    min-height: 30px;
+    border-radius: 8px;
+    background: rgba(85, 199, 247, 0.55);
+    border: 0;
+    box-shadow: none;
+    touch-action: none;
+  }
+}
+/* ===== จบแถบเลื่อนหน้าจอซ้ายและขวา ===== */
+
+
+/* Owner band picker popup */
+.band-picker-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.68)}
+.band-picker-dialog{width:min(100%,540px);max-height:min(82vh,760px);overflow:auto;background:var(--panel,#151c2b);color:var(--text,#f4f7fb);border:1px solid var(--border,#293449);border-radius:16px;padding:18px;box-shadow:0 18px 60px rgba(0,0,0,.45)}
+.band-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.band-picker-section{margin-top:16px}
+.band-picker-row{display:flex;align-items:center;gap:10px;padding:10px;margin:8px 0;border:1px solid var(--border,#293449);border-radius:12px;background:rgba(255,255,255,.025)}
+.band-picker-row .band-picker-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.band-picker-status{font-size:.78rem;color:var(--muted,#aab3c2);white-space:nowrap}
+.band-picker-row button{flex-shrink:0}
+.band-picker-empty{color:var(--muted,#aab3c2);font-size:.9rem;padding:8px 2px}
+@media(max-width:520px){.band-picker-dialog{padding:14px}.band-picker-row{flex-wrap:wrap}.band-picker-row .band-picker-name{flex-basis:55%}}
+
+/* ===== iPad portrait: full-width room layout ===== */
+@media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
+  #ownerBandPickerCard {
+    grid-column: 1 / -1;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+  }
+
+  #ownerBandPickerCard > button {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+  }
+
+  #roomCard {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: 140px 420px 500px auto auto auto auto !important;
+    grid-template-areas:
+      "playing"
+      "add"
+      "queue"
+      "history"
+      "requests"
+      "members"
+      "actions" !important;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  #roomCard > *,
+  #ownerControls > * {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .owner-requests,
+  .owner-members,
+  #hostTools:not(.hidden),
+  #memberTools:not(.hidden),
+  .playing-panel,
+  .queue-panel,
+  .history-panel,
+  .room-actions {
+    width: 100%;
+    min-width: 0;
+    justify-self: stretch;
+  }
+}
+/* ===== End iPad portrait full-width layout ===== */
+
+
+/* ===== GOOGLE SEARCH FLOATING POPUP ===== */
+#songSearchResults {
+  position: fixed !important;
+  z-index: 100000 !important;
+  max-height: 65vh;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 8px !important;
+  border-radius: 14px !important;
+  background: #101c2e !important;
+  border: 1px solid rgba(85, 199, 247, 0.72) !important;
+  box-shadow: 0 14px 40px rgba(0,0,0,.58), 0 0 18px rgba(56,189,248,.18) !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  box-sizing: border-box;
+}
+#songSearchResults .custom-song-result {
+  padding: 10px !important;
+  margin: 6px 0 !important;
+}
+#songSearchResults .custom-song-url {
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+#songSearchResults.memo-search-popup-hidden {
+  display: none !important;
+}</style>
+
+<script>
+ if (location.hash.startsWith('#gsc.')) {
+  history.replaceState(null, document.title, location.pathname + location.search);
+} 
+  window.__gcse = window.__gcse || {};
+
+  // Memo Me popup แยกจากกล่องผลค้นหาภายใน Google CSE
+  window.memoGetGoogleSearchPopup = function() {
+    let popup = document.getElementById('songSearchResults');
+    if (!popup) {
+      popup = document.createElement('div');
+      popup.id = 'songSearchResults';
+      popup.className = 'memo-search-popup-hidden';
+      document.body.appendChild(popup);
+    }
+    return popup;
+  };
+
+  window.memoHideGoogleSearchPopup = function() {
+    const popup = document.getElementById('songSearchResults');
+    if (popup) popup.classList.add('memo-search-popup-hidden');
+  };
+
+  // ล้างคำค้นหาจาก input โดยตรง และแจ้ง Google CSE ให้รับรู้การเปลี่ยนแปลง
+  window.memoClearGoogleSearchInput = function() {
+    const input = document.querySelector('.gsc-search-box input.gsc-input');
+    if (input) {
+      // ปุ่ม X ที่ Google สร้างจริงเป็นลิงก์ .gsst_a ไม่ใช่กล่องครอบ .gsc-clear-button
+      const clearLink = input.closest('.gsc-input-box')
+        ? input.closest('.gsc-input-box').querySelector('.gsst_a')
+        : document.querySelector('.gsc-search-box .gsst_a');
+
+      if (clearLink) {
+        clearLink.click();
+      }
+
+      // สำรองการล้างค่าโดยตรง เผื่อ Google CSE ไม่ตอบสนองต่อการคลิก X
+      const setter = Object.getOwnPropertyDescriptor(
+        window.HTMLInputElement.prototype, 'value'
+      ).set;
+      setter.call(input, '');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('keyup', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      input.blur();
+    }
+
+    window.memoHideGoogleSearchPopup();
+  };
+
+  window.memoPositionGoogleSearchPopup = function(popup) {
+    const input = document.querySelector('.gsc-search-box input.gsc-input');
+    if (!input || !popup) return;
+
+    const rect = input.getBoundingClientRect();
+    const margin = 12;
+    const width = Math.max(260, Math.min(rect.width, window.innerWidth - margin * 2));
+    const left = Math.max(margin, Math.min(rect.left, window.innerWidth - width - margin));
+    let top = rect.bottom + 8;
+    const roomBelow = window.innerHeight - top - margin;
+
+    if (roomBelow < 180 && rect.top > window.innerHeight / 2) {
+      top = Math.max(margin, rect.top - Math.min(520, window.innerHeight * 0.6) - 8);
+    }
+
+    const cards = Array.from(popup.querySelectorAll('.custom-song-result'));
+    let fiveRowsHeight = 0;
+    cards.slice(0, 5).forEach(function(card) {
+      const style = window.getComputedStyle(card);
+      fiveRowsHeight += card.getBoundingClientRect().height
+        + (parseFloat(style.marginTop) || 0)
+        + (parseFloat(style.marginBottom) || 0);
+    });
+
+    const maxHeight = Math.max(160, Math.min(
+      fiveRowsHeight ? fiveRowsHeight + 24 : 120,
+      window.innerHeight * 0.65,
+      window.innerHeight - top - margin
+    ));
+
+    popup.style.position = 'fixed';
+    popup.style.left = left + 'px';
+    popup.style.top = top + 'px';
+    popup.style.width = width + 'px';
+    popup.style.maxHeight = maxHeight + 'px';
+    popup.style.overflowY = 'auto';
+    popup.style.zIndex = '100000';
+    popup.classList.remove('memo-search-popup-hidden');
+  };
+
+  window.memoScheduleGoogleSearchPopup = function(popup) {
+    // แสดง popup ทันทีหลังสร้างผลค้นหา แล้วจัดตำแหน่งซ้ำหนึ่งครั้งหลัง browser คำนวณ layout
+    window.memoPositionGoogleSearchPopup(popup);
+    requestAnimationFrame(function() {
+      window.memoPositionGoogleSearchPopup(popup);
+    });
+  };
+
+  if (!window.memoSearchPopupEventsBound) {
+    window.memoSearchPopupEventsBound = true;
+
+    document.addEventListener('pointerdown', function(event) {
+      if (!event.target.closest) return;
+
+      // ปิดเฉพาะเมื่อกดปุ่มล้างคำค้นหา; ห้ามซ่อน popup ตอน pointerdown
+      // ของปุ่มส่งเข้าคิว เพราะ Safari/iPad อาจยกเลิก click เมื่อ element ถูกซ่อนก่อน
+      if (event.target.closest('.gsc-clear-button, .gsst_a, .gscb_a')) {
+        window.memoHideGoogleSearchPopup();
+      }
+    }, true);
+
+    document.addEventListener('click', function(event) {
+      const popup = document.getElementById('songSearchResults');
+      if (!popup) return;
+
+      if (event.target.closest && event.target.closest('.gsc-clear-button, .gsst_a, .gscb_a')) {
+        window.memoHideGoogleSearchPopup();
+        return;
+      }
+      if (popup.contains(event.target)) return;
+      if (event.target.closest && event.target.closest('.gsc-search-box')) return;
+      popup.classList.add('memo-search-popup-hidden');
+    }, true);
+
+    document.addEventListener('input', function(event) {
+      if (event.target.matches && event.target.matches('.gsc-search-box input.gsc-input')
+          && !event.target.value.trim()) {
+        window.memoHideGoogleSearchPopup();
+      }
+    }, true);
+
+    document.addEventListener('submit', function(event) {
+      if (event.target.matches && event.target.matches('.gsc-search-box')) {
+        window.memoHideGoogleSearchPopup();
+      }
+    }, true);
+
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') window.memoHideGoogleSearchPopup();
+    });
+
+    window.addEventListener('resize', function() {
+      const popup = document.getElementById('songSearchResults');
+      if (popup && !popup.classList.contains('memo-search-popup-hidden')) {
+        window.memoPositionGoogleSearchPopup(popup);
+      }
+    });
+
+    window.addEventListener('scroll', function() {
+      const popup = document.getElementById('songSearchResults');
+      if (popup && !popup.classList.contains('memo-search-popup-hidden')) {
+        window.memoPositionGoogleSearchPopup(popup);
+      }
+    }, true);
+  }
+
+  window.__gcse.searchCallbacks = {
+    web: {
+      ready: function(gname, query, promos, results, resultsDiv) {
+        // ไม่ย้ายหรือเปลี่ยน ID กล่องที่ Google เป็นเจ้าของ
+        const popup = window.memoGetGoogleSearchPopup();
+        popup.innerHTML = '';
+
+        if (!results || results.length === 0) {
+          popup.textContent = 'ไม่พบผลการค้นหา';
+          window.memoScheduleGoogleSearchPopup(popup);
+          return true;
+        }
+
+        results.forEach(function(result) {
+          const item = document.createElement('div');
+          item.className = 'custom-song-result';
+
+          const title = document.createElement('a');
+          title.className = 'custom-song-title';
+          title.href = result.url;
+          title.textContent = result.titleNoFormatting || result.title;
+          title.target = '_blank';
+          title.rel = 'opener';
+
+          const urlText = document.createElement('div');
+          urlText.className = 'custom-song-url';
+          urlText.textContent = result.visibleUrl || result.url;
+
+          const actions = document.createElement('div');
+          actions.className = 'custom-song-actions';
+
+          const openLink = document.createElement('a');
+          openLink.href = result.url;
+          openLink.textContent = 'เปิดคอร์ด';
+          openLink.target = '_blank';
+          openLink.rel = 'opener';
+          openLink.addEventListener('click', function() {
+            window.memoClearGoogleSearchInput();
+          });
+
+          const addButton = document.createElement('button');
+          addButton.type = 'button';
+          addButton.textContent = 'ส่งเข้าคิว';
+
+          addButton.addEventListener('click', function() {
+            window.memoHideGoogleSearchPopup();
+
+            document.getElementById('songTitle').value =
+              result.titleNoFormatting || result.title;
+            document.getElementById('artist').value = '';
+            document.getElementById('chordUrl').value = result.url;
+
+            if (result.url.includes('busk.town')) {
+              document.getElementById('source').value = 'Busk Town';
+            } else if (result.url.includes('chordtabs.in.th')) {
+              document.getElementById('source').value = 'Chordtabs';
+            } else {
+              document.getElementById('source').value = 'Google';
+            }
+
+            document.getElementById('addSongBtn').click();
+            window.memoClearGoogleSearchInput();
+          });
+
+          actions.appendChild(openLink);
+          actions.appendChild(addButton);
+          item.appendChild(title);
+          item.appendChild(urlText);
+          item.appendChild(actions);
+          popup.appendChild(item);
+        });
+
+        window.memoScheduleGoogleSearchPopup(popup);
+        return true;
+      }
+    }
+  };
+</script>
+
+
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <h1>MemoMe Live</h1>
+  <p>แชร์คอร์ดเพลงและจัดคิวเพลงแบบเรียลไทม์</p>
+</header>
+
+<div id="notice">ยินดีต้อนรับสู่ MemoMe Live</div>
+
+
+
+<section class="card" id="authCard">
+
+  <div id="ownerLoginPanel">
+    <details>
+      <summary>
+        <h2 style="display:inline;">เข้าสู่ระบบ Owner</h2>
+      </summary>
+
+      <input id="email" type="email" placeholder="อีเมล">
+      <input id="password" type="password" placeholder="รหัสผ่าน">
+      <button id="loginBtn">เข้าสู่ระบบ</button>
+      <p class="small" style="margin:10px 0 4px;">ยังไม่มีบัญชี Owner? <a href="owner-signup.html" style="color:#7dd3fc;">สมัครใช้งานฟรี</a></p>
+      <button id="logoutBtn" class="secondary hidden">ออกจากระบบ</button>
+      <p id="authState" class="small">ยังไม่ได้เข้าสู่ระบบ</p>
+    </details>
+  </div>
+
+  <div class="owner-signup-qr" aria-label="QR Code สมัครบัญชี Owner">
+    <div class="owner-signup-qr-copy">
+      <strong>สมัคร Owner ด้วยมือถือ</strong>
+      <span>สแกน QR Code เพื่อเปิดหน้าสมัครบัญชี</span>
+    </div>
+    <div id="signupOwnerQr"></div>
+  </div>
+
+  <div id="roomStatusPanel" class="room-status-panel hidden">
+    <h2 id="roomTitle">ห้องเพลง</h2>
+    <p id="memberInfo" class="small"></p>
+  </div>
+
+</section>
+
+
+
+<section class="card hidden" id="ownerCard">
+  <details>
+    <summary>
+      <h2 style="display:inline;">สร้างห้องเพลง (Owner)</h2>
+    </summary>
+
+    <label for="roomName">ชื่อห้อง</label>
+    <input id="roomName" value="memo03">
+    <button id="createRoomBtn">สร้างห้องใหม่</button>
+  </details>
+   <details class="owner-qr-details">
+    <summary>
+  <h2 style="display:inline;">QR Code สำหรับเข้าร่วมห้อง</h2>
+</summary>
+    <div class="owner-invite">
+      <div id="qrcode"></div>
+      <p id="inviteText" class="small"></p>
+      <button id="copyInviteBtn" class="secondary">คัดลอกลิงก์เชิญ</button>
+    </div>
+  </details>
+  <div id="ownerBandPickerCard" class="hidden" style="margin-top:12px;">
+    <button id="openBandPickerBtn" class="secondary" type="button">วงดนตรีของฉัน</button>
+  </div>
+</section>
+
+<div id="bandPickerOverlay" class="band-picker-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="bandPickerTitle">
+  <div class="band-picker-dialog">
+    <div class="band-picker-heading"><h2 id="bandPickerTitle" style="margin:0;">วงดนตรีของฉัน</h2><button id="closeBandPickerBtn" class="secondary" type="button">ปิด</button></div>
+    <p class="small">เลือกวงที่เปิดใช้งานเพื่อเข้าไปจัดการ หรือเก็บวงที่ปิดแล้วเข้าคลัง</p>
+    <div class="band-picker-section"><h3>วงที่ใช้งาน</h3><div id="activeBandsList"><p class="band-picker-empty">กำลังโหลด...</p></div></div>
+    <div class="band-picker-section"><h3>วงที่เก็บไว้</h3><div id="archivedBandsList"><p class="band-picker-empty">กำลังโหลด...</p></div></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px;"><button id="refreshBandsBtn" class="secondary" type="button">รีเฟรชรายการ</button></div>
+  </div>
+</div>
+
+<section class="card" id="joinCard">
+  <details id="joinRoomDetails">
+    <summary>
+      <h2 style="display:inline;">เข้าร่วมห้องเพลง</h2>
+    </summary>
+    <input id="joinToken" placeholder="รหัสเชิญหรือ Token">
+    <input id="displayName" placeholder="ชื่อที่ใช้ในห้อง">
+    <button id="joinBtn">เข้าร่วมห้อง</button>
+  </details>
+</section>
+
+<section class="card hidden" id="roomCard">
+  
+
+<div id="ownerControls" class="hidden">
+  <hr>
+  <h2>เครื่องมือ Owner</h2>
+
+ 
+
+ <div class="owner-requests">
+    <h3>คำขอเป็น Host</h3>
+    <div id="hostRequests"></div>
+  </div>
+
+  <div class="owner-members">
+    <h3>สมาชิกในห้อง</h3>
+    <div id="members"></div>
+  </div>
+
+  
+</div>
+
+
+  <div id="hostTools" class="hidden host-panel">
+  <hr>
+  <h2>เพิ่มเพลงเข้าคิว</h2>
+  <p class="small">กรอกข้อมูลเพลงและวางลิงก์คอร์ดที่ต้องการแชร์</p>
+
+<div class="song-search">
+  <h3>ค้นหาเพลงจาก Chordtabs / Busk Town</h3>
+
+  <script async src="https://cse.google.com/cse.js?cx=c1de1dbd1c9d5422d"></script>
+  <div class="gcse-search" data-linkTarget="_blank"></div>
+  <script>
+document.addEventListener('submit', function(event) {
+  const form = event.target;
+
+  if (!form.matches('.gsc-search-box')) return;
+
+  const input = form.querySelector('input.gsc-input');
+  if (!input) return;
+
+  const query = input.value.trim();
+  if (!query) return;
+
+  if (!/^คอร์ด(?:\s|$)/.test(query)) {
+    input.value = 'คอร์ด ' + query;
+  }
+}, true);
+</script>
+</div>
+
+
+
+  <details class="manual-song-details">
+  <summary>＋ เพิ่มเพลงด้วยตนเอง</summary>
+  <div class="song-form">
+    <label for="songTitle">ชื่อเพลง</label>
+    <input id="songTitle" placeholder="ชื่อเพลง">
+
+    <label for="artist">ศิลปิน</label>
+    <input id="artist" placeholder="ชื่อศิลปิน">
+
+    <label for="source">แหล่งคอร์ดเพลง</label>
+    <select id="source">
+      <option value="Chordtabs">Chordtabs</option>
+      <option value="Busk Town">Busk Town</option>
+      <option value="Google">Google</option>
+      <option value="อื่น ๆ">อื่น ๆ</option>
+    </select>
+
+    <label for="chordUrl">ลิงก์คอร์ดเพลง</label>
+    <input id="chordUrl" type="url" placeholder="วางลิงก์คอร์ดเพลงที่นี่">
+
+        <button id="addSongBtn">เพิ่มเพลงเข้าคิว</button>
+  </div>
+  </details>
+
+</div>
+
+<div id="memberTools" class="hidden member-panel">
+  <hr>
+  <button id="requestHostBtn" class="secondary">ขอเป็น Host</button>
+</div>
+
+<div class="playing-panel">
+  <h2>เพลงที่กำลังเล่น</h2>
+  <div id="currentSong">ยังไม่มีเพลงที่กำลังเล่น</div>
+</div>
+
+<div class="queue-panel">
+  <hr>
+  <h2>คิวเพลง</h2>
+  <div id="queue">ยังไม่มีเพลงในคิว</div>
+</div>
+
+<details class="history-panel">
+  <summary>ประวัติเพลงในรอบนี้</summary>
+  <div id="songHistory" class="small">ยังไม่มีประวัติเพลง</div>
+</details>
+
+<div class="room-actions">
+  <button id="refreshBtn" class="secondary">รีเฟรชข้อมูล</button>
+  <button id="clearRoundBtn" class="danger">จบรอบและล้างคิว</button>
+  <button id="closeRoomBtn" class="danger">ปิดห้อง</button>
+  <button id="leaveBtn" class="secondary">ออกจากห้อง</button>
+</div>
+</section>
+
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // เริ่มระบบหลัง DOM พร้อม และหลังไฟล์ CDN แบบ defer โหลดเสร็จ
+  let currentRole = 'member';
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+    const notice = document.getElementById('notice');
+    if (notice) notice.textContent = 'โหลดระบบเชื่อมต่อไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้าเว็บ';
+    return;
+  }
+  if (typeof window.QRCode === 'undefined') {
+    console.warn('QRCode library unavailable; room QR generation will be skipped.');
+  } else {
+    const signupQr = document.getElementById('signupOwnerQr');
+    if (signupQr) {
+      new QRCode(signupQr, {
+        text: 'https://pachnasak1-png.github.io/Memo-me-v2/owner-signup.html',
+        width: 94,
+        height: 94,
+        colorDark: '#0b0f19',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+  }
+
+  // ลบ alert תסטטס ת
+
+const SUPABASE_URL = 'https://frudzntreobmjifircgo.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_04YxsE_7bGKFUY4NzSB1eQ_X-JxKAAP';
+const OWNER_UID = 'af0acf79-ea13-4d04-bfd3-32cb33efab4a';
+
+window.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+
+let currentUser = null;
+let currentRoom = null;
+let currentMember = null;
+let isOwner = false;
+let isSuperAdmin = false;
+let inviteToken = null;
+let roomChannel = null;
+let memberCheckInterval = null;
+
+// เก็บเฉพาะรหัสห้อง แยกตามบัญชี Supabase ของอุปกรณ์นี้
+function activeRoomStorageKey() {
+  return currentUser?.id ? 'memo_me_active_room:' + currentUser.id : null;
+}
+
+function saveActiveRoomForCurrentUser(roomId) {
+  const key = activeRoomStorageKey();
+  if (!key || !roomId || isOwner) return;
+  try {
+    localStorage.setItem(key, roomId);
+  } catch (error) {
+    console.warn('บันทึกห้องสำหรับกู้คืนไม่สำเร็จ:', error);
+  }
+}
+
+function clearActiveRoomForCurrentUser() {
+  const key = activeRoomStorageKey();
+  if (!key) return;
+  try {
+    localStorage.removeItem(key);
+  } catch (error) {
+    console.warn('ล้างข้อมูลห้องที่บันทึกไว้ไม่สำเร็จ:', error);
+  }
+}
+
+function showNotice(message) {
+  const el = document.getElementById('notice');
+  if (el) el.textContent = message;
+}
+
+function showElement(id, visible) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('hidden', !visible);
+}
+
+function getResult(data) {
+  if (Array.isArray(data)) return data[0] || {};
+  return data || {};
+}
+
+async function getCurrentOwnerAccess() {
+  const { data, error } = await supabase.rpc('get_memo_owner_access');
+
+  if (error) {
+    return { status: null, owner: false, superAdmin: false, error };
+  }
+
+  const access = data?.[0] || {};
+
+  return {
+    status: access.owner_status || null,
+    owner: access.owner_status === 'active',
+    superAdmin: access.is_super_admin === true,
+    error: null
+  };
+}
+
+
+function closeBandPicker() { showElement('bandPickerOverlay', false); }
+function appendBandEmpty(container, message) { const p=document.createElement('p'); p.className='band-picker-empty'; p.textContent=message; container.appendChild(p); }
+async function loadOwnerBands() {
+  if (!isOwner) return;
+  const activeList=document.getElementById('activeBandsList');
+  const archivedList=document.getElementById('archivedBandsList');
+  if (!activeList || !archivedList) return;
+  activeList.textContent='กำลังโหลด...'; archivedList.textContent='กำลังโหลด...';
+  const {data:bands,error}=await supabase.rpc('get_memo_owner_bands');
+  if(error){activeList.textContent='โหลดรายการวงไม่สำเร็จ: '+error.message;archivedList.textContent='';return;}
+  activeList.replaceChildren(); archivedList.replaceChildren();
+  const rows=Array.isArray(bands)?bands:[];
+  const activeRows=rows.filter(b=>!b.archived_at);
+  const archivedRows=rows.filter(b=>!!b.archived_at);
+  if(!activeRows.length) appendBandEmpty(activeList,'ยังไม่มีวงที่ใช้งาน');
+  if(!archivedRows.length) appendBandEmpty(archivedList,'ยังไม่มีวงที่เก็บไว้');
+  activeRows.forEach(band=>{
+    const row=document.createElement('div'); row.className='band-picker-row';
+    const name=document.createElement('strong'); name.className='band-picker-name'; name.textContent=band.room_name||'วงไม่มีชื่อ';
+    const status=document.createElement('span'); status.className='band-picker-status'; status.textContent=band.status==='open'?'กำลังใช้งาน':'ปิดแล้ว'; row.append(name,status);
+    if(band.status==='open'){
+      const select=document.createElement('button'); select.type='button'; select.textContent=band.room_id===currentRoom?'วงปัจจุบัน':'เข้าใช้วงนี้'; select.disabled=band.room_id===currentRoom;
+      select.addEventListener('click',async()=>{closeBandPicker();document.getElementById('roomName').value=band.room_name||'';inviteToken=null;await enterRoom(band.room_id,true);}); row.appendChild(select);
+    }else{
+      const archive=document.createElement('button'); archive.type='button'; archive.className='secondary'; archive.textContent='เก็บเข้าคลัง';
+      archive.addEventListener('click',async()=>{if(!confirm('เก็บวง '+(band.room_name||'วงไม่มีชื่อ')+' เข้าคลังใช่หรือไม่? ต้องปิดวงก่อน และสามารถกู้คืนได้'))return;const {error:err}=await supabase.rpc('archive_memo_owner_band',{p_room_id:band.room_id});if(err){showNotice('เก็บวงเข้าคลังไม่สำเร็จ: '+err.message);return;}showNotice('เก็บวงเข้าคลังแล้ว');await loadOwnerBands();}); row.appendChild(archive);
+    }
+    activeList.appendChild(row);
+  });
+  archivedRows.forEach(band=>{
+    const row=document.createElement('div'); row.className='band-picker-row';
+    const name=document.createElement('strong'); name.className='band-picker-name'; name.textContent=band.room_name||'วงไม่มีชื่อ';
+    const status=document.createElement('span'); status.className='band-picker-status'; status.textContent='อยู่ในคลัง';
+    const restore=document.createElement('button'); restore.type='button'; restore.className='secondary'; restore.textContent='กู้คืน';
+    restore.addEventListener('click',async()=>{if(!confirm('กู้คืนวง '+(band.room_name||'วงไม่มีชื่อ')+' กลับไปยังรายการหลักใช่หรือไม่?'))return;const {error:err}=await supabase.rpc('restore_memo_owner_band',{p_room_id:band.room_id});if(err){showNotice('กู้คืนวงไม่สำเร็จ: '+err.message);return;}showNotice('กู้คืนวงแล้ว');await loadOwnerBands();});
+    row.append(name,status,restore); archivedList.appendChild(row);
+  });
+}
+document.getElementById('openBandPickerBtn').addEventListener('click',async()=>{showElement('bandPickerOverlay',true);await loadOwnerBands();});
+document.getElementById('closeBandPickerBtn').addEventListener('click',closeBandPicker);
+document.getElementById('refreshBandsBtn').addEventListener('click',loadOwnerBands);
+document.getElementById('bandPickerOverlay').addEventListener('click',event=>{if(event.target.id==='bandPickerOverlay')closeBandPicker();});
+
+async function checkLogin() {
+  // ป้องกันหน้าเริ่มต้นรอ Supabase ไม่สิ้นสุด
+  const { data, error } = await Promise.race([
+    supabase.auth.getSession(),
+    new Promise(resolve => setTimeout(() => resolve({
+      data: { session: null },
+      error: { message: 'เชื่อมต่อ Supabase ใช้เวลานานเกินไป กรุณาลองใหม่' }
+    }), 8000))
+  ]);
+
+  if (error) {
+    showNotice(error.message);
+    return;
+  }
+
+  currentUser = data.session?.user || null;
+  isOwner = false;
+  isSuperAdmin = false;
+
+  let ownerAccess = null;
+  if (currentUser) {
+    ownerAccess = await getCurrentOwnerAccess();
+
+    if ((ownerAccess.error || !ownerAccess.status) && currentUser.id === OWNER_UID) {
+      showElement('ownerCard', false);
+      showElement('ownerBandPickerCard', false);
+      showElement('joinCard', false);
+      showNotice('ตรวจสอบสิทธิ์ Owner ไม่สำเร็จ กรุณารีเฟรชหน้าเว็บหรือลองใหม่');
+      return;
+    }
+
+    if (ownerAccess.status && ownerAccess.status !== 'active') {
+      showElement('ownerCard', false);
+      showElement('ownerBandPickerCard', false);
+      showElement('joinCard', false);
+      showNotice('บัญชี Owner ยังไม่ได้รับอนุมัติหรือถูกระงับการใช้งาน');
+      return;
+    }
+
+    isOwner = ownerAccess.owner;
+    isSuperAdmin = ownerAccess.superAdmin;
+  }
+
+  document.getElementById('authState').textContent =
+    currentUser
+      ? 'เข้าสู่ระบบแล้ว: ' + (currentUser.email || 'สมาชิก')
+      : 'ยังไม่ได้เข้าสู่ระบบ';
+
+  showElement('loginBtn', !currentUser);
+  showElement('logoutBtn', !!currentUser);
+  showElement('ownerCard', isOwner);
+  showElement('ownerBandPickerCard', isOwner);
+  if (isOwner) {
+    showElement('joinCard', false);
+    showNotice(isSuperAdmin
+      ? 'เข้าสู่ระบบ Super Admin สำเร็จ'
+      : 'เข้าสู่ระบบ Owner สำเร็จ เลือกวงดนตรีที่ต้องการใช้งานได้เลย');
+  }
+}
+
+
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  if (!email || !password) {
+    showNotice('กรุณากรอกอีเมลและรหัสผ่าน');
+    return;
+  }
+
+  alert('ปุ่มเข้าสู่ระบบทำงานแล้ว');
+showNotice('กำลังเข้าสู่ระบบ');
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    showNotice('เข้าสู่ระบบไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  await checkLogin();
+});
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  if (roomChannel) {
+    await supabase.removeChannel(roomChannel);
+    roomChannel = null;
+  }
+
+  clearActiveRoomForCurrentUser();
+  await supabase.auth.signOut();
+
+  currentUser = null;
+  currentRoom = null;
+  currentMember = null;
+  isOwner = false;
+  isSuperAdmin = false;
+
+  showElement('roomCard', false);
+  showElement('roomStatusPanel', false);
+  showElement('ownerCard', false);
+  showElement('ownerBandPickerCard', false);
+  closeBandPicker();
+  showElement('joinCard', true);
+
+  await checkLogin();
+  showNotice('ออกจากระบบแล้ว');
+});
+
+async function createRoom() {
+  if (!isOwner || !currentUser) {
+    showNotice('เฉพาะ Owner เท่านั้นที่สร้างห้องได้');
+    return;
+  }
+
+  const roomName =
+    document.getElementById('roomName').value.trim() || 'memo03';
+
+  showNotice('กำลังสร้างห้อง...');
+
+  const { data, error } = await supabase.rpc('create_memo_room', {
+    p_room_name: roomName
+  });
+
+  if (error) {
+    showNotice('สร้างห้องไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  const result = getResult(data);
+
+  currentRoom = result.room_id || result.id || null;
+  inviteToken =
+    result.invite_token || result.token || result.invite_code || null;
+
+  if (!currentRoom || !inviteToken) {
+    showNotice('สร้างห้องแล้ว แต่ยังอ่านรหัสห้องหรือรหัสเชิญไม่ได้');
+    console.log('create_memo_room result:', data);
+    return;
+  }
+
+  currentMember = null;
+  await enterRoom(currentRoom, true);
+}
+
+document.getElementById('createRoomBtn')
+  .addEventListener('click', createRoom);
+
+async function joinRoom() {
+  const token = document.getElementById('joinToken').value.trim();
+  const displayName =
+    document.getElementById('displayName').value.trim() || 'สมาชิก';
+
+  if (!token) {
+    showNotice('กรุณากรอกรหัสเชิญ');
+    return;
+  }
+
+  showNotice('กำลังเข้าร่วมห้อง...');
+
+  let { data: sessionData } = await supabase.auth.getSession();
+
+  if (!sessionData.session) {
+    const { error: authError } =
+      await supabase.auth.signInAnonymously();
+
+    if (authError) {
+      showNotice('เข้าใช้งานไม่ได้: ' + authError.message);
+      return;
+    }
+  }
+
+  currentUser = (await supabase.auth.getUser()).data.user;
+
+  const ownerAccess = await getCurrentOwnerAccess();
+
+  if ((ownerAccess.error || !ownerAccess.status) && currentUser?.id === OWNER_UID) {
+    showNotice('ตรวจสอบสิทธิ์ Owner ไม่สำเร็จ กรุณาลองใหม่');
+    return;
+  }
+
+  if (ownerAccess.status && ownerAccess.status !== 'active') {
+    showNotice('บัญชี Owner ถูกระงับหรือยังไม่ได้รับอนุมัติ ไม่สามารถเข้าใช้งานได้');
+    return;
+  }
+
+  const { data, error } = await supabase.rpc('join_memo_room', {
+    p_invite_token: token,
+    p_display_name: displayName
+  });
+
+  if (error) {
+    showNotice('เข้าห้องไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  const result = getResult(data);
+
+  currentRoom = result.room_id || null;
+  currentMember = result.member_id || result.id || null;
+  inviteToken = token;
+  isOwner = ownerAccess.owner;
+  isSuperAdmin = ownerAccess.superAdmin;
+  currentRole = isOwner ? 'owner' : (result.role || 'member');
+  if (!isOwner) saveActiveRoomForCurrentUser(currentRoom);
+  if (!currentRoom) {
+    showNotice('เข้าห้องแล้ว แต่ไม่พบรหัสห้องในผลลัพธ์');
+    console.log('join_memo_room result:', data);
+    return;
+  }
+
+  await enterRoom(currentRoom, isOwner);
+}
+
+document.getElementById('joinBtn')
+  .addEventListener('click', joinRoom);
+
+async function enterRoom(roomId, ownerMode) {
+  currentRoom = roomId;
+  isOwner = !!ownerMode;
+  showElement('authCard', true);
+showElement('ownerLoginPanel', isOwner);
+
+  showElement('roomCard', true);
+  showElement('roomStatusPanel', true);
+  showElement('joinCard', false);
+  showElement('ownerControls', isOwner);
+  showElement('clearRoundBtn', isOwner);
+  showElement('closeRoomBtn', isOwner);
+  showElement('hostTools', isOwner || currentRole === 'host');
+  showElement('memberTools', !isOwner && currentRole !== 'host');
+
+  let displayRoomName =
+    document.getElementById('roomName').value.trim() || 'memo03';
+
+  if (!isOwner) {
+    const { data: actualRoomName, error: roomNameError } =
+      await supabase.rpc('get_memo_room_name', {
+        p_room_id: roomId
+      });
+
+    if (!roomNameError && actualRoomName) {
+      displayRoomName = actualRoomName;
+      document.getElementById('roomName').value = actualRoomName;
+    } else {
+      console.warn('โหลดชื่อห้องไม่สำเร็จ:', roomNameError);
+    }
+  }
+
+  document.getElementById('roomTitle').textContent =
+    'ห้องเพลง ' + displayRoomName;
+
+  document.getElementById('memberInfo').textContent =
+  isOwner ? 'สถานะ: Owner' :
+  currentRole === 'host' ? 'สถานะ: Host' :
+  'สถานะ: สมาชิก';
+
+  if (isOwner) {
+    if (!inviteToken) {
+      const { data, error } = await supabase.rpc(
+        'regenerate_memo_room_invite',
+        { p_room_id: roomId }
+      );
+
+      if (error) {
+      
+        showNotice('สร้างลิงก์เชิญไม่สำเร็จ: ' + error.message);
+      } else {
+        inviteToken = data;
+      }
+    }
+
+    const qr = document.getElementById('qrcode');
+    qr.innerHTML = '';
+
+    if (inviteToken) {
+      const inviteURL =
+        location.origin + location.pathname + '?join=' +
+        encodeURIComponent(inviteToken);
+
+      document.getElementById('inviteText').textContent = inviteURL;
+
+      if (window.QRCode) {
+        new QRCode(qr, {
+          text: inviteURL,
+          width: 180,
+          height: 180
+        });
+      }
+    } else {
+      document.getElementById('inviteText').textContent = '';
+    }
+  }
+
+  showNotice('เข้าห้องเรียบร้อย กำลังโหลดข้อมูล...');
+  await refreshAll();
+  await subscribeRoom();
+  startMemberCheck();
+  showNotice('เข้าห้องเรียบร้อย');
+}
+
+
+async function copyInvite() {
+  const text = document.getElementById('inviteText').textContent;
+
+  if (!text) {
+    showNotice('ยังไม่มีลิงก์เชิญ');
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(text);
+    showNotice('คัดลอกลิงก์เชิญแล้ว');
+  } catch (error) {
+    showNotice('คัดลอกไม่สำเร็จ กรุณาคัดลอกลิงก์ด้วยตนเอง');
+  }
+}
+
+document.getElementById('copyInviteBtn')
+  .addEventListener('click', copyInvite);
+
+async function restoreMemberRoomAfterRefresh() {
+  if (!currentUser || isOwner) return false;
+
+  const key = activeRoomStorageKey();
+  if (!key) return false;
+
+  let savedRoomId = null;
+  try {
+    savedRoomId = localStorage.getItem(key);
+  } catch (error) {
+    console.warn('อ่านข้อมูลห้องเดิมไม่สำเร็จ:', error);
+    showNotice('อ่านข้อมูลห้องเดิมไม่สำเร็จ กรุณารีเฟรชอีกครั้ง');
+    return true;
+  }
+
+  if (!savedRoomId) return false;
+
+  // ตรวจสิทธิ์จากฐานข้อมูลทุกครั้ง ห้ามใช้ role ที่เก็บไว้ในเครื่องเป็นหลักฐาน
+  const { data: role, error } = await supabase.rpc('get_memo_my_role', {
+    p_room_id: savedRoomId
+  });
+
+  if (error) {
+    console.error('กู้คืนห้องเดิมไม่สำเร็จ:', error);
+    showNotice('ตรวจสอบห้องเดิมไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชอีกครั้ง');
+    return true;
+  }
+
+  if (role !== 'member' && role !== 'host') {
+    // ไม่พบสมาชิก active หรือห้องไม่ได้เปิดแล้ว จึงล้างข้อมูลกู้คืน
+    clearActiveRoomForCurrentUser();
+    return false;
+  }
+
+  currentRoom = savedRoomId;
+  currentMember = null;
+  currentRole = role;
+
+  showNotice('กำลังกลับเข้าสู่ห้องเดิม...');
+  await enterRoom(savedRoomId, false);
+  return true;
+}
+
+async function checkInitialSession() {
+  await checkLogin();
+
+  const restored = await restoreMemberRoomAfterRefresh();
+  if (restored) return;
+
+  const params = new URLSearchParams(location.search);
+  const token = params.get('join');
+
+  if (token) {
+    showElement('ownerLoginPanel', false);
+
+    document.getElementById('joinToken').value = token;
+    document.getElementById('joinRoomDetails').open = true;
+    showNotice('พบลิงก์เชิญ กรุณากรอกชื่อแล้วกดเข้าร่วมห้อง');
+  }
+}
+
+supabase.auth.onAuthStateChange((event, session) => {
+  currentUser = session?.user || null;
+});
+
+checkInitialSession();
+
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+function safeURL(value) {
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+async function sendRoomEvent(eventName) {
+  if (!roomChannel) return;
+
+  try {
+    await roomChannel.send({
+      type: 'broadcast',
+      event: eventName,
+      payload: { changed: true }
+    });
+  } catch (error) {
+    console.error('Broadcast error:', error);
+  }
+}
+
+
+let queueDragState = null;
+let queueDragTimer = null;
+let queueDragStartPoint = null;
+let suppressQueueClick = false;
+let queueLastTouchAt = 0;
+
+function canReorderQueue() {
+  return !!currentRoom && (isOwner || currentRole === 'host');
+}
+
+function getQueueSongCard(target) {
+  const card = target && target.closest ? target.closest('#queue .song[data-song-id]') : null;
+  return card && document.getElementById('queue').contains(card) ? card : null;
+}
+
+function beginQueueDrag(card) {
+  if (!card || !canReorderQueue()) return;
+  const originalCards = Array.from(
+    document.querySelectorAll('#queue .song[data-song-id]')
+  );
+  queueDragState = {
+    card,
+    originalCards,
+    originalIds: originalCards.map(item => item.dataset.songId)
+  };
+  card.classList.add('queue-dragging');
+  document.body.classList.add('queue-drag-active');
+}
+
+function updateQueueDragTarget(state) {
+  const target = document.elementFromPoint(state.clientX, state.clientY);
+  const overCard = getQueueSongCard(target);
+
+  if (
+    !overCard ||
+    overCard === state.card ||
+    !state.originalCards.includes(overCard)
+  ) {
+    if (state.targetCard) {
+      state.targetCard.classList.remove('queue-drop-target');
+      state.targetCard = null;
+    }
+    return;
+  }
+
+  if (state.targetCard && state.targetCard !== overCard) {
+    state.targetCard.classList.remove('queue-drop-target');
+  }
+  state.targetCard = overCard;
+  overCard.classList.add('queue-drop-target');
+}
+
+function queueDragAutoScrollTick() {
+  const state = queueDragState;
+  if (!state) return;
+
+  const queueEl = document.getElementById('queue');
+  const rect = queueEl.getBoundingClientRect();
+  const edgeSize = 68;
+  const y = state.clientY;
+  let scrollStep = 0;
+
+  // เลื่อนต่อเนื่องทุกเฟรม แม้นิ้วจะหยุดนิ่งอยู่ใกล้ขอบกรอบ
+  if (y >= rect.top && y <= rect.bottom) {
+    if (y < rect.top + edgeSize && queueEl.scrollTop > 0) {
+      const ratio = (rect.top + edgeSize - y) / edgeSize;
+      scrollStep = -Math.max(3, Math.ceil(ratio * 18));
+    } else if (
+      y > rect.bottom - edgeSize &&
+      queueEl.scrollTop < queueEl.scrollHeight - queueEl.clientHeight
+    ) {
+      const ratio = (y - (rect.bottom - edgeSize)) / edgeSize;
+      scrollStep = Math.max(3, Math.ceil(ratio * 18));
+    }
+  }
+
+  if (scrollStep) queueEl.scrollTop += scrollStep;
+  updateQueueDragTarget(state);
+  state.autoScrollFrame = requestAnimationFrame(queueDragAutoScrollTick);
+}
+
+function moveQueueDrag(clientX, clientY, event) {
+  if (!queueDragState) return;
+  if (event && event.cancelable) event.preventDefault();
+
+  queueDragState.clientX = clientX;
+  queueDragState.clientY = clientY;
+
+  if (!queueDragState.autoScrollFrame) {
+    queueDragState.autoScrollFrame = requestAnimationFrame(queueDragAutoScrollTick);
+  }
+}
+
+async function finishQueueDrag() {
+  if (!queueDragState) return;
+
+  const state = queueDragState;
+  queueDragState = null;
+  if (state.autoScrollFrame) cancelAnimationFrame(state.autoScrollFrame);
+  state.card.classList.remove('queue-dragging');
+  if (state.targetCard) state.targetCard.classList.remove('queue-drop-target');
+  document.body.classList.remove('queue-drag-active');
+  suppressQueueClick = true;
+  setTimeout(() => { suppressQueueClick = false; }, 700);
+
+  // สลับเฉพาะเพลงต้นทางกับเพลงปลายทางเมื่อปล่อยนิ้ว
+  if (state.targetCard) {
+    const fromIndex = state.originalCards.indexOf(state.card);
+    const toIndex = state.originalCards.indexOf(state.targetCard);
+    if (fromIndex >= 0 && toIndex >= 0 && fromIndex !== toIndex) {
+      const reorderedCards = state.originalCards.slice();
+      [reorderedCards[fromIndex], reorderedCards[toIndex]] =
+        [reorderedCards[toIndex], reorderedCards[fromIndex]];
+      const queueEl = document.getElementById('queue');
+      reorderedCards.forEach(item => queueEl.appendChild(item));
+    }
+  }
+
+  const songIds = Array.from(
+    document.querySelectorAll('#queue .song[data-song-id]')
+  ).map(item => item.dataset.songId);
+
+  if (songIds.length !== state.originalIds.length ||
+      songIds.every((id, index) => id === state.originalIds[index])) {
+    return;
+  }
+
+  const { error } = await supabase.rpc('reorder_memo_queue', {
+    p_room_id: currentRoom,
+    p_song_ids: songIds
+  });
+
+  if (error) {
+    showNotice('สลับคิวไม่สำเร็จ: ' + error.message);
+    await loadQueue();
+    return;
+  }
+
+  showNotice('เปลี่ยนลำดับคิวเพลงแล้ว');
+  await loadQueue();
+  await sendRoomEvent('queue_changed');
+}
+
+function cancelQueueDrag() {
+  if (queueDragTimer) {
+    clearTimeout(queueDragTimer);
+    queueDragTimer = null;
+  }
+  queueDragStartPoint = null;
+
+  if (queueDragState) {
+    if (queueDragState.autoScrollFrame) {
+      cancelAnimationFrame(queueDragState.autoScrollFrame);
+    }
+    queueDragState.card.classList.remove('queue-dragging');
+    if (queueDragState.targetCard) {
+      queueDragState.targetCard.classList.remove('queue-drop-target');
+    }
+    queueDragState = null;
+    document.body.classList.remove('queue-drag-active');
+    loadQueue();
+  }
+}
+
+const queueContainer = document.getElementById('queue');
+
+queueContainer.addEventListener('touchstart', event => {
+  if (!canReorderQueue() || queueDragState) return;
+  const touch = event.touches[0];
+  const card = getQueueSongCard(event.target);
+  if (!card || event.target.closest('a, button, input, select, textarea')) return;
+
+  queueLastTouchAt = Date.now();
+  if (queueDragTimer) clearTimeout(queueDragTimer);
+  queueDragStartPoint = { x: touch.clientX, y: touch.clientY };
+
+  queueDragTimer = setTimeout(() => {
+    queueDragTimer = null;
+    beginQueueDrag(card);
+  }, 450);
+}, { passive: true });
+
+document.addEventListener('touchmove', event => {
+  if (!queueDragState) {
+    if (queueDragTimer && queueDragStartPoint && event.touches.length) {
+      const touch = event.touches[0];
+      const dx = touch.clientX - queueDragStartPoint.x;
+      const dy = touch.clientY - queueDragStartPoint.y;
+      if (Math.hypot(dx, dy) > 10) {
+        clearTimeout(queueDragTimer);
+        queueDragTimer = null;
+        queueDragStartPoint = null;
+      }
+    }
+    return;
+  }
+
+  const touch = event.touches[0];
+  if (touch) moveQueueDrag(touch.clientX, touch.clientY, event);
+}, { passive: false });
+
+document.addEventListener('touchend', () => {
+  if (queueDragTimer) {
+    clearTimeout(queueDragTimer);
+    queueDragTimer = null;
+  }
+  queueDragStartPoint = null;
+  if (queueDragState) finishQueueDrag();
+}, { passive: true });
+
+document.addEventListener('touchcancel', cancelQueueDrag, { passive: true });
+
+queueContainer.addEventListener('mousedown', event => {
+  if (Date.now() - queueLastTouchAt < 800 || !canReorderQueue()) return;
+  const card = getQueueSongCard(event.target);
+  if (!card || event.target.closest('a, button, input, select, textarea')) return;
+
+  if (queueDragTimer) clearTimeout(queueDragTimer);
+  queueDragStartPoint = { x: event.clientX, y: event.clientY };
+  queueDragTimer = setTimeout(() => {
+    queueDragTimer = null;
+    beginQueueDrag(card);
+  }, 450);
+});
+
+document.addEventListener('mousemove', event => {
+  if (!queueDragState) {
+    if (queueDragTimer && queueDragStartPoint) {
+      const dx = event.clientX - queueDragStartPoint.x;
+      const dy = event.clientY - queueDragStartPoint.y;
+      if (Math.hypot(dx, dy) > 6) {
+        clearTimeout(queueDragTimer);
+        queueDragTimer = null;
+        queueDragStartPoint = null;
+      }
+    }
+    return;
+  }
+  moveQueueDrag(event.clientX, event.clientY, event);
+});
+
+document.addEventListener('mouseup', () => {
+  if (queueDragTimer) {
+    clearTimeout(queueDragTimer);
+    queueDragTimer = null;
+  }
+  queueDragStartPoint = null;
+  if (queueDragState) finishQueueDrag();
+});
+
+queueContainer.addEventListener('click', event => {
+  if (!suppressQueueClick) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}, true);
+
+async function loadQueue() {
+  if (!currentRoom) return;
+
+  const queueEl = document.getElementById('queue');
+  const currentEl = document.getElementById('currentSong');
+
+  const { data, error } = await supabase.rpc('get_memo_queue', {
+    p_room_id: currentRoom
+  });
+
+  if (error) {
+    queueEl.textContent = 'โหลดคิวเพลงไม่สำเร็จ: ' + error.message;
+    return;
+  }
+
+  const songs = data || [];
+  const playing = songs.find(song => song.status === 'playing');
+
+  if (playing) {
+    const url = safeURL(playing.chord_url);
+    currentEl.innerHTML =
+      '<div class="song-title">' +
+      escapeHTML(playing.song_title) + '</div>' +
+      '<div class="song-meta">' +
+      escapeHTML(playing.artist || '') + '</div>' +
+      '<div class="current-song-actions" style="display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;width:100%!important;white-space:nowrap!important;">' +
+      (url
+        ? '<a target="_blank" rel="opener" style="display:inline-block!important;flex:0 0 auto!important;white-space:nowrap!important;font-size:12px!important;" href="' + escapeHTML(url) + '">เปิดหน้าคอร์ดเพลง</a>'
+        : '') +
+      (isOwner || currentRole === 'host'
+        ? '<button style="display:inline-block!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:6px 8px!important;font-size:12px!important;white-space:nowrap!important;" onclick="finishSong()">จบเพลง</button>' +
+          '<button class="danger" style="display:inline-block!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:6px 8px!important;font-size:12px!important;white-space:nowrap!important;" onclick="cancelSong()">ยกเลิกเพลง</button>'
+        : '') +
+      '</div>';
+  } else {
+    currentEl.textContent = 'ยังไม่มีเพลงที่กำลังเล่น';
+  }
+
+  const historyEl = document.getElementById('songHistory');
+  const history = songs
+    .filter(song => song.status === 'played' || song.status === 'skipped')
+    .sort((a, b) => Number(b.queue_order) - Number(a.queue_order));
+
+  if (!historyEl.dataset.actionsBound) {
+    historyEl.addEventListener('click', async event => {
+      const button = event.target.closest('[data-history-queue]');
+      if (!button) return;
+      if (!currentRoom || (!isOwner && currentRole !== 'host')) {
+        showNotice('เฉพาะ Owner หรือ Host ที่ได้รับอนุมัติเท่านั้น');
+        return;
+      }
+      if (button.disabled) return;
+      button.disabled = true;
+      const { title, artist, source, url } = button.dataset;
+      const { error } = await supabase.rpc('add_memo_song', {
+        p_room_id: currentRoom,
+        p_song_title: title,
+        p_artist: artist || '',
+        p_source: source || 'อื่น ๆ',
+        p_chord_url: url
+      });
+      if (error) {
+        showNotice('ส่งเพลงเข้าคิวไม่สำเร็จ: ' + error.message);
+        button.disabled = false;
+        return;
+      }
+      showNotice('ส่งเพลงจากประวัติเข้าคิวแล้ว');
+      await refreshAll();
+      await sendRoomEvent('queue_changed');
+    });
+    historyEl.dataset.actionsBound = 'true';
+  }
+
+  historyEl.innerHTML = history.length
+    ? history.map(song => {
+        const url = safeURL(song.chord_url);
+        const canAddFromHistory = isOwner || currentRole === 'host';
+        return `
+          <div class="history-item">
+            <span class="history-status ${song.status}">
+              ${song.status === 'played' ? 'จบแล้ว' : 'ยกเลิก'}
+            </span>
+            <span class="history-song-name" title="${escapeHTML(song.song_title)}${song.artist ? ' – ' + escapeHTML(song.artist) : ''}">${escapeHTML(song.song_title)}${song.artist ? ' – ' + escapeHTML(song.artist) : ''}</span>
+            <span class="history-actions">
+              ${url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" onclick="return openMemoChordLink(event)">เปิดคอร์ด</a>` : ''}
+              ${canAddFromHistory && url ? `<button type="button" data-history-queue data-title="${escapeHTML(song.song_title)}" data-artist="${escapeHTML(song.artist || '')}" data-source="${escapeHTML(song.source || 'อื่น ๆ')}" data-url="${escapeHTML(url)}">ส่งเข้าคิว</button>` : ''}
+            </span>
+          </div>
+        `;
+      }).join('')
+    : 'ยังไม่มีประวัติเพลง';
+
+  // เก็บ URL ของเพลงในคิวไว้ให้ปุ่ม "เลือกเพลงนี้" เปิดคอร์ดได้ทันทีจากการกด
+  const waiting = songs.filter(song => song.status === 'queued');
+  window.memoQueueChordUrls = Object.create(null);
+  waiting.forEach(song => {
+    const chordUrl = safeURL(song.chord_url);
+    if (chordUrl) window.memoQueueChordUrls[String(song.song_id)] = chordUrl;
+  });
+
+  if (!waiting.length) {
+    queueEl.textContent = 'ยังไม่มีเพลงในคิว';
+  } else {
+  queueEl.innerHTML =
+    (canReorderQueue()
+      ? '<div class="queue-drag-hint">กดค้างที่เพลงแล้วลากเพื่อสลับคิว</div>'
+      : '') +
+    waiting.map((song, index) => {
+    const url = safeURL(song.chord_url);
+
+    return `
+      <div class="song ${canReorderQueue() ? 'queue-sortable' : ''}" data-song-id="${escapeHTML(song.song_id)}">
+        <div class="song-title">
+          ${index + 1}. ${escapeHTML(song.song_title)}
+        </div>
+        <div class="song-meta">
+          ${escapeHTML(song.artist || '')}
+          · ${escapeHTML(song.source || '')}
+        </div>
+        ${url
+          ? `<p><a target="_blank" rel="opener" href="${escapeHTML(url)}">เปิดคอร์ดเพลง</a></p>`
+          : ''}
+        ${isOwner || currentRole === 'host'
+          ? `
+                    ${url
+          ? `<a class="button queue-select-link" href="${escapeHTML(url)}" target="_blank" rel="opener" onclick="playSong('${escapeHTML(song.song_id)}', this)" style="display:inline-block;text-decoration:none;text-align:center;">เลือกเพลงนี้</a>`
+          : `<button onclick="playSong('${escapeHTML(song.song_id)}', this)">เลือกเพลงนี้</button>`}
+            <button class="danger"
+              onclick="deleteSong('${escapeHTML(song.song_id)}')">
+              ลบเพลง
+            </button>
+          `
+          : ''}
+      </div>
+    `;
+  }).join('');
+  }
+}
+
+// เก็บแท็บคอร์ดที่เปิดจาก Memo Me Live บนอุปกรณ์นี้
+const memoTrackedChordTabs = [];
+const memoTrackedBuskTabs = [];
+
+window.memoOpenTrackedChordTab = function(url) {
+  if (!url) return null;
+
+  try {
+    const parsedUrl = new URL(url, location.href);
+    const hostname = parsedUrl.hostname.toLowerCase();
+    const isChordtabs = hostname === 'chordtabs.in.th'
+      || hostname.endsWith('.chordtabs.in.th');
+    const isBuskTown = hostname === 'busk.town'
+      || hostname.endsWith('.busk.town');
+
+    // อนุญาต URL คอร์ดทุกเว็บไซต์ที่เป็น HTTP/HTTPS
+    // แต่ติดตามแยกเฉพาะ Chordtabs และ Busk Town เพื่อใช้ปิดแท็บตามระบบเดิม
+    if (!['https:', 'http:'].includes(parsedUrl.protocol)) return null;
+
+    // เปิดทันทีภายในจังหวะการแตะของผู้ใช้ เพื่อไม่ให้ Safari บล็อก
+    const tab = window.open(parsedUrl.href, '_blank');
+    if (!tab) return null;
+
+    if (isChordtabs) memoTrackedChordTabs.push(tab);
+    if (isBuskTown) memoTrackedBuskTabs.push(tab);
+
+    return { memoManaged: true, tab: tab };
+  } catch (error) {
+    console.warn('เปิดแท็บคอร์ดไม่สำเร็จ:', error);
+    return null;
+  }
+};
+
+window.openMemoChordLink = function(event) {
+  event.preventDefault();
+  const link = event.currentTarget;
+  const tab = window.memoOpenTrackedChordTab(link.href);
+  if (!tab) {
+    showNotice('เบราว์เซอร์บล็อกการเปิดแท็บคอร์ด กรุณาอนุญาต Pop-up สำหรับเว็บไซต์นี้');
+  }
+  return false;
+};
+
+function closeMemoTrackedChordTabs() {
+  window.postMessage({
+    memoMeLiveQueueBridge: true,
+    action: 'close-chord-tabs'
+  }, location.origin);
+  let closedCount = 0;
+
+  // ปิดเฉพาะแท็บ Chordtabs ที่ Memo Me Live เปิดไว้
+  // ไม่แตะต้องแท็บหลัก Memo Me Live หรือแท็บ Safari อื่น
+  for (let i = memoTrackedChordTabs.length - 1; i >= 0; i--) {
+    const tab = memoTrackedChordTabs[i];
+    try {
+      if (!tab || tab.closed) {
+        memoTrackedChordTabs.splice(i, 1);
+        continue;
+      }
+
+      tab.close();
+
+      if (tab.closed) {
+        closedCount++;
+        memoTrackedChordTabs.splice(i, 1);
+      } else {
+        console.warn('Safari ยังไม่อนุญาตให้ปิดแท็บ Chordtabs');
+      }
+    } catch (error) {
+      console.warn('ปิดแท็บ Chordtabs ไม่สำเร็จ:', error);
+    }
+  }
+
+  return closedCount;
+}
+
+// ปิดเฉพาะแท็บคอร์ดที่ Memo Me Live เปิดไว้ ทั้ง Chordtabs และ Busk Town
+function closeMemoTrackedAllChordTabs() {
+  let closedCount = 0;
+  [memoTrackedChordTabs, memoTrackedBuskTabs].forEach(function(tabList) {
+    for (let i = tabList.length - 1; i >= 0; i--) {
+      const tab = tabList[i];
+      try {
+        if (!tab || tab.closed) {
+          tabList.splice(i, 1);
+          continue;
+        }
+        tab.close();
+        if (tab.closed) {
+          closedCount++;
+          tabList.splice(i, 1);
+        }
+      } catch (error) {
+        console.warn('ปิดแท็บคอร์ดไม่สำเร็จ:', error);
+      }
+    }
+  });
+  return closedCount;
+}
+
+// รับคำสั่งจากปุ่มลอยบนหน้าคอร์ดผ่าน postMessage
+window.addEventListener('message', function(event) {
+  const isAllowedChordOrigin = event.origin === 'https://chordtabs.in.th'
+    || event.origin.endsWith('.chordtabs.in.th')
+    || event.origin === 'https://busk.town'
+    || event.origin.endsWith('.busk.town');
+  if (!isAllowedChordOrigin || !event.data || event.data.memoMeLive !== true) return;
+
+  if (event.data.action === 'register-chord-tab') {
+    const list = event.origin.includes('busk.town')
+      ? memoTrackedBuskTabs : memoTrackedChordTabs;
+    if (!list.includes(event.source)) list.push(event.source);
+    return;
+  }
+
+  // A chord tab opened by Memo Me can request cleanup through its opener.
+  // Do not require WindowProxy identity here: Safari/Userscripts isolated worlds
+  // can expose different wrappers for the same tab.
+  if (event.data.action === 'close-chord-tabs') {
+    closeMemoTrackedAllChordTabs();
+    return;
+  }
+
+  const isTrackedTab = memoTrackedChordTabs.includes(event.source)
+    || memoTrackedBuskTabs.includes(event.source);
+  if (!isTrackedTab) return;
+
+  if (event.data.action === 'focus') {
+    window.focus();
+  }
+});
+
+async function playSong(songId, button) {
+  if (!currentRoom || (!isOwner && currentRole !== 'host')) {
+    showNotice('เฉพาะ Owner หรือ Host ที่ได้รับอนุมัติเท่านั้น');
+    return;
+  }
+
+  // Queue chord links open natively in a new tab; this handles selection only.
+  const { error } = await supabase.rpc('play_memo_song', {
+    p_room_id: currentRoom,
+    p_song_id: songId
+  });
+
+  if (error) {
+    showNotice('เลือกเพลงไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  showNotice('เปลี่ยนเพลงที่กำลังเล่นแล้ว');
+  await refreshAll();
+  await sendRoomEvent('queue_changed');
+}
+
+async function finishSong() {
+  if (!currentRoom || (!isOwner && currentRole !== 'host')) {
+    showNotice('เฉพาะ Owner หรือ Host ที่ได้รับอนุมัติเท่านั้น');
+    return;
+  }
+
+  const { error } = await supabase.rpc('finish_memo_song', {
+    p_room_id: currentRoom
+  });
+
+  if (error) {
+    showNotice('จบเพลงไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  showNotice('จบเพลงแล้ว');
+  await refreshAll();
+  await sendRoomEvent('queue_changed');
+}
+
+async function cancelSong() {
+  if (!currentRoom || (!isOwner && currentRole !== 'host')) {
+    showNotice('เฉพาะ Owner หรือ Host ที่ได้รับอนุมัติเท่านั้น');
+    return;
+  }
+
+  const { error } = await supabase.rpc('cancel_memo_song', {
+    p_room_id: currentRoom
+  });
+
+  if (error) {
+    showNotice('ยกเลิกเพลงไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  showNotice('ยกเลิกเพลงแล้ว');
+  await refreshAll();
+  await sendRoomEvent('queue_changed');
+}
+
+async function deleteSong(songId) {
+  if (!currentRoom || (!isOwner && currentRole !== 'host')) {
+    showNotice('เฉพาะ Owner หรือ Host ที่ได้รับอนุมัติเท่านั้น');
+    return;
+  }
+
+  if (!window.confirm('ยืนยันลบเพลงนี้ออกจากคิว?')) return;
+
+  const { error } = await supabase.rpc('delete_memo_song', {
+    p_room_id: currentRoom,
+    p_song_id: songId
+  });
+
+  if (error) {
+    showNotice('ลบเพลงไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  showNotice('ลบเพลงออกจากคิวแล้ว');
+  await refreshAll();
+  await sendRoomEvent('queue_changed');
+}
+
+async function loadMembers() {
+  if (!currentRoom || !isOwner) return;
+
+  const { data, error } = await supabase.rpc('get_memo_members', {
+    p_room_id: currentRoom
+  });
+
+  const el = document.getElementById('members');
+
+  if (error) {
+    el.textContent = 'โหลดสมาชิกไม่สำเร็จ: ' + error.message;
+    return;
+  }
+
+  const members = data || [];
+
+  if (!members.length) {
+    el.textContent = 'ยังไม่มีสมาชิก';
+    return;
+  }
+
+  el.innerHTML = members.map(member => {
+    const memberId = member.member_id || member.id;
+    const name = member.display_name || member.name || 'สมาชิก';
+    const role = member.role || 'member';
+
+    return `
+      <div class="song">
+        <strong>${escapeHTML(name)}</strong>
+        <div class="song-meta">${escapeHTML(role)}</div>
+        <button class="secondary"
+          onclick="changeHost('${escapeHTML(memberId)}',${role !== 'host'})">
+          ${role === 'host' ? 'ถอดสิทธิ์ Host' : 'อนุมัติเป็น Host'}
+        </button>
+        <button class="danger"
+          onclick="removeMember('${escapeHTML(memberId)}')">
+          ลบสมาชิก
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+async function loadHostRequests() {
+  if (!currentRoom || !isOwner) return;
+
+  const el = document.getElementById('hostRequests');
+
+  const { data, error } = await supabase.rpc(
+    'get_memo_host_requests',
+    { p_room_id: currentRoom }
+  );
+
+  if (error) {
+    el.textContent = 'โหลดคำขอไม่สำเร็จ: ' + error.message;
+    return;
+  }
+
+  const requests = data || [];
+
+  if (!requests.length) {
+    el.textContent = 'ไม่มีคำขอเป็น Host';
+    return;
+  }
+
+  el.innerHTML = requests.map(item => {
+    const id = item.member_id || item.id;
+    const name = item.display_name || item.name || 'สมาชิก';
+
+    return `
+      <div class="song">
+        ${escapeHTML(name)}
+        <button onclick="changeHost('${escapeHTML(id)}',true)">
+          อนุมัติ Host
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+async function changeHost(memberId, makeHost) {
+  if (!isOwner) return;
+
+  const { error } = await supabase.rpc('set_memo_host', {
+    p_room_id: currentRoom,
+    p_member_id: memberId,
+    p_make_host: makeHost
+  });
+
+  if (error) {
+    showNotice('เปลี่ยนสิทธิ์ไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  showNotice(makeHost ? 'อนุมัติ Host แล้ว' : 'ถอดสิทธิ์ Host แล้ว');
+  await loadMembers();
+  await loadHostRequests();
+  await sendRoomEvent('members_changed');
+}
+
+async function removeMember(memberId) {
+  if (!isOwner) return;
+
+  if (!confirm('ยืนยันลบสมาชิกคนนี้ออกจากห้องหรือไม่?')) return;
+
+  const { error } = await supabase.rpc('remove_memo_member', {
+    p_room_id: currentRoom,
+    p_member_id: memberId
+  });
+
+  if (error) {
+    showNotice('ลบสมาชิกไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  showNotice('ลบสมาชิกแล้ว');
+  await loadMembers();
+  await sendRoomEvent('members_changed');
+}
+
+async function refreshMyRole() {
+  if (!currentRoom || isOwner) return;
+
+  const { data, error } = await supabase.rpc('get_memo_my_role', {
+    p_room_id: currentRoom
+  });
+
+  if (error) {
+    console.error('ตรวจสอบสิทธิ์ไม่สำเร็จ:', error);
+    return;
+  }
+
+  // ไม่พบสิทธิ์สมาชิก แสดงว่าถูกนำออกจากห้องแล้ว
+  if (!data) {
+    if (roomChannel) {
+      const oldChannel = roomChannel;
+      roomChannel = null;
+      await supabase.removeChannel(oldChannel);
+    }
+
+    clearActiveRoomForCurrentUser();
+    currentRoom = null;
+    currentMember = null;
+    currentRole = 'member';
+
+    showElement('roomCard', false);
+    showElement('roomStatusPanel', false);
+    showElement('joinCard', true);
+    showElement('hostTools', false);
+    showElement('memberTools', false);
+
+    showNotice('คุณถูกนำออกจากห้องโดย Owner');
+    return;
+  }
+
+  currentRole = data;
+
+  showElement('hostTools', currentRole === 'host');
+  showElement('memberTools', currentRole !== 'host');
+
+  document.getElementById('memberInfo').textContent =
+    currentRole === 'host' ? 'สถานะ: Host' : 'สถานะ: สมาชิก';
+}
+async function verifyOwnerAccessWhileInRoom() {
+  if (!currentRoom || !isOwner || !currentUser) return false;
+
+  const access = await getCurrentOwnerAccess();
+
+  // หากเครือข่ายหรือ Supabase ขัดข้องชั่วคราว อย่าเพิ่งตัดสิทธิ์จากผลที่ตรวจไม่ได้
+  if (access.error) {
+    console.warn('ตรวจสอบสถานะ Owner ไม่สำเร็จ:', access.error);
+    return true;
+  }
+
+  if (access.owner) return true;
+
+  // สิทธิ์ Owner ไม่ active แล้ว: ออกจากหน้าห้องและยุติ Realtime
+  if (memberCheckInterval) {
+    clearInterval(memberCheckInterval);
+    memberCheckInterval = null;
+  }
+
+  if (roomChannel) {
+    const oldChannel = roomChannel;
+    roomChannel = null;
+    await supabase.removeChannel(oldChannel);
+  }
+
+  currentRoom = null;
+  currentMember = null;
+  currentRole = 'member';
+  isOwner = false;
+  isSuperAdmin = false;
+  inviteToken = null;
+
+  closeBandPicker();
+  showElement('roomCard', false);
+  showElement('roomStatusPanel', false);
+  showElement('ownerControls', false);
+  showElement('clearRoundBtn', false);
+  showElement('closeRoomBtn', false);
+  showElement('hostTools', false);
+  showElement('memberTools', false);
+  showElement('ownerCard', false);
+  showElement('ownerBandPickerCard', false);
+  showElement('joinCard', false);
+
+  showNotice('บัญชี Owner ถูกระงับหรือไม่มีสิทธิ์ใช้งานแล้ว กรุณาติดต่อ Super Admin');
+  return false;
+}
+
+function startMemberCheck() {
+  if (memberCheckInterval) {
+    clearInterval(memberCheckInterval);
+    memberCheckInterval = null;
+  }
+
+  if (!currentRoom) return;
+
+  memberCheckInterval = setInterval(async () => {
+    if (!currentRoom) {
+      clearInterval(memberCheckInterval);
+      memberCheckInterval = null;
+      return;
+    }
+
+    if (isOwner) {
+      const stillAuthorized = await verifyOwnerAccessWhileInRoom();
+      if (!stillAuthorized) return;
+      await loadMembers();
+    } else {
+      await refreshMyRole();
+    }
+  }, 5000);
+}
+
+async function refreshAll() {
+  if (!currentRoom) return;
+
+  await loadQueue();
+
+  if (isOwner) {
+    await loadMembers();
+    await loadHostRequests();
+  } else {
+    await refreshMyRole();
+  }
+}
+
+async function subscribeRoom() {
+  if (!currentRoom) return;
+
+  if (roomChannel) {
+    await supabase.removeChannel(roomChannel);
+    roomChannel = null;
+  }
+
+  roomChannel = supabase.channel('room:' + currentRoom, {
+    config: { private: true }
+  });
+
+  roomChannel
+    .on('broadcast', { event: 'queue_changed' }, async () => {
+      await loadQueue();
+    })
+    .on('broadcast', { event: 'members_changed' }, async () => {
+      await refreshAll();
+    })
+    .subscribe(status => {
+  console.log('Room realtime:', status);
+
+  if (status === 'SUBSCRIBED' && !isOwner) {
+    sendRoomEvent('members_changed');
+  }
+});
+}
+
+document.getElementById('addSongBtn').addEventListener('click', async () => {
+  if (!currentRoom || (!isOwner && currentRole !== 'host')) {
+    showNotice('เฉพาะ Owner หรือ Host ที่ได้รับอนุมัติเท่านั้น');
+    return;
+  }
+
+  const title = document.getElementById('songTitle').value.trim();
+  const artist = document.getElementById('artist').value.trim();
+  const source = document.getElementById('source').value;
+  const url = document.getElementById('chordUrl').value.trim();
+
+  if (!title || !url) {
+    showNotice('กรุณากรอกชื่อเพลงและลิงก์คอร์ด');
+    return;
+  }
+
+  if (!safeURL(url)) {
+    showNotice('ลิงก์เพลงไม่ถูกต้อง');
+    return;
+  }
+
+  const { error } = await supabase.rpc('add_memo_song', {
+    p_room_id: currentRoom,
+    p_song_title: title,
+    p_artist: artist,
+    p_source: source,
+    p_chord_url: url
+  });
+
+  if (error) {
+    showNotice('เพิ่มเพลงไม่สำเร็จ: ' + error.message);
+    return;
+  }
+
+  document.getElementById('songTitle').value = '';
+  document.getElementById('artist').value = '';
+  document.getElementById('chordUrl').value = '';
+
+  showNotice('เพิ่มเพลงเข้าคิวแล้ว');
+  await refreshAll();
+  await sendRoomEvent('queue_changed');
+});
+
+document.getElementById('requestHostBtn')
+  .addEventListener('click', async () => {
+    if (!currentRoom) return;
+
+    const { error } = await supabase.rpc('request_memo_host', {
+      p_room_id: currentRoom
+    });
+
+    if (error) {
+      showNotice('ส่งคำขอไม่สำเร็จ: ' + error.message);
+      return;
+    }
+
+    showNotice('ส่งคำขอเป็น Host แล้ว กรุณารอ Owner อนุมัติ');
+    await sendRoomEvent('members_changed');
+  });
+
+document.getElementById('closeRoomBtn')
+  .addEventListener('click', async () => {
+    if (!isOwner || !currentRoom) return;
+
+    if (!confirm('ยืนยันปิดห้องนี้หรือไม่? สมาชิกทุกคนจะถูกตัดสิทธิ์')) {
+      return;
+    }
+
+    const { error } = await supabase.rpc('close_memo_room', {
+      p_room_id: currentRoom
+    });
+
+    if (error) {
+      showNotice('ปิดห้องไม่สำเร็จ: ' + error.message);
+      return;
+    }
+
+    if (roomChannel) {
+      await supabase.removeChannel(roomChannel);
+      roomChannel = null;
+    }
+
+    currentRoom = null;
+    currentMember = null;
+    inviteToken = null;
+
+    showElement('roomCard', false);
+    showElement('roomStatusPanel', false);
+    showElement('joinCard', false);
+    showNotice('ปิดห้องเรียบร้อยแล้ว เลือกวงอื่นหรือสร้างวงใหม่ได้');
+  });
+
+document.getElementById('refreshBtn')
+  .addEventListener('click', refreshAll);
+
+
+document.getElementById('leaveBtn')
+  .addEventListener('click', async () => {
+    if (!currentRoom) return;
+
+    // Owner ออกจากหน้าห้องได้ โดยไม่ปิดห้องและไม่กระทบสมาชิก
+    if (isOwner) {
+      if (!confirm('ออกจากหน้าห้องนี้หรือไม่?\\n\\nห้องจะยังเปิดอยู่ และสมาชิกคนอื่นยังใช้งานต่อได้')) {
+        return;
+      }
+
+      if (memberCheckInterval) {
+        clearInterval(memberCheckInterval);
+        memberCheckInterval = null;
+      }
+
+      if (roomChannel) {
+        const oldChannel = roomChannel;
+        roomChannel = null;
+        await supabase.removeChannel(oldChannel);
+      }
+
+      currentRoom = null;
+      currentMember = null;
+      currentRole = 'owner';
+
+      showElement('roomCard', false);
+      showElement('roomStatusPanel', false);
+      showElement('ownerCard', true);
+      showElement('ownerBandPickerCard', true);
+      closeBandPicker();
+      showNotice('ออกจากหน้าห้องแล้ว ห้องยังเปิดใช้งานอยู่ เลือกวงอื่นได้');
+      return;
+    }
+
+    const confirmed = confirm(
+      'ยืนยันออกจากห้อง?\\n\\nคุณต้องการออกจากห้องนี้ใช่หรือไม่?'
+    );
+
+    if (!confirmed) return;
+
+    const { data, error } = await supabase.rpc('leave_memo_room', {
+      p_room_id: currentRoom
+    });
+
+    if (error) {
+      showNotice('ออกจากห้องไม่สำเร็จ: ' + error.message);
+      return;
+    }
+
+    if (memberCheckInterval) {
+      clearInterval(memberCheckInterval);
+      memberCheckInterval = null;
+    }
+
+    if (roomChannel) {
+      await supabase.removeChannel(roomChannel);
+      roomChannel = null;
+    }
+
+    currentRoom = null;
+    currentMember = null;
+    currentRole = 'member';
+
+    showElement('roomCard', false);
+    showElement('roomStatusPanel', false);
+    showElement('joinCard', true);
+    showNotice('ออกจากห้องแล้ว');
+  });
+
+
+document.getElementById('clearRoundBtn')
+  .addEventListener('click', async () => {
+    if (!isOwner || !currentRoom) {
+      showNotice('เฉพาะ Owner เท่านั้นที่จบรอบได้');
+      return;
+    }
+
+    if (!confirm(
+      'ยืนยันจบรอบ? เพลงและประวัติจะถูกล้าง แต่สมาชิกและ Host จะยังอยู่ในห้อง และ QR Code เดิมยังใช้ได้'
+    )) {
+      return;
+    }
+
+    const { data: result, error } = await supabase.rpc('end_memo_round', {
+      p_room_id: currentRoom
+    });
+
+    if (error) {
+      showNotice('จบรอบไม่สำเร็จ: ' + error.message);
+      return;
+    }
+
+    if (result !== 'ROUND_CLEARED') {
+      showNotice('จบรอบไม่สำเร็จ: ผลการล้างคิวไม่ถูกต้อง');
+      return;
+    }
+
+    // ล้างเฉพาะเพลงและประวัติ ไม่เปลี่ยนสมาชิก Host หรือ QR Code
+    const closedChordTabs = closeMemoTrackedChordTabs();
+
+    showNotice('จบรอบแล้ว ล้างเพลงและประวัติเรียบร้อย สมาชิกและ Host ยังอยู่ในห้อง และ QR Code เดิมยังใช้ได้' +
+      (closedChordTabs ? ' ปิดแท็บคอร์ดแล้ว ' + closedChordTabs + ' แท็บ' : ''));
+    await refreshAll();
+    await sendRoomEvent('queue_changed');
+  });
+
+window.playSong = playSong;
+window.finishSong = finishSong;
+window.cancelSong = cancelSong;
+window.deleteSong = deleteSong;
+window.changeHost = changeHost;
+window.removeMember = removeMember;
+
+
+/* ===== แถบเลื่อนหน้าจอซ้ายและขวาบน iPad ===== */
+(function setupSidePageScrollbars() {
+  if (!window.matchMedia('(min-width: 700px) and (max-width: 1100px) and (orientation: portrait)').matches) {
+    return;
+  }
+
+  const rails = [];
+  let activeDrag = null;
+
+  function getMetrics() {
+    const viewport = window.innerHeight;
+    const pageHeight = Math.max(
+      document.documentElement.scrollHeight,
+      document.body.scrollHeight
+    );
+    const trackHeight = Math.max(1, viewport - 10);
+    // ตัวเลื่อนยาวประมาณ 1 ใน 3 ของราง เพื่อให้จับลากได้ง่าย
+    const thumbHeight = Math.max(30, trackHeight / 3);
+    const maxScroll = Math.max(0, pageHeight - viewport);
+    const maxThumbTop = Math.max(0, trackHeight - thumbHeight);
+    const thumbTop = maxScroll
+      ? (window.scrollY / maxScroll) * maxThumbTop
+      : 0;
+    return { viewport, pageHeight, trackHeight, thumbHeight, maxScroll, maxThumbTop, thumbTop };
+  }
+
+  function updateRails() {
+    const m = getMetrics();
+    rails.forEach(({ rail, thumb }) => {
+      rail.style.display = m.maxScroll > 0 ? 'block' : 'none';
+      thumb.style.height = m.thumbHeight + 'px';
+      thumb.style.top = m.thumbTop + 'px';
+    });
+  }
+
+  function scrollFromPointer(clientY) {
+    const m = getMetrics();
+    if (!m.maxThumbTop) return;
+    const railTop = 5;
+    const thumbTop = Math.max(
+      0,
+      Math.min(m.maxThumbTop, clientY - railTop - activeDrag.grabOffset)
+    );
+    window.scrollTo(0, (thumbTop / m.maxThumbTop) * m.maxScroll);
+  }
+
+  function createRail(side) {
+    const rail = document.createElement('div');
+    rail.className = 'page-scroll-rail ' + side;
+    rail.setAttribute('aria-label', 'เลื่อนหน้าจอขึ้นลง');
+    const thumb = document.createElement('div');
+    thumb.className = 'page-scroll-thumb';
+    rail.appendChild(thumb);
+    document.body.appendChild(rail);
+    rails.push({ rail, thumb });
+
+    rail.addEventListener('pointerdown', event => {
+      event.preventDefault();
+      const rect = thumb.getBoundingClientRect();
+      const onThumb = event.target === thumb;
+      activeDrag = {
+        rail,
+        thumb,
+        pointerId: event.pointerId,
+        grabOffset: onThumb ? event.clientY - rect.top : rect.height / 2
+      };
+      if (!onThumb) scrollFromPointer(event.clientY);
+      rail.setPointerCapture(event.pointerId);
+    });
+
+    rail.addEventListener('pointermove', event => {
+      if (!activeDrag || activeDrag.rail !== rail ||
+          activeDrag.pointerId !== event.pointerId) return;
+      event.preventDefault();
+      scrollFromPointer(event.clientY);
+    });
+
+    const stopDrag = event => {
+      if (activeDrag && activeDrag.rail === rail &&
+          activeDrag.pointerId === event.pointerId) {
+        activeDrag = null;
+      }
+    };
+    rail.addEventListener('pointerup', stopDrag);
+    rail.addEventListener('pointercancel', stopDrag);
+  }
+
+  createRail('left');
+  createRail('right');
+  window.addEventListener('scroll', updateRails, { passive: true });
+  window.addEventListener('resize', updateRails);
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(updateRails).observe(document.body);
+  } else {
+    new MutationObserver(updateRails).observe(document.body, {
+      childList: true, subtree: true, attributes: true
+    });
+  }
+  updateRails();
+})();
+
+console.log('Memo Me Live V3 - Part 3 loaded');
+});
+</script>
+
+</body>
+</html>
