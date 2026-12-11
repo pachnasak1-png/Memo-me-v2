@@ -2042,11 +2042,6 @@ header h1 {
         window.memoHideGoogleSearchPopup();
         return;
       }
-      // คลิกปุ่มใด ๆ ภายในแถวผลค้นหาไม่ควรปิด popup
-      if (event.target.closest && event.target.closest('#songSearchResults .custom-song-actions')) return;
-      // ปุ่มเพิ่มเพลงที่ซ่อนอยู่ถูกเรียกด้วย .click() จากผลค้นหา
-      // อย่ามองว่าเป็นการคลิกนอก popup เพราะต้องเก็บผลค้นหาไว้แสดงข้อความใต้เพลง
-      if (event.target.id === 'addSongBtn' && window.memoGoogleResultFeedbackTarget) return;
       if (popup.contains(event.target)) return;
       if (event.target.closest && event.target.closest('.gsc-search-box')) return;
       popup.classList.add('memo-search-popup-hidden');
@@ -2440,10 +2435,6 @@ function clearActiveRoomForCurrentUser() {
 function showNotice(message) {
   const el = document.getElementById('notice');
   if (el) el.textContent = message;
-}
-
-function showSongAddFeedback(message) {
-  showNotice(message);
 }
 
 function showElement(id, visible) {
@@ -3201,46 +3192,14 @@ queueContainer.addEventListener('click', event => {
 const memoSongAddsInProgress = new Set();
 
 function normalizeMemoChordUrl(value) {
-  let candidate = String(value || '').trim();
-
-  // Google Search บางกรณีส่งลิงก์ผ่าน google.com/url ก่อนถึงเว็บคอร์ดจริง
-  for (let i = 0; i < 3; i++) {
-    try {
-      const wrapper = new URL(candidate);
-      const host = wrapper.hostname.toLowerCase().replace(/^www\./, '');
-      if ((host === 'google.com' || /^google\.[a-z.]+$/.test(host)) &&
-          wrapper.pathname === '/url') {
-        const destination = wrapper.searchParams.get('q') ||
-          wrapper.searchParams.get('url') ||
-          wrapper.searchParams.get('adurl');
-        if (destination) {
-          candidate = destination;
-          continue;
-        }
-      }
-    } catch (error) {
-      break;
-    }
-    break;
-  }
-
   try {
-    const parsed = new URL(candidate);
+    const parsed = new URL(value);
     parsed.hash = '';
     parsed.hostname = parsed.hostname.toLowerCase().replace(/^www\./, '');
-
-    // ตัดเฉพาะพารามิเตอร์ติดตามผล ไม่แตะพารามิเตอร์ที่อาจระบุเพลง
-    for (const key of Array.from(parsed.searchParams.keys())) {
-      if (/^utm_/i.test(key) ||
-          ['ved', 'usg', 'gclid', 'fbclid', 'mc_cid', 'mc_eid'].includes(key.toLowerCase())) {
-        parsed.searchParams.delete(key);
-      }
-    }
-    parsed.searchParams.sort();
     parsed.pathname = parsed.pathname.replace(/\/+$/, '') || '/';
     return parsed.toString();
   } catch (error) {
-    return candidate;
+    return String(value || '').trim();
   }
 }
 
@@ -3942,12 +3901,12 @@ document.getElementById('addSongBtn').addEventListener('click', async () => {
   });
 
   if (result.duplicate) {
-    showSongAddFeedback('เพลงนี้อยู่ในคิวแล้ว');
+    showNotice('เพลงนี้อยู่ในคิวแล้ว');
     return;
   }
 
   if (result.error) {
-    showSongAddFeedback('เพิ่มเพลงไม่สำเร็จ: ' + result.error.message);
+    showNotice('เพิ่มเพลงไม่สำเร็จ: ' + result.error.message);
     return;
   }
 
@@ -3955,7 +3914,7 @@ document.getElementById('addSongBtn').addEventListener('click', async () => {
   document.getElementById('artist').value = '';
   document.getElementById('chordUrl').value = '';
 
-  showSongAddFeedback('เพิ่มเพลงเข้าคิวแล้ว');
+  showNotice('เพิ่มเพลงเข้าคิวแล้ว');
   await refreshAll();
   await sendRoomEvent('queue_changed');
 });
