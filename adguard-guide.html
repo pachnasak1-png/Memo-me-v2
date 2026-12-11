@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0f19">
+<title>คู่มือตั้งค่า AdGuard | Memo Me Live</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0f19;--panel:#151c2b;--soft:#1d2940;--line:#2b3b55;--blue:#55c7f7;--green:#21c7a8;--text:#f3f6fc;--muted:#a9b7ca}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#18263b 0%,var(--bg) 65%);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Noto Sans Thai",sans-serif;padding:18px}
+main{max-width:850px;margin:auto}header{text-align:center;padding:28px 8px 20px}header .mark{font-size:42px}h1{font-size:clamp(25px,5vw,36px);color:var(--blue);margin:4px 0}header p,.muted{color:var(--muted)}.card{background:linear-gradient(145deg,#192235,#131a28);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 8px 24px #0003}h2{font-size:22px;color:#7dd3fc;margin:0 0 12px}h3{font-size:18px;margin:8px 0;color:#e8f4ff}.step{display:grid;grid-template-columns:54px 1fr;gap:12px;padding:14px 0;border-top:1px solid #ffffff14}.num{width:42px;height:42px;border-radius:13px;background:#12334a;color:#7dd3fc;display:grid;place-items:center;font-weight:800;font-size:20px}.tip{background:#102d2b;border:1px solid #24645a;border-radius:12px;padding:13px;margin-top:12px}.warn{background:#332817;border:1px solid #70552b;border-radius:12px;padding:13px;margin-top:12px}.pill{display:inline-block;border:1px solid #3a536d;color:#bfeaff;border-radius:99px;padding:3px 10px;font-size:13px;margin:2px}.visual{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;background:#0d1523;border:1px solid #26364d;border-radius:14px;padding:14px;margin:12px 0}.phone{width:112px;height:170px;border:5px solid #71839b;border-radius:20px;background:#111c2d;padding:12px 8px;box-shadow:0 6px 16px #0005}.phone .notch{width:34px;height:5px;border-radius:5px;background:#71839b;margin:-6px auto 12px}.screenline{height:8px;border-radius:6px;background:#34445d;margin:9px 0}.screenline.blue{background:#1c779b}.screenline.green{background:#16836d}.screenline.short{width:60%}.screenline.mid{width:82%}.arrow{font-size:25px;color:var(--blue)}a{color:#7dd3fc;overflow-wrap:anywhere}ol{padding-left:22px}li{margin:6px 0}.filters{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.footer{text-align:center;color:var(--muted);font-size:13px;padding:18px}
+@media(max-width:520px){body{padding:10px}.card{padding:16px}.step{grid-template-columns:44px 1fr;gap:8px}.num{width:36px;height:36px}.phone{transform:scale(.92)}}
+</style>
+</head>
+<body><main>
+<header><div class="mark">🛡️🎸</div><h1>ตั้งค่า AdGuard ก่อนใช้ Memo Me Live</h1><p>คู่มือช่วยลดโฆษณาระหว่างเปิดหน้าเว็บคอร์ดเพลง</p></header>
+<section class="card">
+<h2>อ่านก่อนเริ่ม</h2>
+<p>โฆษณาบนหน้า Chordtabs เป็นโฆษณาจากเว็บไซต์ภายนอก Memo Me Live จึงไม่สามารถปิดแทนทุกเครื่องได้ สมาชิกแต่ละคนต้องตั้งค่าตัวบล็อกโฆษณาบนอุปกรณ์ของตัวเอง</p>
+<div class="tip"><b>หมายเหตุ:</b> การบล็อกโฆษณาอาจไม่ครอบคลุมโฆษณาทุกชนิด และผลลัพธ์ขึ้นอยู่กับเวอร์ชันแอป เบราว์เซอร์ และตัวกรองที่ใช้งาน</div>
+</section>
+<section class="card">
+<h2>🍎 สำหรับ iPhone / iPad (Safari)</h2>
+<p class="muted">ทำตามชุดการตั้งค่าที่เราได้ทดลองแล้วว่าใช้งานได้กับ Chordtabs</p>
+<div class="visual"><div class="phone"><div class="notch"></div><div class="screenline blue"></div><div class="screenline mid"></div><div class="screenline"></div><div class="screenline green"></div><div class="screenline short"></div><div class="screenline"></div></div><div class="arrow">→</div><div class="phone"><div class="notch"></div><div class="screenline blue"></div><div class="screenline green"></div><div class="screenline green"></div><div class="screenline mid"></div><div class="screenline"></div><div class="screenline short"></div></div><div class="muted">ภาพสรุปลำดับการตั้งค่า (ภาพประกอบ ไม่ใช่ภาพหน้าจอจริง)</div></div>
+<div class="step"><div class="num">1</div><div><h3>ติดตั้ง AdGuard</h3><p>เปิด App Store แล้วค้นหา <b>AdGuard — adblock&amp;privacy</b> จากผู้พัฒนา AdGuard Software Limited หรือใช้ <a href="https://apps.apple.com/app/adguard-adblock-privacy/id1047223162" target="_blank" rel="noopener">ลิงก์ App Store</a></p></div></div>
+<div class="step"><div class="num">2</div><div><h3>เปิด Safari Protection</h3><p>เปิดแอป AdGuard แล้วเข้าเมนู <b>Protection</b> → <b>Safari Protection</b> และเปิดใช้งาน</p></div></div>
+<div class="step"><div class="num">3</div><div><h3>อนุญาต AdGuard ใน Safari</h3><p>เปิด Settings ของ iPhone/iPad → <b>Apps</b> → <b>Safari</b> → <b>Extensions</b> แล้วเปิดใช้งาน AdGuard ตามรายการที่แสดง (ชื่อเมนูอาจต่างเล็กน้อยตาม iOS)</p></div></div>
+<div class="step"><div class="num">4</div><div><h3>เปิดตัวกรอง 4 รายการ</h3><p>กลับไปที่ AdGuard → Protection → Safari Protection → Filters แล้วเปิดรายการต่อไปนี้</p><div class="filters"><span class="pill">General</span><span class="pill">Other</span><span class="pill">Security</span><span class="pill">Social</span></div><p class="muted">ใช้ชุดตัวกรองเดียวกับเครื่องที่ทดสอบแล้วว่า Chordtabs ไม่แสดงโฆษณา</p></div></div>
+<div class="step"><div class="num">5</div><div><h3>ทดสอบเปิดคอร์ด</h3><p>ปิดแท็บ Chordtabs เดิม แล้วเปิดลิงก์คอร์ดใหม่ใน Safari จาก Memo Me Live หากยังเห็นโฆษณา ให้ตรวจสอบว่า Safari Protection และ Extensions เปิดอยู่ครบ</p></div></div>
+<div class="warn"><b>ข้อควรรู้:</b> ไม่จำเป็นต้องสมัคร Premium เพื่อทดลองชุดตั้งค่าพื้นฐานนี้ หากแอปแสดงหน้าชวนทดลองใช้ฟรีหรือสมัครสมาชิก สามารถข้ามได้ก่อน</div>
+</section>
+<section class="card">
+<h2>🤖 สำหรับ Android</h2>
+<p class="muted">วิธีนี้ใช้แอป AdGuard for Android จากเว็บไซต์ทางการ และแนะนำให้เปิดคอร์ดด้วยเบราว์เซอร์ที่รองรับ</p>
+<div class="visual"><div class="phone"><div class="notch"></div><div class="screenline blue"></div><div class="screenline mid"></div><div class="screenline green"></div><div class="screenline"></div><div class="screenline short"></div><div class="screenline"></div></div><div class="arrow">→</div><div class="phone"><div class="notch"></div><div class="screenline blue"></div><div class="screenline green"></div><div class="screenline mid"></div><div class="screenline green"></div><div class="screenline"></div><div class="screenline short"></div></div><div class="muted">ภาพประกอบแนวทางการเปิดระบบป้องกัน</div></div>
+<div class="step"><div class="num">1</div><div><h3>ดาวน์โหลดจากเว็บไซต์ทางการ</h3><p>เข้า <a href="https://adguard.com/en/adguard-android/overview.html" target="_blank" rel="noopener">AdGuard for Android</a> แล้วเลือกดาวน์โหลดจากเว็บไซต์ AdGuard เท่านั้น ไม่ติดตั้งไฟล์ APK จากเว็บที่ไม่รู้จัก</p></div></div>
+<div class="step"><div class="num">2</div><div><h3>ติดตั้งแอป</h3><p>ทำตามขั้นตอนของ Android หากระบบถามอนุญาตให้ติดตั้งแอปจากแหล่งนี้ ให้เปิดอนุญาตเฉพาะขั้นตอนติดตั้งจากเว็บไซต์ทางการ และปิดกลับหลังติดตั้งเสร็จ</p></div></div>
+<div class="step"><div class="num">3</div><div><h3>เปิดการป้องกัน</h3><p>เปิด AdGuard แล้วเริ่มใช้งานการป้องกัน ระบบอาจขออนุญาตสร้างการเชื่อมต่อ VPN ในเครื่อง ให้ตรวจสอบว่าเป็นคำขอจากแอป AdGuard ที่ติดตั้งจากแหล่งทางการก่อนกดยอมรับ</p></div></div>
+<div class="step"><div class="num">4</div><div><h3>ตรวจสอบการกรองเว็บ</h3><p>ตรวจสอบว่าเปิดการกรอง HTTPS/การกรองเนื้อหาเว็บตามคำแนะนำภายในแอปและเอกสารทางการแล้วหรือยัง การตั้งค่านี้อาจแตกต่างตาม Android และเบราว์เซอร์</p></div></div>
+<div class="step"><div class="num">5</div><div><h3>ทดสอบ Chordtabs</h3><p>เปิดเบราว์เซอร์ที่ใช้งาน แล้วเข้า Chordtabs ใหม่ หากยังมีโฆษณา ให้ตรวจสอบสถานะการป้องกันและการกรองเว็บใน AdGuard อีกครั้ง</p></div></div>
+<div class="warn"><b>ข้อจำกัด:</b> Google Play อาจมีแอป AdGuard คนละรุ่น/ความสามารถกับ AdGuard for Android ที่ดาวน์โหลดจากเว็บไซต์ทางการ โปรดอ่านชื่อแอปและรายละเอียดให้ตรงก่อนติดตั้ง และบางความสามารถอาจต้องใช้ Premium</div>
+</section>
+<section class="card">
+<h2>ถ้ายังมีโฆษณา</h2>
+<ol><li>ปิดแท็บคอร์ดเดิม แล้วเปิดลิงก์ใหม่</li><li>ตรวจสอบว่า AdGuard ยังทำงานอยู่</li><li>ตรวจสอบว่าไม่ได้ปิด Safari Extension (iPhone/iPad) หรือการป้องกันในแอป (Android)</li><li>หากยังไม่หาย ให้แจ้งรุ่นอุปกรณ์ เวอร์ชันระบบ และเบราว์เซอร์ที่ใช้ เพื่อช่วยตรวจสอบเป็นกรณีไป</li></ol>
+</section>
+<div class="footer">คู่มือสำหรับผู้ใช้ Memo Me Live · AdGuard เป็นแอปจากผู้พัฒนาภายนอก ไม่ได้เป็นส่วนหนึ่งของ Memo Me Live</div>
+</main></body></html>
