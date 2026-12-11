@@ -2889,6 +2889,12 @@ async function restoreMemberRoomAfterRefresh() {
 async function checkInitialSession() {
   await checkLogin();
 
+  // Preview diagnostic: don't let the invite-link notice overwrite this result.
+  if (!currentUser) {
+    showNotice('ตรวจสอบ Preview: หลัง Refresh ไม่พบ Supabase session ของสมาชิก');
+    return;
+  }
+
   const restored = await restoreMemberRoomAfterRefresh();
   if (restored) return;
 
