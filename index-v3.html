@@ -3271,8 +3271,9 @@ window.memoOpenTrackedChordTab = function(url) {
     const isBuskTown = hostname === 'busk.town'
       || hostname.endsWith('.busk.town');
 
-    if (!['https:', 'http:'].includes(parsedUrl.protocol)
-      || (!isChordtabs && !isBuskTown)) return null;
+    // อนุญาต URL คอร์ดทุกเว็บไซต์ที่เป็น HTTP/HTTPS
+    // แต่ติดตามแยกเฉพาะ Chordtabs และ Busk Town เพื่อใช้ปิดแท็บตามระบบเดิม
+    if (!['https:', 'http:'].includes(parsedUrl.protocol)) return null;
 
     // เปิดทันทีภายในจังหวะการแตะของผู้ใช้ เพื่อไม่ให้ Safari บล็อก
     const tab = window.open(parsedUrl.href, '_blank');
