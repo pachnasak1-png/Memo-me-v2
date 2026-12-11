@@ -2202,10 +2202,14 @@ header h1 {
 </div>
 
 <section class="card" id="joinCard">
-  <h2>เข้าร่วมห้องเพลง</h2>
-  <input id="joinToken" placeholder="รหัสเชิญหรือ Token">
-  <input id="displayName" placeholder="ชื่อที่ใช้ในห้อง">
-  <button id="joinBtn">เข้าร่วมห้อง</button>
+  <details id="joinRoomDetails">
+    <summary>
+      <h2 style="display:inline;">เข้าร่วมห้องเพลง</h2>
+    </summary>
+    <input id="joinToken" placeholder="รหัสเชิญหรือ Token">
+    <input id="displayName" placeholder="ชื่อที่ใช้ในห้อง">
+    <button id="joinBtn">เข้าร่วมห้อง</button>
+  </details>
 </section>
 
 <section class="card hidden" id="roomCard">
@@ -2768,8 +2772,9 @@ async function checkInitialSession() {
 
   if (token) {
     showElement('ownerLoginPanel', false);
-    
+
     document.getElementById('joinToken').value = token;
+    document.getElementById('joinRoomDetails').open = true;
     showNotice('พบลิงก์เชิญ กรุณากรอกชื่อแล้วกดเข้าร่วมห้อง');
   }
 }
