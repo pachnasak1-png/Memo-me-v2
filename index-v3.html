@@ -3189,6 +3189,58 @@ queueContainer.addEventListener('click', event => {
   event.stopImmediatePropagation();
 }, true);
 
+const memoSongAddsInProgress = new Set();
+
+function normalizeMemoChordUrl(value) {
+  try {
+    const parsed = new URL(value);
+    parsed.hash = '';
+    parsed.hostname = parsed.hostname.toLowerCase().replace(/^www\./, '');
+    parsed.pathname = parsed.pathname.replace(/\/+$/, '') || '/';
+    return parsed.toString();
+  } catch (error) {
+    return String(value || '').trim();
+  }
+}
+
+async function addSongToQueueIfNotDuplicate({ title, artist, source, url }) {
+  const normalizedUrl = normalizeMemoChordUrl(url);
+  const addKey = String(currentRoom) + '|' + normalizedUrl;
+
+  if (memoSongAddsInProgress.has(addKey)) {
+    return { duplicate: true };
+  }
+
+  memoSongAddsInProgress.add(addKey);
+
+  try {
+    const { data: queueSongs, error: queueError } = await supabase.rpc('get_memo_queue', {
+      p_room_id: currentRoom
+    });
+
+    if (queueError) return { error: queueError };
+
+    const alreadyQueued = (queueSongs || []).some(song =>
+      song.status === 'queued' &&
+      normalizeMemoChordUrl(song.chord_url) === normalizedUrl
+    );
+
+    if (alreadyQueued) return { duplicate: true };
+
+    const { error } = await supabase.rpc('add_memo_song', {
+      p_room_id: currentRoom,
+      p_song_title: title,
+      p_artist: artist || '',
+      p_source: source || 'อื่น ๆ',
+      p_chord_url: url
+    });
+
+    return { error: error || null };
+  } finally {
+    memoSongAddsInProgress.delete(addKey);
+  }
+}
+
 async function loadQueue() {
   if (!currentRoom) return;
 
@@ -3243,15 +3295,16 @@ async function loadQueue() {
       if (button.disabled) return;
       button.disabled = true;
       const { title, artist, source, url } = button.dataset;
-      const { error } = await supabase.rpc('add_memo_song', {
-        p_room_id: currentRoom,
-        p_song_title: title,
-        p_artist: artist || '',
-        p_source: source || 'อื่น ๆ',
-        p_chord_url: url
+      const result = await addSongToQueueIfNotDuplicate({
+        title, artist, source, url
       });
-      if (error) {
-        showNotice('ส่งเพลงเข้าคิวไม่สำเร็จ: ' + error.message);
+      if (result.duplicate) {
+        showNotice('เพลงนี้อยู่ในคิวแล้ว');
+        button.disabled = false;
+        return;
+      }
+      if (result.error) {
+        showNotice('ส่งเพลงเข้าคิวไม่สำเร็จ: ' + result.error.message);
         button.disabled = false;
         return;
       }
@@ -3843,16 +3896,17 @@ document.getElementById('addSongBtn').addEventListener('click', async () => {
     return;
   }
 
-  const { error } = await supabase.rpc('add_memo_song', {
-    p_room_id: currentRoom,
-    p_song_title: title,
-    p_artist: artist,
-    p_source: source,
-    p_chord_url: url
+  const result = await addSongToQueueIfNotDuplicate({
+    title, artist, source, url
   });
 
-  if (error) {
-    showNotice('เพิ่มเพลงไม่สำเร็จ: ' + error.message);
+  if (result.duplicate) {
+    showNotice('เพลงนี้อยู่ในคิวแล้ว');
+    return;
+  }
+
+  if (result.error) {
+    showNotice('เพิ่มเพลงไม่สำเร็จ: ' + result.error.message);
     return;
   }
 
