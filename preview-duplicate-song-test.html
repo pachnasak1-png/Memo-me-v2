@@ -3192,15 +3192,49 @@ queueContainer.addEventListener('click', event => {
 const memoSongAddsInProgress = new Set();
 
 function normalizeMemoChordUrl(value) {
-  try {
-    const parsed = new URL(value);
-    parsed.hash = '';
-    parsed.hostname = parsed.hostname.toLowerCase().replace(/^www\./, '');
-    parsed.pathname = parsed.pathname.replace(/\/+$/, '') || '/';
-    return parsed.toString();
-  } catch (error) {
-    return String(value || '').trim();
+  let candidate = String(value || '').trim();
+
+  // Google CSE wraps the real chord URL and changes tracking tokens
+  // (ved/usg) on each result. Unwrap before comparing queue entries.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const parsed = new URL(candidate);
+      const hostname = parsed.hostname.toLowerCase().replace(/^www\./, '');
+
+      if (
+        (hostname === 'google.com' || hostname.endsWith('.google.com')) &&
+        (parsed.pathname === '/url' || parsed.pathname === '/')
+      ) {
+        const destination =
+          parsed.searchParams.get('q') ||
+          parsed.searchParams.get('url') ||
+          parsed.searchParams.get('adurl');
+
+        if (destination && destination !== candidate) {
+          candidate = destination;
+          continue;
+        }
+      }
+
+      parsed.hash = '';
+      parsed.hostname = hostname;
+      parsed.pathname = parsed.pathname.replace(/\/+$/, '') || '/';
+
+      // Remove tracking-only parameters, but preserve parameters that may
+      // identify a real song/page.
+      for (const key of Array.from(parsed.searchParams.keys())) {
+        if (/^(utm_.+|ved|usg|gclid|fbclid|mc_cid|mc_eid|opi|client|cx|sa|fexp)$/i.test(key)) {
+          parsed.searchParams.delete(key);
+        }
+      }
+      parsed.searchParams.sort();
+      return parsed.toString();
+    } catch (error) {
+      return candidate;
+    }
   }
+
+  return candidate;
 }
 
 async function addSongToQueueIfNotDuplicate({ title, artist, source, url }) {
