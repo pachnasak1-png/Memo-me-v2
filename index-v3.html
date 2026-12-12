@@ -2500,7 +2500,17 @@ async function loadOwnerBands() {
     const status=document.createElement('span'); status.className='band-picker-status'; status.textContent='อยู่ในคลัง';
     const restore=document.createElement('button'); restore.type='button'; restore.className='secondary'; restore.textContent='กู้คืน';
     restore.addEventListener('click',async()=>{if(!confirm('กู้คืนวง '+(band.room_name||'วงไม่มีชื่อ')+' กลับไปยังรายการหลักใช่หรือไม่?'))return;const {error:err}=await supabase.rpc('restore_memo_owner_band',{p_room_id:band.room_id});if(err){showNotice('กู้คืนวงไม่สำเร็จ: '+err.message);return;}showNotice('กู้คืนวงแล้ว');await loadOwnerBands();});
-    row.append(name,status,restore); archivedList.appendChild(row);
+    const deleteBtn=document.createElement('button'); deleteBtn.type='button'; deleteBtn.className='danger'; deleteBtn.textContent='ลบถาวร';
+    deleteBtn.addEventListener('click',async()=>{
+      const roomName=band.room_name||'วงไม่มีชื่อ';
+      if(!confirm('ยืนยันลบวง "'+roomName+'" อย่างถาวรหรือไม่?\\n\\nข้อมูลสมาชิกและคิวเพลงของวงนี้จะถูกลบทั้งหมด และไม่สามารถกู้คืนได้'))return;
+      deleteBtn.disabled=true;
+      const {error:err}=await supabase.rpc('delete_memo_owner_band',{p_room_id:band.room_id});
+      if(err){deleteBtn.disabled=false;showNotice('ลบวงไม่สำเร็จ: '+err.message);return;}
+      showNotice('ลบวง "'+roomName+'" อย่างถาวรแล้ว');
+      await loadOwnerBands();
+    });
+    row.append(name,status,restore,deleteBtn); archivedList.appendChild(row);
   });
 }
 document.getElementById('openBandPickerBtn').addEventListener('click',async()=>{showElement('bandPickerOverlay',true);await loadOwnerBands();});
